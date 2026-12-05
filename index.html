@@ -637,12 +637,14 @@ async function syncShared(t,quiet){
   try{
     await flushShared(t);
     const r=await post(splitApi(),'sync',[0,splitInfo(t.eid),t.eid]);
-    const docs=r.docs||[];
+    const docs=r.docs||[];const snap=JSON.stringify([t.items,t.start,t.days,t.evName,t.mode,t.eid,t.pend]);
     const ev=docs.find(d=>d.path==='events/'+t.eid);
     if(ev&&ev.data&&ev.data.name)t.evName=ev.data.name;
     if(ev&&!ev.data){st.err='這個分帳活動已經被刪除了';t.mode='private';t.eid='';}
     else mergePlans(t,docs);
-    st.at=Date.now();touch(t);
+    st.at=Date.now();
+    // 只有真的有變才更新時間戳，免得每分鐘的檢查把別台裝置的修改蓋掉
+    if(JSON.stringify([t.items,t.start,t.days,t.evName,t.mode,t.eid,t.pend])!==snap)touch(t);else save();
   }catch(e){st.err=navigator.onLine===false?'沒有網路，連上後會自動同步':'連不上分帳小幫手（'+e.message+'）';}
   st.busy=false;
   if(cur()===t&&S.view!=='trips')render();else paintSync(t);
