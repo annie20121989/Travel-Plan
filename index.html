@@ -101,7 +101,15 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft
 input,select,textarea{font:inherit;font-size:calc(15px + var(--fs-bump));color:var(--ink);width:100%;min-width:0;padding:9px 12px;border:1px solid var(--input);border-radius:11px;background:var(--input-bg)}
 textarea{resize:vertical;min-height:70px}
 input[type=date],input[type=time]{min-height:42px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);background:#fff}
+:where(input:not([type=checkbox]):not([type=radio]),select){-webkit-appearance:none;appearance:none;height:calc(44px + var(--fs-bump));max-width:100%;margin:0;line-height:1.4}
+:where(input[type=date],input[type=time]){display:block;text-align:left;min-width:0}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input::-webkit-datetime-edit{padding:0;line-height:1.4}
+input::-webkit-calendar-picker-indicator{opacity:.55}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237D7176' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:15px;padding-right:36px}
+.hacts{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hacts .btn{height:38px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);background-color:#fff}
 .f.req input:placeholder-shown{background:var(--req-bg);border-color:var(--req-bd)}
 .f.req input:placeholder-shown::placeholder{color:#A99BB6}
 .f.req input:not(:placeholder-shown){background:#F1F6F2;border-color:#C3D6C9}
@@ -111,6 +119,12 @@ input.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .chip.on{background:var(--c);border-color:var(--c);color:#fff}
 .hint{font-size:calc(12.5px + var(--fs-bump));color:var(--mute);margin-top:10px;line-height:1.6}
 details.hint summary{cursor:pointer;font-weight:700;color:var(--c-dk)}
+details.tip{border:1px solid var(--c-bd);background:color-mix(in srgb,var(--c-tt) 55%,#fff);border-radius:12px;padding:0 12px;margin-top:12px}
+details.tip summary{list-style:none;display:flex;align-items:center;gap:6px;padding:8px 0;font-size:calc(13px + var(--fs-bump))}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary::after{content:'展開 ▾';margin-left:auto;font-weight:700;color:var(--mute);font-size:calc(12px + var(--fs-bump))}
+details.tip[open] summary::after{content:'收起 ▴'}
+details.tip>div{padding:0 0 10px;line-height:1.7}
 
 .btn{font:inherit;font-size:calc(13.5px + var(--fs-bump));font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{background:var(--c-tt);border-color:var(--c)}
@@ -193,6 +207,7 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
 .ck label{flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}
 .ck.done label{color:#B0A3A7;text-decoration:line-through}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;margin-top:4px}
+.addrow .btn{height:calc(44px + var(--fs-bump));justify-content:center}
 
 .modal{position:fixed;inset:0;z-index:100;background:rgba(40,32,36,.42);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.2);border-top:5px solid var(--c)}
@@ -235,10 +250,25 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
   .brand .sub{display:none}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .kpi b{font-size:18px}
+  .kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1}
   .card-head .budlbl{flex:1 1 100%;justify-content:flex-end}
   .tb-btn{padding:6px 9px}
   .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
+.ovq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.ovq .tcard{grid-column:auto;min-height:0;padding:16px 16px 16px 20px;gap:14px}
+.ovq .tcard .step{width:46px;height:46px;border-radius:13px}
+.ovday{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);align-items:start;cursor:pointer}
+.ovday:last-child{border-bottom:none}
+.ovday .dl{font-weight:800;color:var(--c-dk);font-size:calc(14px + var(--fs-bump))}
+.ovday .dl small{display:block;font-weight:700;color:var(--mute);font-size:calc(12px + var(--fs-bump))}
+.ovday .its{display:flex;flex-wrap:wrap;gap:6px}
+.ovday .its .pill{white-space:normal}
+.ovday .none{color:var(--mute);font-size:calc(13px + var(--fs-bump))}
+.ovacts{display:flex;gap:8px;flex-wrap:wrap}
+.imgwrap{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px;max-height:60dvh;overflow:auto;text-align:center}
+.imgwrap img{max-width:100%;height:auto;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+@media (max-width:680px){.ovq{grid-template-columns:1fr}.ovday{grid-template-columns:74px minmax(0,1fr)}.card-head .btn .bl{display:none}.card-head .btn{padding:7px 10px}}
 @media print{.topbar,.tabbar,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}.daybar{display:none}}
 /* 私人／跟朋友 */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
@@ -292,7 +322,7 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
     <label class="f w6 req" id="tmNameBox" style="margin-bottom:6px"><span>旅程名稱</span><input id="tmName" placeholder="如：京都賞楓五日"></label>
   </div>
   <div id="tmEvBox" hidden>
-    <div class="note h-haze" style="margin:4px 0 10px">選一個分帳小幫手的活動。這趟的行程會跟那個活動的「行程」頁同步，朋友在分帳小幫手就看得到；預算和清單只有妳看得到。</div>
+    <details class="hint tip" style="margin:0 0 10px"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>選一個分帳小幫手的活動。這趟的行程會跟那個活動的「行程」頁同步，朋友在分帳小幫手就看得到；預算和清單只有妳看得到。</div></details>
     <div class="evlist h-haze" id="tmEvList"><div class="empty h-haze">讀取分帳小幫手的活動中…</div></div>
     <p class="hint">找不到活動？先到 <a class="lk" id="tmSplitLink" target="_blank" rel="noopener">分帳小幫手</a> 建立活動，再回來按「重新讀取」。 <button class="btn" id="tmReload" type="button">重新讀取</button></p>
   </div>
@@ -317,16 +347,22 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
 </div></div>
 
 <!-- 雲端設定 Modal -->
+<div class="modal h-haze" id="imgModal" hidden><div class="modal-card" style="max-width:640px">
+  <div class="modal-title">圖片預覽</div>
+  <p class="modal-text" style="margin-bottom:10px">可以直接複製貼到 LINE，或下載存起來。手機也可以長按圖片儲存。</p>
+  <div class="imgwrap"><img id="imgPrev" alt="旅程圖片"></div>
+  <div class="modal-actions"><button class="btn" id="imgDl">下載</button><span class="sp"></span><button class="btn" id="imgShare" hidden>分享</button><button class="btn" id="imgNo">關閉</button><button class="btn pri" id="imgCopy">複製圖片</button></div>
+</div></div>
 <div class="modal h-haze" id="setModal" hidden><div class="modal-card">
   <div class="modal-title">雲端同步設定</div>
   <div class="sec h-haze"><div class="sec-h">一、我的雲端（Google 試算表）</div><div class="sec-b">
     <label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocomplete="off" placeholder="自己設的密碼"></label>
-    <p class="hint" style="margin-top:0">設好以後，所有旅程（含預算、清單）都會存到妳自己的試算表，換手機或用電腦也看得到。只有知道網址和密碼的人才讀得到。</p>
+    <details class="hint tip" style="margin-top:0"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>設好以後，所有旅程（含預算、清單）都會存到妳自己的試算表，換手機或用電腦也看得到。只有知道網址和密碼的人才讀得到。</div></details>
   </div></div>
   <div class="sec h-lilac"><div class="sec-h">二、分帳小幫手</div><div class="sec-b">
     <label class="f"><span>我在分帳小幫手的名字</span><input id="sSplitName" placeholder="如：Amber"></label>
-    <details class="hint"><summary>進階 ▾</summary>
+    <details class="hint tip"><summary>進階設定</summary>
       <label class="f" style="margin-top:8px"><span>分帳小幫手 Apps Script 網址（通常不用改）</span><input id="sSplitUrl"></label>
     </details>
   </div></div>
@@ -358,11 +394,16 @@ const ICON={
   trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   info:'<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/>',
   sync:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  ov:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
+  dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'
 };
 const svg=(k,cls='ico')=>`<svg class="${cls}" viewBox="0 0 24 24">${ICON[k]}</svg>`;
 
-const VIEWS=[{k:'trips',n:'旅程',h:'rose'},{k:'plan',n:'行程',h:'apricot'},{k:'budget',n:'預算',h:'celadon'},{k:'list',n:'清單',h:'lilac'}];
+const VIEWS=[{k:'trips',n:'旅程',h:'rose'},{k:'ov',n:'總覽',h:'haze'},{k:'plan',n:'行程',h:'apricot'},{k:'budget',n:'預算',h:'celadon'},{k:'list',n:'清單',h:'lilac'}];
 const TYPES=[{k:'spot',n:'景點',h:'apricot'},{k:'food',n:'餐廳',h:'rose'},{k:'move',n:'交通',h:'lilac'},{k:'stay',n:'住宿',h:'celadon'},{k:'shop',n:'購物',h:'ochre'},{k:'other',n:'其他',h:'haze'}];
 const TYPE=k=>TYPES.find(t=>t.k===k)||TYPES[5];
 const CATS=[{n:'證件',h:'rose'},{n:'衣物',h:'apricot'},{n:'盥洗',h:'celadon'},{n:'電子',h:'haze'},{n:'藥品',h:'moss'},{n:'出發前',h:'ochre'},{n:'其他',h:'lilac'}];
@@ -595,7 +636,7 @@ function renderNav(){
 function render(){
   if(S.view!=='trips'&&!cur())S.view='trips';
   renderNav();
-  ({trips:vTrips,plan:vPlan,budget:vBudget,list:vList})[S.view]();
+  ({trips:vTrips,ov:vOv,plan:vPlan,budget:vBudget,list:vList})[S.view]();
 }
 function head(title,lead){
   return `<div class="head"><h1 class="title"><span class="logo">◆</span>${esc(title)}</h1><p class="lead">${lead}</p>
@@ -616,15 +657,15 @@ function vTrips(){
       <span class="st">${isShared(t)?'跟朋友':'私人'}・${t.items.length} 個行程・清單 ${done}／${t.todos.length}</span></span>
       <span class="go">›</span></button>`;
   }).join('');
-  $('#main').innerHTML=head('我的旅程','私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看')+
+  $('#main').innerHTML=head('我的旅程',cloudOn()?'點一趟旅程就能看總覽和每天的行程':'目前資料只存在這台裝置，展開下面「說明」看怎麼設定雲端')+
   `<div class="cards">${cards}
     <button class="tcard new h-sage" data-act="addTrip"><span class="step">${svg('plus')}</span><span class="txt"><span class="ttl">新增旅程</span><span class="st">選私人或跟朋友，再排每天的行程</span></span><span class="go">›</span></button>
   </div>
-  ${cloudOn()?'':`<div class="note h-haze" style="margin-top:20px">目前資料只存在這支手機（或這台電腦）。按右上角「雲端」設定好妳自己的 Google 試算表，換裝置也看得到。</div>`}
-  <details class="hint h-rose" style="margin-top:14px"><summary>使用小提醒 ▾</summary>
+  <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「雲端」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
+  私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>
   沒網路時也能看行程和清單，連上網會自動同步。<br>
   iPhone：用 Safari 開，按「分享 → 加入主畫面」就會變成 App；Android：Chrome 選單「安裝應用程式」。<br>
-  也可以按「備份」存一份 .json，到別的裝置「匯入」。</details>`;
+  也可以按「備份」存一份 .json，到別的裝置「匯入」。`)}</div>`;
 }
 
 /* 新增旅程／連結分帳 */
@@ -707,9 +748,9 @@ function vPlan(){
       <span class="n">${svg(sh?'users':'info')}</span><span class="card-label">旅程資料</span>
       ${modePill(t)}
       ${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}
-      <span class="sp"></span>
-      ${sh?`<button class="btn x noprint" data-act="unlink" title="不再跟分帳小幫手同步">取消連結</button>`:`<button class="btn soft h-lilac noprint" data-act="link">${svg('users')} 改成跟朋友</button>`}
-      <button class="btn x noprint" data-act="delTrip" title="刪除這趟旅程">${svg('trash')} 刪除</button>
+      <span class="hacts noprint">
+      ${sh?`<button class="btn x" data-act="unlink" title="不再跟分帳小幫手同步">取消連結</button>`:`<button class="btn soft h-lilac" data-act="link">${svg('users')} 改成跟朋友</button>`}
+      <button class="btn x" data-act="delTrip" title="刪除這趟旅程">${svg('trash')} 刪除</button></span>
     </div>
     <div class="fgrid">
       <label class="f w4 req"><span>旅程名稱</span><input data-t="name" value="${esc(t.name)}" placeholder="如：京都賞楓五日"></label>
@@ -719,20 +760,21 @@ function vPlan(){
       <label class="f w2"><span>幣別符號</span><input data-t="cur" value="${esc(t.cur)}" placeholder="$、¥、€"></label>
     </div>
     ${sh?`<div class="syncline noprint" id="syncLine">${syncHTML(t)}</div>
-    <p class="hint">行程會跟分帳小幫手「${esc(t.evName)}」的行程頁同步，朋友改的這裡也會更新。預算、清單、標「只有我」的行程不會傳出去。</p>`:''}
+    ${tip(`行程會跟分帳小幫手「${esc(t.evName)}」的行程頁同步，朋友改的這裡也會更新。預算、清單、標「只有我」的行程不會傳出去。`)}`:''}
   </section>
 
   <section class="card h-apricot">
     <div class="card-head">
       <span class="n">${S.day+1}</span><h2>第 ${S.day+1} 天${dayLabel(t,S.day)?'・'+dayLabel(t,S.day):''}</h2>
       <span class="pill">${items.length} 個行程</span>
-      ${est||act?`<span class="pill h-celadon">預估 ${money(t,est)}${act?'・實際 '+money(t,act):''}</span>`:''}
-      <span class="sp"></span>
-      <button class="btn pri noprint" data-act="addItem">${svg('plus')} 新增行程</button>
+      <span class="hacts noprint">
+      <button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button>
+      <button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button>
+      <button class="btn pri" data-act="addItem">${svg('plus')} 新增行程</button></span>
     </div>
     <div class="daybar noprint">${days}</div>
     <div class="tl">${list}</div>
-    <p class="hint">點一筆行程可以修改；有填地點的，點「看地圖」會開 Google 地圖。時間沒填的排在最後。</p>
+    ${tip('點一筆行程可以修改；有填地點的，點「看地圖」會開 Google 地圖。時間沒填的排在最後。<br>「複製文字」和「存成圖片」會把整趟每一天的行程一起帶出去，可以直接貼到 LINE。')}
   </section>`;
 
   $$('[data-t]').forEach(el=>{
@@ -804,10 +846,11 @@ function vBudget(){
   let warn='';
   if(bud&&act>bud)warn=`<div class="note h-ochre">實際花費已經超過預算 ${money(t,act-bud)}。</div>`;
   else if(bud&&est>bud)warn=`<div class="note h-ochre">預估花費比預算多 ${money(t,est-bud)}，可以看看哪一類可以省一點。</div>`;
-  $('#main').innerHTML=head('預算',`${esc(t.name||'未命名旅程')}・每筆行程的「預估／實際花費」會自動加總到這裡，只有妳看得到`)+`
-  ${isShared(t)?`<div class="note h-lilac">跟朋友一起付的錢，請記在分帳小幫手，它會幫大家算誰該給誰多少。這裡記的是妳自己的預算。 <a class="lk" href="${esc(splitLink(t))}" target="_blank" rel="noopener">打開分帳小幫手 ›</a></div>`:''}
+  $('#main').innerHTML=head('預算',`${esc(t.name||'未命名旅程')}・只有妳看得到`)+`
+  <div style="margin-bottom:14px">${tip(`每筆行程的「預估／實際花費」會自動加總到這裡，只有妳看得到。${isShared(t)?`<br>跟朋友一起付的錢，請記在分帳小幫手，它會幫大家算誰該給誰多少。這裡記的是妳自己的預算。 <a class="lk" href="${esc(splitLink(t))}" target="_blank" rel="noopener">打開分帳小幫手 ›</a>`:''}`)}</div>
   <section class="card h-celadon">
-    <div class="card-head"><span class="n">${svg('budget')}</span><h2>預算總覽</h2><span class="sp"></span>
+    <div class="card-head"><span class="n">${svg('budget')}</span><h2>預算總覽</h2>
+      <span class="hacts noprint"><button class="btn" data-act="budTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="budImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
       <label class="budlbl" style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);min-width:0"><span style="white-space:nowrap">總預算</span><input class="num" id="budIn" inputmode="decimal" style="width:130px;max-width:40vw" value="${esc(t.budget)}" placeholder="0"></label></div>
     ${warn}
     <div class="kpis">
@@ -836,16 +879,18 @@ function vBudget(){
 function vList(){
   const t=cur();const total=t.todos.length, done=t.todos.filter(x=>x.done).length;
   const groups=CATS.map(c=>({c,xs:t.todos.filter(x=>CAT(x.cat).n===c.n)})).filter(g=>g.xs.length);
-  $('#main').innerHTML=head('行李＆待辦清單',`${esc(t.name||'未命名旅程')}・出發前一項一項打勾，只有妳看得到`)+`
+  $('#main').innerHTML=head('行李＆待辦清單',`${esc(t.name||'未命名旅程')}・只有妳看得到`)+`
   <section class="card h-lilac">
     <div class="card-head"><span class="n">${svg('list')}</span><h2>清單</h2>
       <span class="pill ${total&&done===total?'ok':'todo'}">已準備 ${done}／${total}</span>
-      <span class="sp"></span>
-      ${done?`<button class="btn soft h-ochre noprint" data-act="clearDone">清掉已打勾</button>`:''}
-      <button class="btn add noprint" data-act="preset">＋ 套用常用清單</button>
+      <span class="hacts noprint">
+      ${done?`<button class="btn soft h-ochre" data-act="clearDone">清掉已打勾</button>`:''}
+      <button class="btn add" data-act="preset">＋ 常用清單</button>
+      <button class="btn" data-act="listTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="listImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
     </div>
     <div class="kpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="kpi h-${c.h}"><span>${c.n}</span><b>${d}／${xs.length}</b><div class="bar"><i style="width:${Math.round(d/xs.length*100)}%"></i></div></div>`;}).join('')}</div>
     <div class="addrow noprint"><input id="tdText" placeholder="要帶的東西或要做的事，按 Enter 新增"><select id="tdCat">${CATS.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="btn pri" id="tdAdd">${svg('plus')} 新增</button></div>
+    ${tip('出發前一項一項打勾。按「＋ 常用清單」可以一次加入護照、充電線等常帶的東西；「複製文字」「存成圖片」會帶出整份清單和打勾狀態。')}
     <div style="margin-top:14px">
     ${groups.length?groups.map(g=>`<div class="sec h-${g.c.h}"><div class="sec-h">${g.c.n}<span class="sp"></span><span class="pill">${g.xs.filter(x=>x.done).length}／${g.xs.length}</span></div><div class="sec-b">
       ${g.xs.map(x=>`<div class="ck ${x.done?'done':''}"><input type="checkbox" id="ck_${x.id}" data-ck="${x.id}" ${x.done?'checked':''}><label for="ck_${x.id}">${esc(x.text)}</label><button class="btn x noprint" data-rm="${x.id}" title="刪除">×</button></div>`).join('')}
@@ -860,8 +905,150 @@ function vList(){
   $$('[data-rm]').forEach(b=>b.onclick=()=>{t.todos=t.todos.filter(i=>i.id!==b.dataset.rm);touch(t);vList();});
 }
 
+
+/* ================= 0. 總覽 ================= */
+function sums(t){const est=t.items.reduce((s,x)=>s+num(x.est),0),act=t.items.reduce((s,x)=>s+num(x.act),0);return {est,act,bud:num(t.budget)};}
+function dayItems(t,i){return t.items.filter(x=>x.day===i).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||num(a.o)-num(b.o));}
+function vOv(){
+  const t=cur();const n=dayCount(t);const {est,act,bud}=sums(t);
+  const done=t.todos.filter(x=>x.done).length, total=t.todos.length;const ti=todayIndex(t);
+  const pct=v=>bud?Math.min(100,Math.round(v/bud*100)):0;
+  const days=Array.from({length:n},(_,i)=>{const xs=dayItems(t,i);return `<div class="ovday h-${TRIP_HUES[i%8]}" data-gday="${i}"><div class="dl">第 ${i+1} 天${i===ti?'・今天':''}<small>${dayLabel(t,i)||xs.length+' 個行程'}</small></div>
+    <div class="its">${xs.length?xs.map(x=>`<span class="pill h-${TYPE(x.type).h}">${x.time?esc(x.time)+' ':''}${esc(x.name)}</span>`).join(''):'<span class="none">還沒排行程</span>'}</div></div>`;}).join('');
+  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}　${isShared(t)?'跟朋友':'私人'}旅程`)+`
+  <section class="card h-haze">
+    <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}
+      <span class="hacts noprint"><button class="btn" data-act="allTxt">${svg('copy')}複製文字</button><button class="btn pri" data-act="allImg">${svg('image')}一張圖總整理</button></span></div>
+    <div class="kpis">
+      <div class="kpi h-apricot"><span>行程</span><b>${n} 天・${t.items.length} 個</b><div class="bar"><i style="width:${Math.round(Array.from({length:n},(_,i)=>dayItems(t,i).length?1:0).reduce((a,b)=>a+b,0)/n*100)}%"></i></div></div>
+      <div class="kpi h-celadon"><span>預估花費</span><b>${money(t,est)}</b><div class="bar"><i style="width:${pct(est)}%"></i></div></div>
+      <div class="kpi h-rose"><span>實際已花</span><b>${money(t,act)}</b><div class="bar"><i style="width:${pct(act)}%"></i></div></div>
+      <div class="kpi h-lilac"><span>清單準備</span><b>${done}／${total}</b><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
+    </div>
+    <div class="ovq">
+      <button class="tcard h-apricot" data-go="plan"><span class="step">${svg('plan')}</span><span class="txt"><span class="ttl">行程</span><span class="st">${n} 天・${t.items.length} 個行程</span></span><span class="go">›</span></button>
+      <button class="tcard h-celadon" data-go="budget"><span class="step">${svg('budget')}</span><span class="txt"><span class="ttl">預算</span><span class="st">${bud?'剩 '+money(t,bud-act):'還沒設定總預算'}</span></span><span class="go">›</span></button>
+      <button class="tcard h-lilac" data-go="list"><span class="step">${svg('list')}</span><span class="txt"><span class="ttl">清單</span><span class="st">已準備 ${done}／${total}</span></span><span class="go">›</span></button>
+    </div>
+  </section>
+  <section class="card h-apricot">
+    <div class="card-head"><span class="n">${svg('plan')}</span><h2>每天行程一覽</h2>
+      <span class="hacts noprint"><button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
+    ${days}
+    ${tip('點某一天就會跳到那天的行程。「一張圖總整理」會把行程、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。')}
+  </section>`;
+  $$('[data-gday]').forEach(el=>el.onclick=()=>{S.day=+el.dataset.gday;go('plan');});
+}
+
+/* ================= 複製文字 ================= */
+const LINE='────────────';
+function tripHead(t){return [`【${t.name||'未命名旅程'}】`,[t.dest,dateRange(t)].filter(Boolean).join('｜')].filter(Boolean);}
+function planLines(t){
+  const out=[];
+  for(let i=0;i<dayCount(t);i++){const xs=dayItems(t,i);
+    out.push('',`▍第 ${i+1} 天${dayLabel(t,i)?' '+dayLabel(t,i):''}`);
+    if(!xs.length){out.push('（還沒排行程）');continue;}
+    xs.forEach(x=>{out.push(`${x.time||'時間未定'}　${TYPE(x.type).n}｜${x.name||''}`);
+      if(x.place)out.push(`　　地點：${x.place}`);if(x.note)out.push(`　　備註：${x.note}`);});
+  }
+  return out;
+}
+function budLines(t){const {est,act,bud}=sums(t);const out=['',`▍預算`];
+  if(bud)out.push(`總預算：${money(t,bud)}`);out.push(`預估花費：${money(t,est)}`,`實際已花：${money(t,act)}`);if(bud)out.push(`預算剩餘：${money(t,bud-act)}`);
+  const by=TYPES.map(ty=>{const xs=t.items.filter(x=>x.type===ty.k);return {ty,n:xs.length,est:xs.reduce((s,x)=>s+num(x.est),0),act:xs.reduce((s,x)=>s+num(x.act),0)};}).filter(r=>r.n&&(r.est||r.act));
+  if(by.length){out.push('','依類型：');by.forEach(r=>out.push(`・${r.ty.n}：預估 ${money(t,r.est)}／實際 ${money(t,r.act)}`));}
+  return out;}
+function listLines(t,onlyTodo){const out=['',onlyTodo?'▍還沒準備的':'▍行李＆待辦清單'];
+  const xs=onlyTodo?t.todos.filter(x=>!x.done):t.todos;
+  if(!xs.length){out.push(onlyTodo?'全部都準備好了！':'（清單是空的）');return out;}
+  CATS.forEach(c=>{const g=xs.filter(x=>CAT(x.cat).n===c.n);if(g.length)out.push(`${c.n}：`+g.map(x=>(x.done?'☑':'☐')+x.text).join('、'));});
+  return out;}
+const planText=t=>[...tripHead(t),...planLines(t)].join('\n');
+const budText=t=>[...tripHead(t),...budLines(t)].join('\n');
+const listText=t=>{const d=t.todos.filter(x=>x.done).length;return [...tripHead(t),`已準備 ${d}／${t.todos.length}`,...listLines(t)].join('\n');};
+const allText=t=>[...tripHead(t),...planLines(t),'',LINE,...budLines(t),'',LINE,...listLines(t,true)].join('\n');
+async function copyText(s){
+  try{await navigator.clipboard.writeText(s);toast('已複製，可以直接貼到 LINE 或備忘錄');}
+  catch(e){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();toast(ok?'已複製，可以直接貼到 LINE 或備忘錄':'這裡不能自動複製，請改用「存成圖片」');}
+}
+
+/* ================= 存成圖片 ================= */
+const HX={rose:['#B0868E','#8C6870','#F6ECEE'],apricot:['#D09A80','#9A6450','#FBF0EA'],ochre:['#C9A063','#7A5A25','#FBF5EA'],moss:['#9AA77E','#5E6B45','#F2F5EB'],sage:['#86A08C','#4F6A57','#EEF4F0'],celadon:['#7FA5A3','#456E6B','#ECF4F3'],haze:['#8C9DB4','#4D5D72','#EEF2F7'],lilac:['#A497BC','#6A5A86','#F4F1F8'],plum:['#8E7392','#654F6A','#F5F0F5']};
+function planSecs(t){return Array.from({length:dayCount(t)},(_,i)=>{const xs=dayItems(t,i);
+  return {title:`第 ${i+1} 天${dayLabel(t,i)?'　'+dayLabel(t,i):''}`,hue:TRIP_HUES[i%8],empty:'還沒排行程',tcol:1,
+    rows:xs.map(x=>({a:x.time||'未定',tag:TYPE(x.type).n,tagHue:TYPE(x.type).h,b:x.name||'',c:[x.place?'地點：'+x.place:'',x.note?'備註：'+x.note:''].filter(Boolean)}))};});}
+function budSec(t){const {est,act,bud}=sums(t);const rows=[];
+  if(bud)rows.push({b:'總預算',r:money(t,bud)});rows.push({b:'預估花費',r:money(t,est)},{b:'實際已花',r:money(t,act)});if(bud)rows.push({b:'預算剩餘',r:money(t,bud-act),bold:1});
+  TYPES.forEach(ty=>{const xs=t.items.filter(x=>x.type===ty.k);const e=xs.reduce((s,x)=>s+num(x.est),0),a=xs.reduce((s,x)=>s+num(x.act),0);if(xs.length&&(e||a))rows.push({tag:ty.n,tagHue:ty.h,b:`預估 ${money(t,e)}`,r:'實際 '+money(t,a),sub:1});});
+  return {title:'預算',hue:'celadon',rows};}
+function listSecs(t,onlyTodo){const xs=onlyTodo?t.todos.filter(x=>!x.done):t.todos;
+  if(!xs.length)return [{title:onlyTodo?'還沒準備的':'清單',hue:'lilac',rows:[],empty:onlyTodo?'全部都準備好了！':'清單是空的'}];
+  if(onlyTodo)return [{title:'還沒準備的',hue:'lilac',rows:CATS.map(c=>{const g=xs.filter(x=>CAT(x.cat).n===c.n);return g.length?{tag:c.n,tagHue:c.h,b:g.map(x=>x.text).join('、')}:null;}).filter(Boolean)}];
+  return CATS.map(c=>{const g=xs.filter(x=>CAT(x.cat).n===c.n);return g.length?{title:`${c.n}　${g.filter(x=>x.done).length}／${g.length}`,hue:c.h,rows:g.map(x=>({a:x.done?'☑':'☐',b:x.text,muted:x.done}))}:null;}).filter(Boolean);}
+const sub=t=>[t.dest,dateRange(t),isShared(t)?'跟朋友':'私人'].filter(Boolean).join('｜');
+const planSpec=t=>({title:t.name||'未命名旅程',sub:sub(t)+'｜行程',secs:planSecs(t),file:'行程'});
+const budSpec=t=>({title:t.name||'未命名旅程',sub:sub(t)+'｜預算',secs:[budSec(t)],file:'預算'});
+const listSpec=t=>{const d=t.todos.filter(x=>x.done).length;return {title:t.name||'未命名旅程',sub:sub(t)+`｜清單 已準備 ${d}／${t.todos.length}`,secs:listSecs(t),file:'清單'};};
+const allSpec=t=>({title:t.name||'未命名旅程',sub:sub(t)+'｜總整理',secs:[...planSecs(t),budSec(t),...listSecs(t,true)],file:'總整理'});
+function drawSpec(spec){
+  const SC=2,W=720,P=24,F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
+  const m=document.createElement('canvas').getContext('2d');
+  const fnt=(s,b)=>`${b?800:500} ${s}px ${F}`;const mw=(t,s,b)=>{m.font=fnt(s,b);return m.measureText(String(t)).width;};
+  const wrap=(t,max,s,b)=>{const out=[];let c='';for(const ch of String(t)){if(ch==='\n'){out.push(c);c='';continue;}if(c&&mw(c+ch,s,b)>max){out.push(c);c=ch;}else c+=ch;}if(c||!out.length)out.push(c);return out;};
+  const inner=W-2*P-28;
+  // layout
+  spec.secs.forEach(sec=>{const hasA=sec.tcol||sec.rows.some(r=>r.a);sec.aw=hasA?Math.max(sec.tcol?mw('00:00',14,1):0,...sec.rows.map(r=>r.a?mw(r.a,14,1):0))+(sec.tcol?16:10):0;
+    sec.rows.forEach(r=>{r.tw=r.tag?mw(r.tag,12,1)+18:0;r.rw=r.r?mw(r.r,14,!r.sub)+12:0;const mx=inner-sec.aw-r.tw-(r.tag?8:0)-r.rw;
+      r.bl=wrap(r.b,Math.max(80,mx),15,!r.sub&&!r.muted);r.cl=(r.c||[]).flatMap(c=>wrap(c,inner-sec.aw-4,12.5));r.h=Math.max(r.bl.length*22,22)+r.cl.length*19+12;});
+    sec.h=44+(sec.rows.length?sec.rows.reduce((a,r)=>a+r.h,0)+2:34);});
+  const subL=wrap(spec.sub,W-2*P,13);
+  const H=10+P+30+subL.length*20+14+spec.secs.reduce((a,s)=>a+s.h+14,0)+30;
+  const cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;const x=cv.getContext('2d');x.scale(SC,SC);x.textBaseline='middle';
+  x.fillStyle='#F6F3F2';x.fillRect(0,0,W,H);x.fillStyle='#3F363A';x.fillRect(0,0,W,7);
+  const strip=['rose','apricot','ochre','moss','sage','celadon','haze','lilac'];strip.forEach((h,i)=>{x.fillStyle=HX[h][0];x.fillRect(i*W/8,7,W/8+1,3);});
+  const T=(t,X,Y,s,b,c,al)=>{x.font=fnt(s,b);x.fillStyle=c||'#3A3236';x.textAlign=al||'left';x.fillText(String(t),X,Y);};
+  const R=(X,Y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h);};
+  let y=10+P+12;T('◆',P,y,16,1,HX.rose[0]);T(spec.title,P+24,y,22,1);y+=28;
+  subL.forEach(l=>{T(l,P,y,13,0,'#7D7176');y+=20;});y+=14;
+  spec.secs.forEach(sec=>{const [c,dk,tt]=HX[sec.hue]||HX.rose;
+    R(P,y,W-2*P,sec.h,14);x.fillStyle='#fff';x.fill();x.strokeStyle='#E4DCDD';x.lineWidth=1;x.stroke();
+    x.save();R(P,y,W-2*P,sec.h,14);x.clip();x.fillStyle=tt;x.fillRect(P,y,W-2*P,36);x.fillStyle=c;x.fillRect(P,y,5,sec.h);x.restore();
+    T(sec.title,P+18,y+18,15,1,dk);let yy=y+44;
+    if(!sec.rows.length){T(sec.empty||'',P+18,yy+11,13,0,'#7D7176');}
+    sec.rows.forEach((r,ri)=>{const X0=P+18;let bx=X0+sec.aw;
+      if(r.a)T(r.a,X0,yy+11,r.a==='未定'?12.5:14,r.a!=='未定',r.muted||r.a==='未定'?'#B3A8AC':dk);
+      if(r.tag){const [tc,tdk,ttt]=HX[r.tagHue]||HX.rose;R(bx,yy+1,r.tw,20,10);x.fillStyle=ttt;x.fill();T(r.tag,bx+r.tw/2,yy+11,12,1,tdk,'center');bx+=r.tw+8;}
+      r.bl.forEach((l,li)=>T(l,bx,yy+11+li*22,15,!r.sub&&!r.muted,r.muted?'#B3A8AC':'#3A3236'));
+      if(r.r)T(r.r,W-P-14,yy+11,14,!r.sub,r.bold?dk:'#3A3236','right');
+      r.cl.forEach((l,li)=>T(l,X0+sec.aw,yy+r.bl.length*22+6+li*19,12.5,0,'#7D7176'));
+      yy+=r.h;if(ri<sec.rows.length-1){x.fillStyle='#F0EAEB';x.fillRect(X0,yy-5,W-2*P-36,1);}});
+    y+=sec.h+14;});
+  T('旅遊小幫手',W-P,H-16,11.5,0,'#B3A8AC','right');
+  return cv;
+}
+let IMGBLOB=null,IMGNAME='';
+function showImg(spec){
+  const cv=drawSpec(spec);const t=cur();IMGNAME=`旅遊小幫手_${(t?.name||'旅程').replace(/[\\/:*?"<>|\s]/g,'')}_${spec.file}.png`;
+  cv.toBlob(b=>{IMGBLOB=b;$('#imgPrev').src=URL.createObjectURL(b);
+    let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([b],'a.png',{type:'image/png'})]}));}catch(e){}
+    $('#imgShare').hidden=!can;$('#imgModal').hidden=false;},'image/png');
+}
+$('#imgNo').onclick=()=>{$('#imgModal').hidden=true;};
+$('#imgModal').addEventListener('click',e=>{if(e.target.id==='imgModal')$('#imgModal').hidden=true;});
+$('#imgDl').onclick=()=>{if(IMGBLOB)download(IMGBLOB,IMGNAME);};
+$('#imgShare').onclick=async()=>{try{await navigator.share({files:[new File([IMGBLOB],IMGNAME,{type:'image/png'})]});}catch(e){}};
+$('#imgCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':IMGBLOB})]);toast('已複製圖片，可以直接貼到 LINE');}catch(e){toast('這裡不能直接複製，請長按（或按右鍵）圖片來儲存');}};
+
+/* 說明收合 */
+function tip(html,open){return `<details class="hint tip"${open?' open':''}><summary>${svg('info')}說明</summary><div>${html}</div></details>`;}
+
 /* ================= 全域事件 ================= */
 const ACT={
+  planTxt:()=>copyText(planText(cur())),planImg:()=>showImg(planSpec(cur())),
+  budTxt:()=>copyText(budText(cur())),budImg:()=>showImg(budSpec(cur())),
+  listTxt:()=>copyText(listText(cur())),listImg:()=>showImg(listSpec(cur())),
+  allTxt:()=>copyText(allText(cur())),allImg:()=>showImg(allSpec(cur())),
   addTrip:()=>openTripModal(null),
   addItem:()=>openItem(null),
   syncNow:()=>syncShared(cur()),
@@ -882,7 +1069,7 @@ const ACT={
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){ACT[a.dataset.act]();return;}
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);if(g.dataset.go==='plan'&&isShared(cur()))syncShared(cur(),true);return;}
-  const o=e.target.closest('[data-open]');if(o){S.cur=o.dataset.open;const t=cur();const ti=todayIndex(t);S.day=ti>=0?ti:0;go('plan');if(isShared(t))syncShared(t,true);}
+  const o=e.target.closest('[data-open]');if(o){S.cur=o.dataset.open;const t=cur();const ti=todayIndex(t);S.day=ti>=0?ti:0;go('ov');if(isShared(t))syncShared(t,true);}
 });
 $('#brand').onclick=()=>go('trips');
 $('#backupBtn').onclick=backup;
