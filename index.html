@@ -43,7 +43,11 @@
 @media (max-width:1139px){:root{--fs-bump:0px}}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html,body{overflow-x:hidden;max-width:100%}
 @supports (overflow:clip){html,body{overflow-x:clip}}
+/* iPhone：輸入框小於 16px 時一點就會自動放大、畫面變成可以左右滑，所以手機上輸入框一律 16px */
+@media (max-width:1139px){input,select,textarea{font-size:16px!important}}
+img,svg,video{max-width:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體","PingFang TC",system-ui,sans-serif;font-size:calc(15.5px + var(--fs-bump));line-height:1.5;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 .ico{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -231,6 +235,9 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
   .brand .sub{display:none}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .kpi b{font-size:18px}
+  .card-head .budlbl{flex:1 1 100%;justify-content:flex-end}
+  .tb-btn{padding:6px 9px}
+  .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
 @media print{.topbar,.tabbar,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}.daybar{display:none}}
 /* 私人／跟朋友 */
@@ -801,7 +808,7 @@ function vBudget(){
   ${isShared(t)?`<div class="note h-lilac">跟朋友一起付的錢，請記在分帳小幫手，它會幫大家算誰該給誰多少。這裡記的是妳自己的預算。 <a class="lk" href="${esc(splitLink(t))}" target="_blank" rel="noopener">打開分帳小幫手 ›</a></div>`:''}
   <section class="card h-celadon">
     <div class="card-head"><span class="n">${svg('budget')}</span><h2>預算總覽</h2><span class="sp"></span>
-      <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute)"><span style="white-space:nowrap">總預算</span><input class="num" id="budIn" inputmode="decimal" style="width:150px" value="${esc(t.budget)}" placeholder="0"></label></div>
+      <label class="budlbl" style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);min-width:0"><span style="white-space:nowrap">總預算</span><input class="num" id="budIn" inputmode="decimal" style="width:130px;max-width:40vw" value="${esc(t.budget)}" placeholder="0"></label></div>
     ${warn}
     <div class="kpis">
       <div class="kpi h-rose"><span>總預算</span><b>${bud?money(t,bud):'未設定'}</b><div class="bar"><i style="width:${bud?100:0}%"></i></div></div>
