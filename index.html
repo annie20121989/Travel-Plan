@@ -148,8 +148,9 @@ details.tip>div{padding:0 0 10px;line-height:1.7}
 .tcard .step .ico{width:28px;height:28px}
 .tcard .txt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 .tcard .ttl{font-size:calc(19px + var(--fs-bump));font-weight:800;line-height:1.3;overflow-wrap:anywhere}
-.tcard .st{font-size:calc(12.5px + var(--fs-bump));font-weight:700;color:var(--c-dk);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tcard .st::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tcard .st{font-size:calc(12.5px + var(--fs-bump));font-weight:700;color:var(--c-dk);display:flex;align-items:flex-start;gap:6px}
+.tcard .st::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);margin-top:.42em}
+.nw{white-space:nowrap}
 .tcard .go{flex:none;font-size:calc(22px + var(--fs-bump));color:#C9B7BB;transition:transform .15s,color .15s}
 .tcard:hover .go{color:var(--c-dk);transform:translateX(3px)}
 .tcard .tag{position:absolute;top:12px;right:14px}
@@ -198,6 +199,7 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
 .it .pl{display:inline-flex;align-items:center;gap:4px;font-size:calc(13px + var(--fs-bump));font-weight:700;color:var(--haze-dk);text-decoration:none;overflow-wrap:anywhere}
 .it .pl:hover{text-decoration:underline}
 .it .nt{font-size:calc(13px + var(--fs-bump));color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.it .cost:empty{display:none}
 .it .cost{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:calc(14px + var(--fs-bump))}
 .it .cost small{display:block;font-weight:700;color:var(--mute);font-size:calc(12px + var(--fs-bump))}
 
@@ -240,6 +242,7 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
   .f,.f.w4,.f.w6{grid-column:1/-1}.f.w2,.f.w3{grid-column:span 1}
   .tcard{padding:16px 16px 16px 20px;gap:14px;min-height:0;border-radius:14px}
   .tcard .step{width:46px;height:46px;font-size:20px;border-radius:13px}
+  .tcard:has(>.tag){padding-top:46px}.tcard>.tag{top:14px;left:20px;right:auto}
   .tcard .ttl{font-size:17px}
   .n{width:34px;height:34px;border-radius:10px;font-size:16px}
   .tb-btn .lbl{display:none}
@@ -734,7 +737,7 @@ html.dark .brand .logo{color:#D9B9C0}
     <label class="f w3" id="iNightsBox" hidden><span>住幾晚</span><input type="number" id="iNights" min="1" max="30" inputmode="numeric" placeholder="1" data-step></label>
     <label class="f w6 req"><span>名稱</span><input id="iName" placeholder="如：清水寺、搭新幹線到大阪、入住飯店" autocomplete="off" enterkeyhint="next"></label>
     <label class="f w6"><span>地點／地址（地址或店名都可以）<button type="button" class="lbtn" id="iUseName">跟名稱一樣</button></span><input id="iPlace" placeholder="選填，地址、店名，或貼上 Google 地圖分享連結" autocomplete="off" enterkeyhint="next"><span class="mlink" id="iMl" hidden></span></label>
-    <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" placeholder="選填，如：餐廳訂位 A1B2C3、機票 PNR" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" placeholder="選填，如 A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label class="f w6"><span>備註</span><textarea id="iNote" placeholder="營業時間、要買的東西…"></textarea></label>
     <div class="f w6"><span>照片<small class="phn" id="iPhN"></small></span><div class="phgrid" id="iPh"></div><input type="file" id="iPhIn" accept="image/*" multiple hidden></div>
     <label class="f w3"><span>預估花費</span><input class="num" id="iEst" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
@@ -1273,7 +1276,7 @@ function vTrips(){
       ${cd?`<span class="pill tag">${cd}</span>`:''}
       <span class="step">${svg(isShared(t)?'users':'plane')}</span>
       <span class="txt"><span class="ttl">${esc(t.name||'未命名旅程')}</span>
-      <span class="st">${esc(t.dest?t.dest+'・':'')}${dateRange(t)}</span>
+      <span class="st"><span>${esc(t.dest?t.dest+'・':'')}${esc(dateRange(t)).replace(/ － /,'<span class="nw"> － ').replace(/・(\d+ 天)$/,'</span><span class="nw">・$1</span>')}</span></span>
       <span class="st">${isShared(t)?'跟朋友':'私人'}・${t.items.length} 個行程・清單 ${done}／${t.todos.length}</span></span>
       <span class="go">›</span></button>`;
   };
@@ -1418,7 +1421,7 @@ function vPlan(){
     :`<div class="tinfo">
       <span class="n">${svg(sh?'users':'plane')}</span>
       <div class="sum"><b>${esc(t.name||'未命名旅程')}</b>
-        <span>${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${t.ccy?'・'+esc(ccyName(t.ccy)):''}</span></div>
+        <span>${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${t.ccy?'・<span class="nw">'+esc(ccyName(t.ccy))+'</span>':''}</span></div>
       <span class="hacts noprint">${modePill(t)}${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}<button class="btn" data-act="infoEdit">${svg('edit')}編輯</button></span>
     </div>`}
     ${sh?`<div class="syncline noprint" id="syncLine">${syncHTML(t)}</div>
@@ -1571,7 +1574,7 @@ function openItem(id,keep){
   const t=cur();const x=id?t.items.find(i=>i.id===id):null;
   editId=id;editType=x?.type||(keep&&keep.type)||'spot';
   $('#iTitle').textContent=x?'修改行程':'新增行程';
-  $('#iDay').innerHTML=Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第 ${i+1} 天${dayLabel(t,i)?'・'+dayLabel(t,i):''}</option>`).join('');
+  $('#iDay').innerHTML=Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?'・'+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
   $('#iDay').value=String(x?x.day:(keep?keep.day:S.day));
   $('#iTime').value=x?.time||'';$('#iName').value=x?.name||'';$('#iPlace').value=x?.place||'';EML=x?.ml||'';paintMl();$('#iNote').value=x?.note||'';$('#iBk').value=x?.bk||'';
   $('#iEst').value=x&&num(x.est)?x.est:'';$('#iAct').value=x&&num(x.act)?x.act:'';$('#iNights').value=x&&num(x.nights)>1?Math.round(num(x.nights)):'';
@@ -2113,7 +2116,7 @@ async function loadWx(t,force){
 let VIEW=null,SHARING=0;
 const EXP=t=>t.exp||(t.exp=[]);
 const expSum=(t,f)=>EXP(t).filter(f||(()=>true)).reduce((s,x)=>s+num(x.amt),0);
-const dayOpts=t=>Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第 ${i+1} 天${dayLabel(t,i)?'・'+dayLabel(t,i):''}</option>`).join('');
+const dayOpts=t=>Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?'・'+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
 const defDay=t=>{const ti=todayIndex(t);return ti>=0?ti:Math.min(S.day||0,dayCount(t)-1);};
 async function copyRaw(s,msg){
   try{await navigator.clipboard.writeText(s);toast(msg);}
@@ -2781,7 +2784,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v25';let UPDAT=Date.now();
+const APP_VER='v26';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
