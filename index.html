@@ -455,6 +455,7 @@ a.btn{text-decoration:none}
 .kpi[data-go]{cursor:pointer;transition:transform .12s}.kpi[data-go]:hover{transform:translateY(-1px)}
 .mlink{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:calc(12.5px + var(--fs-bump));color:var(--haze-dk);font-weight:700;margin-top:2px}
 .mlink .ico{width:14px;height:14px}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:170;font:inherit;font-weight:800;font-size:calc(14px + var(--fs-bump));color:#fff;background:var(--sage-dk);border:none;border-radius:999px;padding:10px 20px;box-shadow:0 8px 22px rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
 .dragtip{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:120;background:var(--bar);color:#fff;border-radius:999px;padding:7px 16px;font-size:calc(13px + var(--fs-bump));font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 .kpi small.tw{display:block;font-size:calc(12px + var(--fs-bump));font-weight:700;color:var(--c-dk);margin-top:1px;font-variant-numeric:tabular-nums}
 .addmore{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -771,6 +772,7 @@ body.viewing .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
+<button class="updbar" id="upd" hidden>有新版本了，點這裡更新</button>
 
 <script src="config.js"></script>
 <script>
@@ -4311,6 +4313,14 @@ if(cloudOn())cloudSync();
 {const t=cur();if(isShared(t)&&S.view!=='trips')syncShared(t,true);}
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* 新版本提示：從背景回來時檢查一次 */
+const APP_VER='v22';let UPDAT=Date.now();
+async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
+  try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
+    if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-UPDAT>60000)chkUpd();});
+setTimeout(chkUpd,4000);setInterval(chkUpd,3600000);
+$('#upd').onclick=()=>{$('#upd').textContent='更新中…';(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()):Promise.resolve()).catch(()=>{}).then(()=>location.reload());};
 </script>
 </body>
 </html>
