@@ -660,6 +660,18 @@ body.viewing .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .calc input{border:none!important;background:transparent!important;box-shadow:none!important;padding:0;height:38px;font-size:16px;font-weight:800;text-align:right;min-width:0}
 .calc b{font-weight:800;color:var(--c-dk);font-variant-numeric:tabular-nums;font-size:calc(15px + var(--fs-bump))}
 
+/* v28 */
+.emptybtn{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;font:inherit;cursor:pointer;color:var(--c-dk)}
+.emptybtn b{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:calc(15px + var(--fs-bump))}
+.emptybtn span{color:var(--mute);font-size:calc(13px + var(--fs-bump))}
+.emptybtn:hover{background:var(--c-tt)}
+.addday{width:100%;justify-content:center;min-height:44px;margin-top:10px}
+.daybtn.dayplus{border-style:dashed;color:var(--mute);border-color:var(--line);min-width:72px}
+.daybtn.dayplus b{display:flex;justify-content:center}
+.gend{display:flex;justify-content:center;margin-top:8px}
+.gend .btn.x{font-size:calc(13px + var(--fs-bump))}
+.kpi[data-focus]{cursor:pointer}
+
 /* ===== 深色模式 ===== */
 html.dark{color-scheme:dark;--bg:#1B1618;--card:#272124;--ink:#EDE5E8;--mute:#A99CA1;--line:#3C3337;--line2:#322A2E;--soft:#2E272A;--input:#4B4045;--input-bg:#211B1E;--bar:#141012;
   --rose-dk:color-mix(in srgb,var(--rose) 52%,#fff);--rose-tt:color-mix(in srgb,var(--rose) 16%,#272124);--rose-bd:color-mix(in srgb,var(--rose) 42%,#272124);--apricot-dk:color-mix(in srgb,var(--apricot) 52%,#fff);--apricot-tt:color-mix(in srgb,var(--apricot) 16%,#272124);--apricot-bd:color-mix(in srgb,var(--apricot) 42%,#272124);--ochre-dk:color-mix(in srgb,var(--ochre) 52%,#fff);--ochre-tt:color-mix(in srgb,var(--ochre) 16%,#272124);--ochre-bd:color-mix(in srgb,var(--ochre) 42%,#272124);--moss-dk:color-mix(in srgb,var(--moss) 52%,#fff);--moss-tt:color-mix(in srgb,var(--moss) 16%,#272124);--moss-bd:color-mix(in srgb,var(--moss) 42%,#272124);--sage-dk:color-mix(in srgb,var(--sage) 52%,#fff);--sage-tt:color-mix(in srgb,var(--sage) 16%,#272124);--sage-bd:color-mix(in srgb,var(--sage) 42%,#272124);--celadon-dk:color-mix(in srgb,var(--celadon) 52%,#fff);--celadon-tt:color-mix(in srgb,var(--celadon) 16%,#272124);--celadon-bd:color-mix(in srgb,var(--celadon) 42%,#272124);--haze-dk:color-mix(in srgb,var(--haze) 52%,#fff);--haze-tt:color-mix(in srgb,var(--haze) 16%,#272124);--haze-bd:color-mix(in srgb,var(--haze) 42%,#272124);--lilac-dk:color-mix(in srgb,var(--lilac) 52%,#fff);--lilac-tt:color-mix(in srgb,var(--lilac) 16%,#272124);--lilac-bd:color-mix(in srgb,var(--lilac) 42%,#272124);--plum-dk:color-mix(in srgb,var(--plum) 52%,#fff);--plum-tt:color-mix(in srgb,var(--plum) 16%,#272124);--plum-bd:color-mix(in srgb,var(--plum) 42%,#272124);
@@ -1332,7 +1344,7 @@ function vTrips(){
 }
 
 /* 新增旅程／連結分帳 */
-function bkNote(){if(cloudOn()||VIEW)return '';const real=S.trips.filter(t=>!t.sample&&(t.items.length||t.todos.length));if(!real.length)return '';
+function bkNote(){if(cloudOn()||VIEW)return '';const real=S.trips.filter(t=>!t.sample&&(t.items.length||t.todos.length));if(real.reduce((a,t)=>a+t.items.length+t.todos.length,0)<8)return '';
   const now=Date.now();if(now-(S.lastBk||0)<7*864e5||now<(S.bkNext||0))return '';
   return `<div class="note h-ochre bknote noprint"><span class="tx"><b>${S.lastBk?'上次備份是 '+ago(S.lastBk):'還沒備份過'}</b><br>資料只存在這台裝置，換手機或清掉瀏覽器資料就會不見。備份一下比較安心，iPhone 可以選「儲存到檔案」放進 iCloud。</span><span class="bkb"><button class="btn" data-act="bkLater">下週再提醒</button><button class="btn pri h-ochre" data-act="bkNow">${svg('save')}現在備份</button></span></div>`;}
 let TM={mode:'private',eid:'',linkTrip:null,events:[]};
@@ -1417,7 +1429,7 @@ function vPlan(){
     prevPl=x.place||null;
     return rt+`
     <div class="it h-${ty.h}${x===nx?' next':''}${SORT?' sorting':''}" data-item="${x.id}" tabindex="0">
-      <div class="tm ${x.time?'':'none'}">${x.time||'－－'}</div>
+      <div class="tm ${x.time?'':'none'}">${x.time||'未定'}</div>
       <div class="bd"><div class="t1"><span class="pill">${ty.n}</span><b>${esc(x.name)}</b>${x===nx?`<span class="pill h-sage">下一個</span>`:''}${sh&&x.priv?`<span class="pill h-plum">${svg('lock')} 只有我</span>`:''}</div>
         ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}
         ${x.place||x.ml?`<a class="pl" href="${placeUrl(x)}" target="_blank" rel="noopener" data-stop>${svg('pin')}${esc(x.place||'Google 地圖')}・看地圖</a>`:''}
@@ -1426,7 +1438,7 @@ function vPlan(){
         ${x.bk?`<button class="bk" data-bk="${esc(x.bk)}" data-stop title="點一下複製">${svg('copy')}訂位 ${esc(x.bk)}<small>點一下複製</small></button>`:''}</div>
       ${SORT?`<div class="mvw noprint" data-stop><button class="grip" data-grip="${x.id}" title="按住拖曳" aria-label="按住拖曳">${svg('grip')}</button><div class="mv"><button class="btn" data-mv="-1" data-id="${x.id}" title="往上" ${pos===0?'disabled':''}>${svg('up')}</button><button class="btn" data-mv="1" data-id="${x.id}" title="往下" ${pos===items.length-1?'disabled':''}>${svg('down')}</button></div></div>`
       :`<div class="cost" data-stop>${num(x.act)?`<button class="amt" data-rec="${x.id}" title="改實際花費">${money(t,x.act)}<small>實際</small></button>`:(started?`<button class="rec noprint" data-rec="${x.id}">${svg('plus')}記一筆</button>${num(x.est)?`<small>預估 ${money(t,x.est)}</small>`:''}`:(num(x.est)?money(t,x.est)+'<small>預估</small>':''))}</div>`}
-    </div>`;}).join(''):`<div class="empty h-apricot">這天還沒有行程。按「＋ 新增行程」加景點、交通、住宿或餐廳吧！</div>`;
+    </div>`;}).join(''):`<button type="button" class="empty h-apricot emptybtn noprint" data-act="addItem"><b>${svg('plus')} 加第 ${S.day+1} 天的第一個行程</b><span>景點、交通、住宿、餐廳都可以</span></button>`;
 
   $('#main').innerHTML=sampleNote(t)+`
   <section class="card tinted h-${t.hue}">
@@ -1461,17 +1473,18 @@ function vPlan(){
     <div class="card-head">
       <span class="n">${S.day+1}</span><h2>第 ${S.day+1} 天${dayLabel(t,S.day)?'・'+dayLabel(t,S.day):''}</h2>
       <span class="pill">${items.length} 個行程</span>
-      <span class="hacts tbar noprint">
-      <button class="btn ${SORT?'soft h-ochre':''}" data-act="sortMode" title="調整順序">${svg('sort')}<span class="bl">${SORT?'排好了':'排序'}</span></button>
-      <button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button>
+      <span class="hacts tbar noprint" ${!items.length&&!t.items.length?'hidden':''}>
+      ${items.length>1||SORT?`<button class="btn ${SORT?'soft h-ochre':''}" data-act="sortMode" title="調整順序">${svg('sort')}<span class="bl">${SORT?'排好了':'排序'}</span></button>`:''}
+      ${t.items.length?`<button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button>
       <button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button>
-      <button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button>
+      <button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button>`:''}
       <button class="btn pri" data-act="addItem">${svg('plus')} 新增行程</button></span>
     </div>
-    <div class="daybar noprint">${days}</div>
+    <div class="daybar noprint">${days}${n<60?`<button class="daybtn dayplus" data-act="addDay" title="多加一天"><b>${svg('plus')}</b><small>加一天</small></button>`:''}</div>
     ${S.day===ti?todayBanner(t,false):''}
     ${SORT?`<div class="note h-ochre" style="margin-bottom:10px">按住右邊的 <b>⠿</b> 上下拖曳；拖到上面的「第 N 天」按鈕放開，就會移到那天。也可以用 ↑ ↓ 一格一格調。調好按「排好了」。</div>`:''}
     <div class="tl">${list}</div>
+    ${items.length&&!SORT?`<button type="button" class="btn add addday noprint" data-act="addItem">${svg('plus')} 在第 ${S.day+1} 天加行程</button>`:''}
     ${(()=>{const ex=EXP(t).filter(e=>e.day===S.day);return ex.length?`<button class="dayexp noprint" data-go="budget">${svg('budget')}這天的其他花費 ${ex.length} 筆<span class="sp"></span>${money(t,ex.reduce((s,e)=>s+num(e.amt),0))} ›</button>`:'';})()}
     ${SORT?'':`<div class="addmore noprint"><button class="btn add" data-act="paste">${svg('copy')} 貼上文字變行程</button><button class="btn add" data-act="addExp">${svg('plus')} 記其他花費</button></div>`}
     ${tip('點一筆行程可以修改；有填地點的，點「看地圖」會開 Google 地圖，兩個行程中間可以按「＋ 交通怎麼去」記下搭什麼、多久、多少錢、搭哪條線（交通費會算進預算），「查路線」會直接開 Google 地圖。<br>新增時會照時間排進去；想自己調順序，在行程上<b>按住不放</b>就能直接拖曳，拖到上面的日期按鈕就換到那天（也可以按「排序」）。在行程上左右滑，可以換到前一天／下一天。<br>出發後每筆行程右邊會有「記一筆」，付完錢點一下就能記實際花費；零食、交通卡加值這種不在行程裡的，按「記其他花費」。<br>兩個行程之間填了交通時間，如果時間排得比路上要花的還短，會出現紅色的「時間可能不夠」。<br>「貼上文字變行程」可以把 LINE 或網站上的行程整段貼進來，一次變成好幾筆。<br>「行事曆」會把整趟行程做成行事曆檔，打開就能加到 iPhone／Google 行事曆，每個行程開始前 30 分鐘會提醒；出發前一天晚上 8 點也會提醒妳，還列出清單裡還沒準備好的東西。<br>「複製文字」和「存成圖片」會把整趟每一天的行程一起帶出去，可以直接貼到 LINE；圖片下面還會附每個地點的 Google 地圖 QR Code，用手機相機掃了就能導航。<br>出國怕沒網路：出發前在 Google 地圖 App 點右上角頭像 →「離線地圖」→「選擇自己的地圖」，把要去的城市下載下來，沒網路也能導航。')}
@@ -1673,7 +1686,7 @@ function vBudget(){
       <label class="budlbl" style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);min-width:0"><span style="white-space:nowrap">總預算</span><span style="width:150px;max-width:44vw;display:block"><input class="num" id="budIn" inputmode="decimal" value="${esc(t.budget)}" placeholder="0" data-money enterkeyhint="done"></span></label></div>
     ${warn}
     <div class="kpis">
-      <div class="kpi h-rose"><span>總預算</span><b>${bud?money(t,bud):'未設定'}</b>${TW(bud?twd(t,bud):'')}<div class="bar"><i style="width:${bud?100:0}%"></i></div></div>
+      <div class="kpi h-rose" ${bud?'':`role="button" data-focus="budIn"`}><span>總預算${bud?'':' ›'}</span><b>${bud?money(t,bud):'點這裡設定'}</b>${TW(bud?twd(t,bud):'')}<div class="bar"><i style="width:${bud?100:0}%"></i></div></div>
       <div class="kpi h-apricot"><span>預估花費</span><b>${money(t,est)}</b>${TW(twd(t,est))}<div class="bar"><i style="width:${pct(est)}%"></i></div></div>
       <div class="kpi h-celadon"><span>實際已花</span><b>${money(t,act)}</b>${TW(twd(t,act))}<div class="bar"><i style="width:${pct(act)}%"></i></div></div>
       <div class="kpi ${left<0?'h-ochre':'h-sage'}"><span>預算剩餘</span><b>${bud?money(t,left):'－'}</b>${TW(bud?twd(t,left):'')}<div class="bar"><i style="width:${bud?Math.max(0,100-pct(act)):0}%"></i></div></div>
@@ -1706,6 +1719,7 @@ function vBudget(){
       </tbody></table></div>
     </div></div>
   </section>`;
+  $$('[data-focus]').forEach(el=>el.onclick=()=>{const i=$('#'+el.dataset.focus);if(i){i.scrollIntoView({block:'center'});i.focus();}});
   $('#budIn').addEventListener('input',e=>{t.budget=e.target.value;touch(t);});
   $('#budIn').addEventListener('change',()=>vBudget());
   $('#dayBudIn').addEventListener('input',e=>{t.dayBud=e.target.value;touch(t);});
@@ -1726,7 +1740,7 @@ function vList(){
       <span class="pill ${total&&done===total?'ok':'todo'}">已準備 ${done}／${total}</span>
       <span class="hacts tbar noprint">
       ${done?`<button class="btn soft h-ochre" data-act="clearDone">${svg('trash')}<span class="bl">清掉已打勾</span></button>`:''}
-      <button class="btn" data-act="listTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="listImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
+      ${total?`<button class="btn" data-act="listTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="listImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button>`:''}</span>
     </div>
     <div class="ckpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="ck h-${c.h} ${d===xs.length?'all':''}"><span>${c.n}</span><b>${d}／${xs.length}</b><i style="width:${Math.round(d/xs.length*100)}%"></i></div>`;}).join('')}</div>
     <div class="addrow noprint"><input id="tdText" placeholder="要帶的東西或要做的事，按 Enter 新增" autocomplete="off" enterkeyhint="done"><select id="tdCat">${CATS.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="btn pri" id="tdAdd">${svg('plus')} 新增</button></div>
@@ -1769,11 +1783,11 @@ function vOv(){
   const pct=v=>bud?Math.min(100,Math.round(v/bud*100)):0;
   const W=wxFor(t);loadWx(t);
   const days=Array.from({length:n},(_,i)=>{const xs=dayRows(t,i);const cnt=dayItems(t,i).length;const w=W&&W[dayISO(t,i)];return `<div class="ovday h-${TRIP_HUES[i%8]}" data-gday="${i}"><div class="dl">第 ${i+1} 天<small>${i===ti?'今天・':''}${dayLabel(t,i)||cnt+' 個行程'}</small>${w?`<span class="wx">${wxText(w)}</span>`:''}</div>
-    <div class="its">${xs.length?xs.map(x=>x.virt?`<span class="pill h-celadon" style="opacity:.75">${x.virt==='out'?'退房':'續住'} ${esc(x.src.name)}</span>`:`<span class="pill h-${TYPE(x.type).h}">${x.time?esc(x.time)+' ':''}${esc(x.name)}</span>`).join(''):'<span class="none">還沒排行程</span>'}</div></div>`;}).join('');
+    <div class="its">${xs.length?xs.map(x=>x.virt?`<span class="pill h-celadon" style="opacity:.75">${x.virt==='out'?'退房':'續住'} ${esc(x.src.name)}</span>`:`<span class="pill h-${TYPE(x.type).h}">${x.time?esc(x.time)+' ':''}${esc(x.name)}</span>`).join(''):'<span class="none">還沒排行程・點這裡加 ›</span>'}</div></div>`;}).join('');
   $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}　${isShared(t)?'跟朋友':'私人'}旅程`)+sampleNote(t)+bkNote()+todayBanner(t,true)+reviewCard(t)+(t.sample?'':guideCard(t))+`
   <section class="card h-haze">
     <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}
-      <span class="hacts ovacts noprint"><button class="btn" data-act="allTxt">${svg('copy')}複製文字</button><button class="btn" data-act="shareRO">${svg('share')}分享給家人</button><button class="btn" data-act="book">${svg('book')}旅遊手冊</button><button class="btn pri" data-act="allImg">${svg('image')}一張圖總整理</button></span></div>
+      <span class="hacts ovacts noprint" ${t.items.length?'':'hidden'}><button class="btn" data-act="allTxt">${svg('copy')}複製文字</button><button class="btn" data-act="shareRO">${svg('share')}分享給家人</button><button class="btn" data-act="book">${svg('book')}旅遊手冊</button><button class="btn pri" data-act="allImg">${svg('image')}一張圖總整理</button></span></div>
     <div class="kpis">
       <div class="kpi h-apricot" data-go="plan" role="button"><span>行程 ›</span><b>${n} 天・${t.items.length} 個</b><div class="bar"><i style="width:${Math.round(Array.from({length:n},(_,i)=>dayItems(t,i).length?1:0).reduce((a,b)=>a+b,0)/n*100)}%"></i></div></div>
       <div class="kpi h-celadon" data-go="budget" role="button"><span>預估花費 ›</span><b>${money(t,est)}</b>${hasRate(t)?TW(twd(t,est)):''}<div class="bar"><i style="width:${pct(est)}%"></i></div></div>
@@ -1783,7 +1797,7 @@ function vOv(){
   </section>
   <section class="card h-apricot">
     <div class="card-head"><span class="n">${svg('plan')}</span><h2>每天行程一覽</h2>
-      <span class="hacts tbar noprint"><button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button><button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
+      ${t.items.length?`<span class="hacts tbar noprint"><button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button><button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>`:''}</div>
     ${days}
     ${tip('點某一天就會跳到那天的行程。「分享給家人」會做一個只能看的連結（含 QR Code），家人不用裝 App 就能看行程和地圖，看不到花費和清單。「旅遊手冊」會把每天的行程、交通、訂位代號、照片、地點 QR Code、預算和清單排成一本，可以列印或存成 PDF 帶著走（按「存成 PDF」再選「儲存到檔案」就能放進 iCloud）。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆，出發前一天晚上 8 點還會提醒妳檢查行李。')}
   </section>
@@ -2113,8 +2127,9 @@ function guideCard(t){if(t.guideOff)return '';
   const st=[{ok:!!t.start,n:'填出發日',s:'行程頁上面的旅程資料',go:'plan',info:1},{ok:t.items.length>0,n:'加第一個行程',s:'景點、交通、住宿、餐廳',go:'plan'},{ok:num(t.budget)>0,n:'設預算',s:'花費會自動加總',go:'budget'},{ok:t.todos.length>0,n:'準備清單',s:'可以一鍵加常用清單',go:'list'}];
   const d=st.filter(x=>x.ok).length;if(d===4)return '';
   return `<section class="card h-rose noprint"><div class="card-head"><span class="n">${svg('list')}</span><h2>開始規劃這趟旅程</h2><span class="pill ${d?'ok':'todo'}">${d}／4 步</span>
-    <span class="hacts"><button class="btn x" data-act="guideOff">不用提示了</button></span></div>
-    <div class="guide">${st.map((x,i)=>`<button class="gstep ${x.ok?'ok':''}" data-gstep="${x.go}" ${x.info?'data-ginfo="1"':''}><span class="gn">${x.ok?'✓':i+1}</span><span class="gt"><b>${x.n}</b><small>${x.ok?'完成了':x.s}</small></span></button>`).join('')}</div></section>`;}
+    </div>
+    <div class="guide">${st.map((x,i)=>`<button class="gstep ${x.ok?'ok':''}" data-gstep="${x.go}" ${x.info?'data-ginfo="1"':''}><span class="gn">${x.ok?'✓':i+1}</span><span class="gt"><b>${x.n}</b><small>${x.ok?'完成了':x.s}</small></span></button>`).join('')}</div>
+    <div class="gend"><button class="btn x" data-act="guideOff">不用提示了，收起來</button></div></section>`;}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gstep]');if(!g)return;if(g.dataset.ginfo)INFO=S.cur;
   go(g.dataset.gstep);if(g.dataset.gstep==='plan'&&!g.dataset.ginfo&&!cur().items.length)openItem(null);});
 /* 天氣（Open-Meteo，免帳號） */
@@ -2316,7 +2331,7 @@ function bookHTML(t,mapSrc){const n=dayCount(t);const {est,act,bud}=sums(t);cons
       const lg=k>0&&hasLeg(x)?`<div class="bleg">${svg(MODE(x.tr.m).i)}${esc(legText(t,x))}</div>`:'';
       const ph=phOf(x).slice(0,4).map(id=>PH.get(id)).filter(Boolean);
       const qr=x.place||x.ml?bookQr(x):'';
-      return lg+`<div class="bit h-${ty.h}"><div class="tm ${x.time?'':'none'}">${x.time||'－－'}</div><div>
+      return lg+`<div class="bit h-${ty.h}"><div class="tm ${x.time?'':'none'}">${x.time||'未定'}</div><div>
         <div class="nm"><span class="pill">${ty.n}</span>${esc(x.name)}</div>
         ${x.place?`<div class="ln">地點：<b>${esc(x.place)}</b></div>`:''}
         ${x.type==='stay'&&num(x.nights)>1?`<div class="ln">住 ${Math.round(num(x.nights))} 晚</div>`:''}
@@ -2419,7 +2434,7 @@ async function pushShare(t,force){if(!t.shTok||!cloudOn())return false;
 function flushShares(){if(!cloudOn())return;S.trips.forEach(t=>{if(t.shTok&&SHP[t.shTok]!==JSON.stringify(shareObj(t)))pushShare(t).catch(()=>{});});}
 addEventListener('online',()=>setTimeout(flushShares,1500));
 function paintShLive(t,state){const b=$('#shLive');
-  if(!cloudOn()){b.innerHTML=`<div class="note h-ochre" style="margin-bottom:10px">這個連結<b>不會自動更新</b>：行程之後有改，要再傳一次。到右上角「雲端」設定好同步，連結就會自動更新。</div>`;return;}
+  if(!cloudOn()){b.innerHTML=`<div class="note h-ochre" style="margin-bottom:10px">這個連結<b>不會自動更新</b>：行程之後有改，要再傳一次。到右上角「設定」→「雲端同步」設定好同步，連結就會自動更新。</div>`;return;}
   if(state==='err'){b.innerHTML=`<div class="note h-ochre" style="margin-bottom:10px">現在連不上雲端，先給妳<b>不會自動更新</b>的連結。等有網路再打開這裡一次，就會變成自動更新的連結。</div>`;return;}
   b.innerHTML=`<div class="note h-sage shlive" style="margin-bottom:10px"><span>${svg('sync')}<b>會自動更新</b>：妳之後改行程，家人重新打開連結就看得到。</span><button class="btn x" id="shStop">停止更新</button></div>`;
   $('#shStop').onclick=async()=>{if(!await ask('停止更新這個連結？','停止後，家人打開舊連結只會看到停止前的最後一版，之後再按「分享給家人」會產生新的連結。','停止更新'))return;
@@ -2467,7 +2482,7 @@ function vView(){const t=VIEW;$('#tabs').innerHTML='';$('#tabbar').innerHTML='';
     return `<section class="card h-${TRIP_HUES[i%8]}"><div class="card-head"><span class="n">${i+1}</span><h2>第 ${i+1} 天${dayLabel(t,i)?'・'+dayLabel(t,i):''}</h2>${i===ti?'<span class="pill h-sage">今天</span>':''}<span class="pill">${its.length} 個行程</span></div>
     <div class="tl">${rows.length?rows.map(x=>{if(x.virt)return `<div class="it vit virt h-celadon"><div class="tm none">${x.virt==='out'?'早上':'晚上'}</div><div class="bd"><div class="t1"><span class="pill">住宿</span><b>${x.virt==='out'?'退房':'續住'}｜${esc(x.src.name)}</b></div></div></div>`;
       const ty=TYPE(x.type);const k=its.indexOf(x);const lg=k>0&&hasLeg(x)?`<div class="leg h-haze"><span class="lg">${svg(MODE(x.tr.m).i)}${esc(legText(t,x))}</span></div>`:'';
-      return lg+`<div class="it vit h-${ty.h}"><div class="tm ${x.time?'':'none'}">${x.time||'－－'}</div><div class="bd"><div class="t1"><span class="pill">${ty.n}</span><b>${esc(x.name)}</b></div>
+      return lg+`<div class="it vit h-${ty.h}"><div class="tm ${x.time?'':'none'}">${x.time||'未定'}</div><div class="bd"><div class="t1"><span class="pill">${ty.n}</span><b>${esc(x.name)}</b></div>
         ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}
         ${x.place?`<a class="pl" href="${mapUrl(x.place)}" target="_blank" rel="noopener">${svg('pin')}${esc(x.place)}・看地圖</a>`:''}${x.note?`<div class="nt">${esc(x.note)}</div>`:''}</div></div>`;}).join(''):'<div class="empty">這天沒有排行程</div>'}</div></section>`;}).join('');
   const now=ti>=0?(()=>{const nx=nextItem(t);return `<div class="today h-sage vnow"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`接下來：${esc(nx.time)} ${esc(nx.name)}`:'今天排好的行程都走完了'}</span></div></div>`;})():'';
@@ -2714,6 +2729,8 @@ const ACT={
   allTxt:()=>copyText(allText(cur())),allImg:()=>{const t=cur();withQR(t,()=>showImg(allSpec(t)));},
   addTrip:()=>openTripModal(null),
   addItem:()=>{SORT=false;openItem(null);},
+  addDay:()=>{const t=cur();t.days=dayCount(t)+1;S.day=t.days-1;touch(t);loadWx(t,true);render();toast(`加了第 ${t.days} 天${dayLabel(t,t.days-1)?'（'+dayLabel(t,t.days-1)+'）':''}`);
+    setTimeout(()=>{const b=$('.daybtn.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'});},50);},
   ics:()=>addCalendar(),sortMode:()=>{SORT=!SORT;vPlan();if(!SORT)toast('順序已存好');},
   copyList:()=>copyListFrom(),mapImg:()=>showMap(),
   syncNow:()=>syncShared(cur()),
@@ -2727,7 +2744,8 @@ const ACT={
     S.trips=S.trips.filter(x=>x.id!==t.id);S.dead.push({id:t.id,u:Date.now()});phDropTrip(t.id);S.cur=null;save();schedCloud();go('trips');toast('已刪除旅程');},
   preset:()=>{const t=cur();const have=new Set(t.todos.map(x=>x.text));let n=0;
     for(const [cat,arr] of Object.entries(PRESET))for(const text of arr)if(!have.has(text)){t.todos.push({id:uid(),text,cat,done:false});n++;}
-    touch(t);vList();toast(n?`已加入 ${n} 項常用清單`:'常用清單都已經在裡面了');},
+    if(!n){toast('常用清單都已經在裡面了');return;}const added=t.todos.slice(-n).map(x=>x.id);touch(t);vList();
+    undoToast(`已加入 ${n} 項常用清單，不需要的按 × 刪掉`,()=>{t.todos=t.todos.filter(x=>!added.includes(x.id));touch(t);if(S.view==='list')vList();});},
   clearDone:()=>{const t=cur();const old=t.todos.slice();const d=old.filter(x=>x.done).length;
     t.todos=t.todos.filter(x=>!x.done);touch(t);vList();
     undoToast(`已清掉 ${d} 項`,()=>{t.todos=old;touch(t);if(S.view==='list')vList();});},
@@ -2921,7 +2939,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v27';let UPDAT=Date.now();
+const APP_VER='v28';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
