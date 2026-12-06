@@ -290,6 +290,10 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
 .evbtn{font:inherit;text-align:left;cursor:pointer;padding:10px 14px;border-radius:12px;border:1.5px solid var(--c-bd);background:var(--card);color:var(--ink);font-weight:700;display:flex;align-items:center;gap:8px}
 .evbtn:hover{background:var(--c-tt)}
 .evbtn.on{background:var(--c);border-color:var(--c);color:#fff}
+.evbtn .evd{margin-left:auto;font-size:calc(12.5px + var(--fs-bump));font-weight:700;opacity:.8;white-space:nowrap}
+.evbtn .evn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evinfo{margin-top:10px}.evinfo b{color:var(--ink)}
+.evinfo .kv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .syncline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:calc(13px + var(--fs-bump));color:var(--mute)}
 .lk{color:var(--haze-dk);font-weight:700}
 .modal-card .sec-b .f{margin-bottom:10px}
@@ -305,8 +309,10 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
 .tinfo{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
 .tinfo .sum{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:3px}
 .tinfo .sum b{font-size:calc(17px + var(--fs-bump));font-weight:800;overflow-wrap:anywhere}
-.tinfo .sum span{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:calc(13px + var(--fs-bump));color:var(--mute);font-weight:700}
+.tinfo .sum>span{display:block;font-size:calc(13px + var(--fs-bump));color:var(--mute);font-weight:700}
 .tinfo .hacts{margin-left:auto}
+.tinfo .tedit{order:3}
+.syncline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cost .rec{font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px dashed var(--c-bd);background:var(--card);color:var(--c-dk);font-weight:700;font-size:calc(12.5px + var(--fs-bump));white-space:nowrap}
 .cost .rec:hover{background:var(--c-tt)}
 .cost .amt{font:inherit;cursor:pointer;background:none;border:none;padding:0;text-align:right;color:inherit;font-weight:800}
@@ -333,7 +339,9 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
 .tl.swipe{touch-action:pan-y}
 @media (max-width:680px){
   .guide{grid-template-columns:1fr 1fr}
-  .tinfo .hacts{margin-left:0;width:100%;justify-content:flex-start}
+  .tinfo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
+  .tinfo .tedit{order:0}
+  .tinfo .hacts{margin-left:0;grid-column:1/-1;justify-content:flex-start}
 }
 /* v4 */
 a.btn{text-decoration:none}
@@ -532,6 +540,9 @@ td.overc{color:var(--danger)}td.overc small{font-weight:700}
 .chips.g3 .chip,.whogrid .chip{min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;height:calc(40px + var(--fs-bump))}
 .whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .flbl{display:block;font-size:calc(13px + var(--fs-bump));font-weight:700;color:var(--mute);margin-top:12px}
+.flbl .whoask{font-weight:700;margin-left:6px;font-size:calc(12px + var(--fs-bump));color:var(--mute);opacity:.85}
+.needwho .whogrid{padding:6px;margin-left:-6px;margin-right:-6px;border-radius:12px;background:var(--danger-tt);box-shadow:0 0 0 2px var(--danger-bd)}
+.needwho .flbl .whoask{color:var(--danger);opacity:1}
 .spMore .note,.spMore .hint{margin-top:10px}
 .lgw.red{color:var(--danger);background:var(--danger-tt);border-color:var(--danger-bd)}
 .bk{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font:inherit;font-size:calc(13px + var(--fs-bump));font-weight:800;color:var(--plum-dk);background:var(--plum-tt);border:1px dashed var(--plum-bd);border-radius:8px;padding:4px 10px;cursor:pointer;letter-spacing:.04em;position:relative;max-width:100%;overflow-wrap:anywhere;text-align:left}
@@ -745,10 +756,11 @@ html.dark .brand .logo{color:#D9B9C0}
   <div id="tmEvBox" hidden style="margin-bottom:12px">
     <details class="hint tip" style="margin:0 0 10px"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>選一個分帳小幫手的活動。這趟的行程會跟那個活動的「行程」頁同步，朋友在分帳小幫手就看得到；預算和清單只有妳看得到。</div></details>
     <div class="evlist h-haze" id="tmEvList"><div class="empty h-haze">讀取分帳小幫手的活動中…</div></div>
+    <div class="note h-sage evinfo" id="tmEvInfo" hidden></div>
     <p class="hint">找不到活動？先到 <a class="lk" id="tmSplitLink" target="_blank" rel="noopener">分帳小幫手</a> 建立活動，再回來按「重新讀取」。 <button class="btn" id="tmReload" type="button">重新讀取</button></p>
   </div>
   <div id="tmInfoBox">
-    <label class="f w6" style="margin-bottom:10px"><span>從熱門行程開始（選填）</span><select id="tmTpl"></select></label>
+    <label class="f w6" id="tmTplBox" style="margin-bottom:10px"><span>從熱門行程開始（選填）</span><select id="tmTpl"></select></label>
     <label class="f w6 req" id="tmNameBox" style="margin-bottom:10px"><span>旅程名稱</span><input id="tmName" placeholder="如：京都賞楓五日" autocomplete="off" enterkeyhint="next"></label>
     <div class="fgrid" id="tmMore" style="margin-bottom:6px">
       <label class="f w6"><span>目的地</span><input id="tmDest" placeholder="選填，如：日本京都" autocomplete="off" enterkeyhint="next"></label>
@@ -1140,7 +1152,7 @@ function syncHTML(t){
   else if(n)s=`<span class="pill todo">有 ${n} 筆還沒傳給朋友</span>`;
   else if(st.at)s=`<span class="pill ok">已同步 ${hhmm(st.at)}</span>`;
   else s='<span class="pill h-haze">尚未同步</span>';
-  return `${s}<button class="btn" data-act="syncNow">${svg('sync')} 立即同步</button><a class="btn soft h-lilac" href="${esc(splitLink(t))}" target="_blank" rel="noopener">${svg('ext')} 打開分帳小幫手</a>`;
+  return `${s}<button class="btn" data-act="syncNow">${svg('sync')} 同步</button><a class="btn soft h-lilac" href="${esc(splitLink(t))}" target="_blank" rel="noopener">${svg('ext')} 分帳小幫手</a>`;
 }
 
 /* ================= 我的雲端（自己的 Google 試算表） ================= */
@@ -1352,7 +1364,7 @@ function bkNote(){if(cloudOn()||VIEW)return '';const real=S.trips.filter(t=>!t.s
   return `<div class="note h-ochre bknote noprint"><span class="tx"><b>${S.lastBk?'上次備份是 '+ago(S.lastBk):'還沒備份過'}</b><br>資料只存在這台裝置，換手機或清掉瀏覽器資料就會不見。備份一下比較安心，iPhone 可以選「儲存到檔案」放進 iCloud。</span><span class="bkb"><button class="btn" data-act="bkLater">下週再提醒</button><button class="btn pri h-ochre" data-act="bkNow">${svg('save')}現在備份</button></span></div>`;}
 let TM={mode:'private',eid:'',linkTrip:null,events:[]};
 function openTripModal(linkTrip){
-  TM={mode:linkTrip?'shared':'private',eid:'',linkTrip:linkTrip||null,events:[]};
+  TM={mode:linkTrip?'shared':'private',eid:'',linkTrip:linkTrip||null,events:[],det:null};
   $('#tmTitle').textContent=linkTrip?'連到分帳小幫手的活動':'新增旅程';
   $('#tmModeBox').hidden=!!linkTrip;$('#tmInfoBox').hidden=!!linkTrip;$('#tmCcy').innerHTML=ccyOpts({ccy:''});$('#tmName').value='';$('#tmDest').value='';$('#tmStart').value='';$('#tmEnd').value='';$('#tmDays').value=3;
   $('#tmTpl').innerHTML='<option value="">不用，我自己排</option>'+TPL.map(p=>`<option value="${p.k}">${p.n}</option>`).join('');TMCCY=0;
@@ -1369,10 +1381,55 @@ function paintTM(){
   $('#tmNameBox').classList.toggle('req',TM.mode!=='shared');
   const used=new Set(S.trips.filter(t=>isShared(t)&&t!==TM.linkTrip).map(t=>t.eid));
   $('#tmEvList').innerHTML=TM.events===null?'<div class="empty h-haze">讀取中…</div>':
-    TM.events.length?TM.events.map(e=>`<button type="button" class="evbtn ${e.id===TM.eid?'on':''}" data-ev="${esc(e.id)}">${svg('users')}${esc(e.name||'（未命名活動）')}${used.has(e.id)?'<span class="pill h-ochre" style="margin-left:auto">已經連過</span>':''}</button>`).join('')
+    TM.events.length?TM.events.map(e=>`<button type="button" class="evbtn ${e.id===TM.eid?'on':''}" data-ev="${esc(e.id)}">${svg('users')}<span class="evn">${esc(e.name||'（未命名活動）')}</span>${used.has(e.id)?'<span class="pill h-ochre" style="margin-left:auto">已經連過</span>':e.d?`<span class="evd">${esc(e.d)}</span>`:''}</button>`).join('')
     :`<div class="empty h-haze">${TM.loadErr?esc(TM.loadErr):'讀取分帳小幫手的活動中…'}</div>`;
-  $$('#tmEvList [data-ev]').forEach(b=>b.onclick=()=>{TM.eid=b.dataset.ev;paintTM();});
+  $$('#tmEvList [data-ev]').forEach(b=>b.onclick=()=>{if(TM.eid===b.dataset.ev)return;TM.eid=b.dataset.ev;paintTM();pickEv();});
+  const sh=TM.mode==='shared'&&!TM.linkTrip;$('#tmTplBox').hidden=sh;
+  $('#tmName').placeholder=sh?'可不填，會用活動名稱':'如：京都賞楓五日';
+  $('#tmDest').placeholder=sh?'如：維也納（會顯示天氣）':'選填，如：日本京都';
+  paintEvInfo();
 }
+/* 讀分帳活動的內容（成員、行程日期、幣別），幫忙把表單填好 */
+async function evDetail(eid){const r=await post(splitApi(),'sync',[0,splitInfo(eid),eid]);return evSum(eid,r.docs||[]);}
+function evSum(eid,docs){const pre=`E${eid}/`;const o={mem:[],dates:[],np:0,ccy:'',rate:0};
+  docs.forEach(d=>{const p=String(d.path);if(!p.startsWith(pre)||!d.data)return;const r=p.slice(pre.length);
+    if(r.startsWith('members/'))o.mem.push(d.data.n||'');
+    else if(r.startsWith('plans/')){o.np++;if(/^\d{4}-\d\d-\d\d$/.test(d.data.d||''))o.dates.push(d.data.d);}
+    else if(r==='meta/main'){o.ccy=d.data.ccy||'';o.rate=num(d.data.rate);}});
+  o.dates.sort();return o;}
+/* 分帳活動的日期是自由文字，例如「4/10–4/19」「2027/4/10-19」 */
+function parseEvD(txt){txt=String(txt||'');const re=/(?:(\d{4})\s*[\/.\-年]\s*)?(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})/g;const m=[...txt.matchAll(re)];if(!m.length)return null;
+  const now=new Date();const td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const mk=(y,mo,d)=>`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const a=m[0];let y=a[1]?+a[1]:now.getFullYear();let s0=mk(y,+a[2],+a[3]);
+  if(!a[1]&&s0<isoAdd(td,-30)){y++;s0=mk(y,+a[2],+a[3]);}
+  let e0='';const b=m[m.length-1];
+  if(m.length>1){let y2=b[1]?+b[1]:y;e0=mk(y2,+b[2],+b[3]);if(e0<s0)e0=mk(y2+1,+b[2],+b[3]);}
+  else{const tail=txt.slice(a.index+a[0].length).match(/^\s*[–—~～\-－至到]\s*(\d{1,2})(?!\s*[\/.\-月])/);if(tail)e0=mk(y,+a[2],+tail[1]);if(e0&&e0<s0)e0='';}
+  if(isNaN(new Date(s0)))return null;return {a:s0,b:e0&&!isNaN(new Date(e0))?e0:''};}
+function cityOf(txt){txt=String(txt||'');for(const [,re] of CCYK){const m=txt.match(new RegExp(re));if(m)return m[0];}return '';}
+async function pickEv(){const eid=TM.eid;const ev=(TM.events||[]).find(e=>e.id===eid)||{};TM.det=null;TM.detErr='';paintEvInfo();
+  if(TM.linkTrip)return;
+  if(!$('#tmName').value.trim()||TM.autoName){$('#tmName').value=ev.name||'';TM.autoName=1;}
+  let det=null;try{det=await evDetail(eid);}catch(e){TM.detErr='讀不到這個活動的內容，日期和幣別請自己填。';}
+  if(TM.eid!==eid)return;TM.det=det;
+  const fill=[];
+  // 日期：分帳活動寫的日期＋已經排好的行程日期，取最早到最晚
+  const pd=parseEvD(ev.d);let a=pd&&pd.a||'',b=pd&&pd.b||'';
+  if(det&&det.dates.length){const d0=det.dates[0],d1=det.dates[det.dates.length-1];if(!a||d0<a)a=d0;if(!b||d1>b)b=d1;}
+  if(!a&&ev.start)a=ev.start;
+  if(a&&(!$('#tmStart').value||TM.autoDate)){$('#tmStart').value=a;const n=b&&b>=a?Math.round((new Date(b)-new Date(a))/864e5)+1:0;if(n)$('#tmDays').value=Math.min(60,n);syncTmEnd();paintTmRange();TM.autoDate=1;fill.push('日期');}
+  const city=cityOf(ev.name)||cityOf(ev.d);
+  if(city&&(!$('#tmDest').value.trim()||TM.autoDest)){$('#tmDest').value=city;TM.autoDest=1;fill.push('目的地');}
+  if(!TMCCY){const c=det&&det.ccy?det.ccy:guessCcy(city||ev.name);if(c!==null&&c!==undefined&&[...$('#tmCcy').options].some(o=>o.value===c)){$('#tmCcy').value=c;if(c)fill.push('幣別');}}
+  TM.fill=fill;paintEvInfo();}
+function paintEvInfo(){const el=$('#tmEvInfo');if(!el)return;const ev=(TM.events||[]).find(e=>e.id===TM.eid);
+  if(TM.mode!=='shared'||!ev){el.hidden=true;return;}el.hidden=false;const d=TM.det;
+  if(TM.detErr){el.className='note h-ochre evinfo';el.textContent=TM.detErr;return;}
+  el.className='note h-sage evinfo';
+  if(!d){el.innerHTML=`<b>${esc(ev.name||'這個活動')}</b>：讀取活動內容中…`;return;}
+  const kv=[`${d.mem.length} 位成員`,d.np?`已經有 ${d.np} 筆行程`:'還沒有行程',d.ccy?ccyName(d.ccy).split(' ')[0]+(d.rate?`（1 ${d.ccy} ≈ ${d.rate} 台幣）`:''):'台幣'];
+  el.innerHTML=`<b>${esc(ev.name||'這個活動')}</b><span class="kv">${kv.map(x=>`<span class="pill h-sage">${esc(x)}</span>`).join('')}</span>${d.mem.length?`<div>成員：${esc(d.mem.filter(Boolean).join('、'))}</div>`:''}${TM.linkTrip?'':(TM.fill&&TM.fill.length?`已經幫妳帶入${TM.fill.join('、')}，下面可以再改。`:'下面的日期和幣別請自己填一下。')}`;}
 async function loadEvents(){
   TM.events=null;TM.loadErr='';paintTM();
   try{TM.events=await splitEvents();if(!TM.events.length)TM.loadErr='分帳小幫手還沒有活動。';}
@@ -1385,7 +1442,9 @@ $('#tmNo').onclick=()=>$('#tripModal').hidden=true;
 $('#tmYes').onclick=async()=>{
   const name=$('#tmName').value.trim();
   const more=t=>{t.dest=$('#tmDest').value.trim();t.start=$('#tmStart').value;t.days=Math.max(1,Math.min(60,parseInt($('#tmDays').value)||3));
-    const c=$('#tmCcy').value;if(c){t.ccy=c;t.cur=SYM[c];setTimeout(()=>fetchRate(t,true),50);}return t;};
+    const c=$('#tmCcy').value;if(c){t.ccy=c;t.cur=SYM[c];
+      if(TM.mode==='shared'&&TM.det&&TM.det.ccy===c&&TM.det.rate){t.rate=String(TM.det.rate);t.rateAt=ymd();}else setTimeout(()=>fetchRate(t,true),50);}
+    if(TM.mode==='shared')t.ccyAuto=1;return t;};
   if(TM.mode==='private'){
     if(!name){$('#tmName').focus();toast('請先填旅程名稱');return;}
     const t=more(newTrip('private',name));const tp=TPL.find(p=>p.k===$('#tmTpl').value);if(tp)applyTpl(t,tp);S.trips.push(t);S.cur=t.id;S.day=0;touch(t);$('#tripModal').hidden=true;go('ov');return;
@@ -1465,8 +1524,9 @@ function vPlan(){
     :`<div class="tinfo">
       <span class="n">${svg(sh?'users':'plane')}</span>
       <div class="sum"><b>${esc(t.name||'未命名旅程')}</b>
-        <span>${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${t.ccy?'・<span class="nw">'+esc(ccyName(t.ccy))+'</span>':''}</span></div>
-      <span class="hacts noprint">${modePill(t)}${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}<button class="btn" data-act="infoEdit">${svg('edit')}編輯</button></span>
+        <span>${esc(t.dest?t.dest+'・':'')}${dateRange(t).split('・').map(x=>`<span class="nw">${x}</span>`).join('・')}${t.ccy?'・<span class="nw">'+esc(ccyName(t.ccy))+'</span>':''}</span></div>
+      <button class="btn tedit noprint" data-act="infoEdit">${svg('edit')}編輯</button>
+      <span class="hacts noprint">${modePill(t)}${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}</span>
     </div>`}
     ${sh?`<div class="syncline noprint" id="syncLine">${syncHTML(t)}</div>
     ${infoOpen?tip(`行程會跟分帳小幫手「${esc(t.evName)}」的行程頁同步，朋友改的這裡也會更新。預算、清單、標「只有我」的行程不會傳出去。`):''}`:''}
@@ -1703,7 +1763,7 @@ function vBudget(){
       ${tip(`花費照當地幣別填就好，選了幣別、有匯率，上面的數字就會多一行「≈ NT$」幫妳換成台幣。<br>「抓最新匯率」需要網路，抓不到也可以自己填。${t.rateAt?`<br>上次更新：${t.rateAt.slice(0,4)}/${+t.rateAt.slice(4,6)}/${+t.rateAt.slice(6)}`:''}`)}
     </div></div>
     <div class="sec h-moss"><div class="sec-h">二、隨手記帳<span class="sp"></span><span class="pill">${exs.length} 筆・${money(t,expSum(t))}</span></div><div class="sec-b">
-      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?'<small>大家一起分</small>':''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
+      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?`<small>大家一起分${((t.evMem||[]).find(m=>m.id===e.spWho)||{}).n?'・'+esc((t.evMem.find(m=>m.id===e.spWho)).n)+' 付的':''}</small>`:''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
       :`<div class="empty h-moss">零食、交通卡加值、伴手禮這種不在行程裡的花費，按下面的按鈕隨手記一筆。</div>`}
       <div class="addmore one noprint"><button class="btn add" data-act="addExp">${svg('plus')} 記一筆花費</button></div>
     </div></div>
@@ -2096,7 +2156,7 @@ function openCost(id){const t=cur();const x=t.items.find(i=>i.id===id);if(!x)ret
   $('#cCur').textContent=t.cur||'$';$('#cAmt').value=num(x.act)?x.act:'';$('#cClear').hidden=!num(x.act);splitBox('#cSplit',t,x);cvt('#cAmt','#cCvt');paintCur();
   $('#costModal').className='modal h-'+TYPE(x.type).h;$('#costModal').hidden=false;setTimeout(()=>$('#cAmt').focus(),30);}
 function saveCost(clear){const t=cur();const x=t.items.find(i=>i.id===COST);if(!x)return;
-  const sp=readSplit('#cSplit');if(!clear&&sp&&sp.on&&!sp.who&&(t.evMem||[]).length){toast('請先選是誰付的');return;}
+  const sp=readSplit('#cSplit');if(!clear&&sp&&sp.on&&!sp.who&&(t.evMem||[]).length){needWho('#cSplit');return;}
   x.act=clear?'':$('#cAmt').value.trim();
   const sent=sp?sendSplit(t,x,!clear&&sp.on,sp.who,x.name,x.act,x.day):false;
   touch(t);$('#costModal').hidden=true;render();
@@ -2182,8 +2242,10 @@ function readEv(t,docs){const pre=`E${t.eid}/`;const mem=[],cats=[];let ccy='';
   docs.forEach(d=>{const p=String(d.path);if(!p.startsWith(pre)||!d.data)return;const r=p.slice(pre.length);
     if(r.startsWith('members/'))mem.push({id:r.slice(8),n:d.data.n||'',o:num(d.data.o)});
     else if(r.startsWith('cats/'))cats.push({id:r.slice(5),name:d.data.name||''});
-    else if(r==='meta/main')ccy=d.data.ccy||'';});
+    else if(r==='meta/main'){ccy=d.data.ccy||'';t.evRate=num(d.data.rate)||0;}});
   t.evMem=mem.sort((a,b)=>a.o-b.o).map(({id,n})=>({id,n}));t.evCats=cats;t.evCcy=ccy;
+  if(ccy&&!t.ccy&&!t.ccyAuto&&SYM[ccy]){t.ccy=ccy;t.cur=SYM[ccy];if(t.evRate){t.rate=String(t.evRate);t.rateAt=ymd();}else setTimeout(()=>fetchRate(t,true),50);}
+  if(ccy||t.ccy)t.ccyAuto=1;
   // 分帳那邊把「旅途中的花費」這組刪掉了 → 下次再建一個
   if(t.spCat&&t.spCatE===t.eid&&!cats.some(c=>c.id===t.spCat)&&!(t.pend||[]).some(p=>p.path===`E${t.eid}/cats/${t.spCat}`))t.spCat='';
 }
@@ -2206,22 +2268,24 @@ function spSet(t,rec,name,amt,day){if(!isShared(t)||t.evClosed)return;const cid=
 function spDel(t,rec){if(isShared(t)&&!t.evClosed&&rec.sp){queue(t,{op:'delete',path:spPath(t,rec.sp)});schedShared(t);}}
 function sendSplit(t,rec,on,who,name,amt,day){
   if(!isShared(t))return false;
+  if(num(amt))S.set['spOn_'+t.eid]=!!on;
   if(on&&num(amt)){rec.spWho=who||rec.spWho||'';if(rec.spWho)S.set['spMe_'+t.eid]=rec.spWho;spSet(t,rec,name,amt,day);return true;}
   if(rec.sp){spDel(t,rec);rec.sp='';rec.spWho='';rec.spO=0;}
   return false;}
 function splitBox(sel,t,rec){const box=$(sel);
   if(!isShared(t)){box.hidden=true;box.innerHTML='';return;}
   if(t.evClosed){box.hidden=false;box.innerHTML=`<div class="note h-ochre">分帳小幫手「${esc(t.evName||'')}」已經結束結算，不能再加花費。這筆只會記在妳自己的預算裡。</div>`;return;}
-  box.hidden=false;const on=!!(rec&&rec.sp);const mem=t.evMem||[];
+  box.classList.remove('needwho');box.hidden=false;const fresh=!rec||(!rec.sp&&!num(rec.act)&&!num(rec.amt));const on=fresh?!!S.set['spOn_'+t.eid]:!!(rec&&rec.sp);const mem=t.evMem||[];
   const me=(rec&&rec.spWho)||S.set['spMe_'+t.eid]||(mem.find(m=>m.n&&m.n===S.set.splitName)||{}).id||'';
   const cv=spAmt(t,1);
   box.innerHTML=`<label class="swrow h-lilac"><input type="checkbox" class="spOn" ${on?'checked':''}><span><b>大家一起分</b><small>送到分帳小幫手「${esc(t.evName||'分帳活動')}」的「${SPCAT}」，大家照人數分。</small></span></label>
-  <div class="spMore" ${on?'':'hidden'}>${mem.length?`<span class="flbl">誰付的</span><div class="whogrid">${mem.map(m=>`<button type="button" class="chip h-lilac ${m.id===me?'on':''}" data-who="${esc(m.id)}">${esc(m.n||'（未命名）')}</button>`).join('')}</div>`
+  <div class="spMore" ${on?'':'hidden'}>${mem.length?`<span class="flbl">誰付的<small class="whoask">點一下名字，下次會記住</small></span><div class="whogrid">${mem.map(m=>`<button type="button" class="chip h-lilac ${m.id===me?'on':''}" data-who="${esc(m.id)}">${esc(m.n||'（未命名）')}</button>`).join('')}</div>`
     :`<div class="note h-ochre">還沒讀到分帳小幫手的成員。連上網路後按「立即同步」再試；現在送出的話，分帳那邊會是「還沒選誰付」。</div>`}
   ${cv.note?`<div class="hint">分帳小幫手用台幣，會照匯率 1 ${esc(t.ccy)} ≈ ${esc(t.rate)} 換成台幣送過去。</div>`:cv.warn?`<div class="note h-ochre">分帳小幫手用的幣別跟這趟不一樣，金額會照數字直接送過去，記得到分帳小幫手確認一下。</div>`:''}</div>`;
   box.querySelector('.spOn').onchange=e=>{box.querySelector('.spMore').hidden=!e.target.checked;};
-  box.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>box.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b)));
+  box.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{box.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));box.classList.remove('needwho');});
 }
+function needWho(sel){const box=$(sel);box.classList.add('needwho');const g=box.querySelector('.whogrid');if(g)g.scrollIntoView({block:'center',behavior:'smooth'});toast('這筆是誰付的？點一下名字');}
 function readSplit(sel){const box=$(sel);if(box.hidden||!box.querySelector('.spOn'))return null;const w=box.querySelector('[data-who].on');return {on:box.querySelector('.spOn').checked,who:w?w.dataset.who:''};}
 
 /* ---- 隨手記帳 ---- */
@@ -2240,7 +2304,7 @@ function drawETypes(){
   $$('#eType .chip').forEach(c=>c.onclick=()=>{EXPTY=c.dataset.ety;drawETypes();});}
 function saveExp(again){const t=cur();const amt=$('#eAmt').value.trim();
   if(!num(amt)){$('#eAmt').focus();toast('請先填金額');return;}
-  const sp=readSplit('#eSplit');if(sp&&sp.on&&!sp.who&&(t.evMem||[]).length){toast('請先選是誰付的');return;}
+  const sp=readSplit('#eSplit');if(sp&&sp.on&&!sp.who&&(t.evMem||[]).length){needWho('#eSplit');return;}
   let x=EXPID&&EXP(t).find(e=>e.id===EXPID);const isNew=!x;
   if(!x){x={id:uid(),at:Date.now()};EXP(t).push(x);}
   Object.assign(x,{day:+$('#eDay').value,ty:EXPTY,name:$('#eName').value.trim()||TYPE(EXPTY).n,amt});
@@ -2705,6 +2769,8 @@ const CCYK=[['JPY','日本|東京|京都|大阪|北海道|札幌|函館|沖繩|�
 function guessCcy(d){d=String(d||'');for(const [c,re] of CCYK)if(new RegExp(re).test(d))return c;return null;}
 let TMCCY=0;
 $('#tmCcy').addEventListener('change',()=>TMCCY=1);
+$('#tmName').addEventListener('input',()=>TM.autoName=0);$('#tmDest').addEventListener('input',()=>TM.autoDest=0);
+['tmStart','tmEnd','tmDays'].forEach(k=>$('#'+k).addEventListener('input',()=>TM.autoDate=0));
 $('#tmDest').addEventListener('input',()=>{if(TMCCY)return;const g=guessCcy($('#tmDest').value);if(g!==null)$('#tmCcy').value=g;});
 $('#tmTpl').addEventListener('change',()=>{const tp=TPL.find(p=>p.k===$('#tmTpl').value);if(!tp)return;
   const nm=$('#tmName').value.trim();if(!nm||TPL.some(p=>p.n===nm))$('#tmName').value=tp.n;
@@ -2942,7 +3008,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v29';let UPDAT=Date.now();
+const APP_VER='v30';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
