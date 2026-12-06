@@ -434,12 +434,20 @@ a.btn{text-decoration:none}
 .mrow .go{color:#C9B7BB;font-size:20px}
 #tabbar .dim,.tab.dim{opacity:.38}
 .welcome{margin-top:18px}
-.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.feat .fi{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 8px;border-radius:14px;background:var(--c-tt);border:1px solid var(--c-bd)}
-.feat .fi .n{width:40px;height:40px;border-radius:12px;margin-bottom:2px}
-.feat .fi b{font-size:calc(14.5px + var(--fs-bump));color:var(--c-dk);font-weight:800}
-.feat .fi small{font-size:calc(12.5px + var(--fs-bump));color:var(--mute);line-height:1.4}
-@media (max-width:680px){.feat{grid-template-columns:1fr 1fr}}
+.fhd{margin:0 0 8px;font-size:calc(13px + var(--fs-bump));font-weight:700;color:var(--mute);text-align:center}
+.feat{list-style:none;margin:0;padding:4px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+.feat li{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.feat li>.ico{flex:none;width:24px;height:24px;color:var(--c);margin-top:1px}
+.feat li span{display:flex;flex-direction:column;min-width:0}
+.feat b{font-size:calc(14.5px + var(--fs-bump));color:var(--ink);font-weight:800}
+.feat small{font-size:calc(12.5px + var(--fs-bump));color:var(--mute);line-height:1.45}
+@media (max-width:680px){.feat{grid-template-columns:1fr 1fr;padding:0 4px}}
+.swp{position:relative;border-radius:18px;overflow:hidden;min-width:0}
+.swp>.tcard{width:100%;position:relative;z-index:1;transition:transform .2s ease}
+.swp.dragging>.tcard{transition:none}
+.swdel{position:absolute;top:0;right:0;bottom:0;width:96px;border:none;background:var(--danger);color:#fff;font:inherit;font-weight:800;font-size:calc(15px + var(--fs-bump));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border-radius:0 18px 18px 0}
+.swdel .ico{width:22px;height:22px}
+@media (max-width:680px){.swp{border-radius:14px}.swdel{border-radius:0 14px 14px 0}}
 .bknote,.smnote{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .bknote .tx,.smnote .tx{flex:1 1 240px;line-height:1.6}
 .bkb{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 240px}
@@ -2796,16 +2804,18 @@ function vTrips(){
   const soon=S.trips.filter(t=>st(t)==='soon').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
   const past=S.trips.filter(t=>st(t)==='past').sort((a,b)=>b.start.localeCompare(a.start));
   const add=`<button class="tcard new h-sage" data-act="addTrip"><span class="step">${svg('plus')}</span><span class="txt"><span class="ttl">新增旅程</span><span class="st">選私人或跟朋友，再排每天的行程</span></span><span class="go">›</span></button>`;
-  const grp=(title,hue,xs,extra)=>xs.length||extra?`<h3 class="grph h-${hue}">${title}${xs.length?`<span class="pill">${xs.length}</span>`:''}</h3><div class="cards">${xs.map(card).join('')}${extra||''}</div>`:'';
+  const wrap=t=>`<div class="swp" data-swp="${t.id}"><button class="swdel" data-del="${t.id}" tabindex="-1">${svg('trash')}刪除</button>${card(t)}</div>`;
+  const grp=(title,hue,xs,extra)=>xs.length||extra?`<h3 class="grph h-${hue}">${title}${xs.length?`<span class="pill">${xs.length}</span>`:''}</h3><div class="cards">${xs.map(wrap).join('')}${extra||''}</div>`:'';
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const inst=!standalone&&!S.set.instOff&&location.protocol.startsWith('http')?`<div class="note h-haze inst noprint" style="margin-bottom:14px"><span class="tx"><b>加到主畫面，沒網路也打得開</b><br>${/iPhone|iPad/.test(navigator.userAgent)?'用 Safari 開這頁，按下面的「分享」→「加入主畫面」。':'Chrome 右上角選單 →「安裝應用程式」或「加到主畫面」。'}</span><button class="btn x" data-act="instOff">知道了</button></div>`:'';
   $('#main').innerHTML=head('我的旅程',S.trips.length?'點一趟旅程就能看總覽和每天的行程':'排行程、記花費、準備清單，一個 App 搞定')+inst+bkNote()+
   (S.trips.length?grp('旅行中','sage',now,'')+grp('即將出發','apricot',soon,add)+grp('已結束','haze',past,''):
-   `<div class="welcome noprint"><div class="feat">${[['plan','apricot','每天行程','時間、地點、交通一次排好'],['map','moss','插畫地圖','自動畫成可愛的路線圖'],['budget','celadon','預算記帳','外幣自動換算台幣'],['book','lilac','旅遊手冊','一鍵存成 PDF 帶著走']].map(f=>`<div class="fi h-${f[1]}"><span class="n">${svg(f[0])}</span><b>${f[2]}</b><small>${f[3]}</small></div>`).join('')}</div></div>
+   `<div class="welcome noprint"><p class="fhd">這個 App 可以幫妳</p><ul class="feat">${[['plan','apricot','排每天行程','時間、交通一次排好'],['map','moss','畫插畫地圖','自動畫成可愛的路線圖'],['budget','celadon','預算記帳','外幣自動換算台幣'],['book','lilac','做旅遊手冊','一鍵存成 PDF 帶著走']].map(f=>`<li class="h-${f[1]}">${svg(f[0])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}</ul></div>
    <div class="cards">${add}<button class="tcard h-apricot" data-act="sample"><span class="step">${svg('map')}</span><span class="txt"><span class="ttl">看範例旅程</span><span class="st">先看看排好的京都 4 天長什麼樣子</span></span><span class="go">›</span></button></div>`)+`
   <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「設定」→「雲端同步」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
   私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>
   沒網路時也能看行程和清單，連上網會自動同步。<br>
+  在手機上把旅程往左滑，就會出現「刪除」；刪錯了可以馬上按「復原」。<br>
   iPhone：用 Safari 開，按「分享 → 加入主畫面」就會變成 App；Android：Chrome 選單「安裝應用程式」。<br>
   也可以按右上角「設定」→「備份到檔案」存一份，到別的裝置用「從備份還原」。<br>
   新增旅程時可以選「熱門行程範本」，一鍵排好再自己改。`)}</div>`;
@@ -3621,6 +3631,20 @@ function undoToast(msg,undo,done){const el=$('#toast');if(UNDO){const u=UNDO;UND
   const me={done};UNDO=me;
   el.querySelector('.ub').onclick=()=>{if(UNDO!==me)return;UNDO=null;clearTimeout(toastT);el.classList.remove('on','undo');undo();toast('已復原');};
   toastT=setTimeout(()=>{if(UNDO===me){UNDO=null;done&&done();}el.classList.remove('on','undo');},5000);}
+/* 旅程卡片左滑刪除 */
+let SWT=0,SW=null;
+function swClose(except){$$('.swp.open').forEach(w=>{if(w!==except){w.classList.remove('open');w.querySelector('.tcard').style.transform='';}});}
+document.addEventListener('touchstart',e=>{const w=e.target.closest('.swp');if(!w){swClose();SW=null;return;}
+  const p=e.touches[0];SW={w,x:p.clientX,y:p.clientY,dx:0,mode:'',base:w.classList.contains('open')?-96:0};swClose(w);},{passive:true});
+document.addEventListener('touchmove',e=>{if(!SW)return;const p=e.touches[0];const dx=p.clientX-SW.x,dy=p.clientY-SW.y;
+  if(!SW.mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2)SW.mode='h';else if(Math.abs(dy)>10){SW=null;return;}else return;}
+  e.preventDefault();SW.dx=dx;SW.w.classList.add('dragging');const x=Math.max(-130,Math.min(0,SW.base+dx));SW.w.querySelector('.tcard').style.transform=`translateX(${x}px)`;},{passive:false});
+document.addEventListener('touchend',()=>{if(!SW)return;const s0=SW;SW=null;if(s0.mode!=='h')return;SWT=Date.now();s0.w.classList.remove('dragging');
+  const x=s0.base+s0.dx;const open=x<-48;s0.w.classList.toggle('open',open);s0.w.querySelector('.tcard').style.transform=open?'translateX(-96px)':'';},{passive:true});
+function delTripUndo(id){const i=S.trips.findIndex(x=>x.id===id);if(i<0)return;const t=S.trips[i];
+  S.trips.splice(i,1);if(S.cur===id)S.cur=null;save();vTrips();
+  undoToast(`已刪除「${t.name||'未命名旅程'}」`,()=>{S.trips.splice(Math.min(i,S.trips.length),0,t);save();render();},
+    ()=>{if(S.trips.some(x=>x.id===id))return;S.dead.push({id,u:Date.now()});phDropTrip(id);save();schedCloud();});}
 /* 起步提示 */
 function guideCard(t){if(t.guideOff)return '';
   const st=[{ok:!!t.start,n:'填出發日',s:'行程頁上面的旅程資料',go:'plan',info:1},{ok:t.items.length>0,n:'加第一個行程',s:'景點、交通、住宿、餐廳',go:'plan'},{ok:num(t.budget)>0,n:'設預算',s:'花費會自動加總',go:'budget'},{ok:t.todos.length>0,n:'準備清單',s:'可以一鍵加常用清單',go:'list'}];
@@ -4192,6 +4216,9 @@ const ACT={
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){ACT[a.dataset.act]();return;}
   const g=e.target.closest('[data-go]');if(g){if(!cur()&&g.dataset.go!=='trips'){toast(S.trips.length?'先點一趟旅程':'先新增一趟旅程，或看看範例旅程');return;}go(g.dataset.go);if(g.dataset.go==='plan'&&isShared(cur()))syncShared(cur(),true);return;}
+  const dl=e.target.closest('[data-del]');if(dl){delTripUndo(dl.dataset.del);return;}
+  const sw=e.target.closest('.swp.open');if(sw&&e.target.closest('[data-open]')){swClose();return;}
+  if(Date.now()-SWT<350&&e.target.closest('[data-open]'))return;
   const o=e.target.closest('[data-open]');if(o){S.cur=o.dataset.open;const t=cur();const ti=todayIndex(t);S.day=ti>=0?ti:0;SORT=false;go(ti>=0?'plan':'ov');if(isShared(t))syncShared(t,true);}
 });
 $('#brand').onclick=()=>go('trips');
