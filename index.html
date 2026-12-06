@@ -425,6 +425,33 @@ body.viewing .wrap{padding-bottom:40px}
 .inst{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .inst .tx{flex:1 1 220px;min-width:0}
 .vnow{margin-bottom:14px}
+.phgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.ph .rm{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(40,32,36,.62);color:#fff;border:0;font:inherit;font-size:16px;line-height:26px;padding:0;cursor:pointer}
+.ph .rm::after{content:'';position:absolute;inset:-8px}
+.ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--c-bd);background:color-mix(in srgb,var(--c-tt) 60%,#fff);color:var(--c-dk);font:inherit;font-weight:800;font-size:calc(13px + var(--fs-bump));cursor:pointer;width:100%}
+.ph.add .ico{width:22px;height:22px}
+.f>span .phn{margin-left:6px;color:var(--c-dk)}
+.phs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px;max-width:280px}
+.pt{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--soft);cursor:zoom-in;display:block;width:100%}
+.pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pt span{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,32,36,.5);color:#fff;font-weight:800;font-size:calc(15px + var(--fs-bump))}
+.alday{margin-bottom:14px}
+.alh{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--c-dk);margin-bottom:8px}
+.alh small{font-weight:700;color:var(--mute);font-size:calc(12.5px + var(--fs-bump))}
+.algrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (min-width:861px){.algrid{grid-template-columns:repeat(8,minmax(0,1fr))}.phgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#phModal{background:rgba(24,19,22,.92);padding:0;flex-direction:column}
+.pvtop,.pvbot{width:100%;display:flex;align-items:center;gap:10px;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.pvbot{padding-bottom:max(14px,env(safe-area-inset-bottom));justify-content:center}
+.pvtop .cap{flex:1;min-width:0;font-weight:800;line-height:1.35}
+.pvtop .cap small{display:block;font-weight:700;opacity:.75;font-size:calc(12.5px + var(--fs-bump))}
+.pvstage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.pvstage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.pvbtn{font:inherit;font-weight:800;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:12px;height:44px;min-width:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.pvbtn:disabled{opacity:.3}
+.pvcnt{min-width:64px;text-align:center;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -488,11 +515,12 @@ body.viewing .wrap{padding-bottom:40px}
     <label class="f w6"><span>地點／地址（地址或店名都可以）</span><input id="iPlace" placeholder="選填，如：京都市東山區清水1丁目"></label>
     <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" placeholder="選填，如：餐廳訂位 A1B2C3、機票 PNR" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label class="f w6"><span>備註</span><textarea id="iNote" placeholder="營業時間、要買的東西…"></textarea></label>
+    <div class="f w6"><span>照片<small class="phn" id="iPhN"></small></span><div class="phgrid" id="iPh"></div><input type="file" id="iPhIn" accept="image/*" multiple hidden></div>
     <label class="f w3"><span>預估花費</span><input class="num" id="iEst" inputmode="decimal" placeholder="0"></label>
     <label class="f w3"><span>實際花費</span><input class="num" id="iAct" inputmode="decimal" placeholder="0"></label>
     <label class="f w6 swrow h-plum" id="iPrivBox"><input type="checkbox" id="iPriv"><span><b>只有我看得到</b><small>勾了就不會同步到分帳小幫手，朋友看不到這筆。</small></span></label>
   </div>
-  <details class="hint tip" id="iTip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>改「第幾天」再按儲存＝把這筆搬到那天。<br>改「第幾天」再按「複製一份」＝原本的留著，那天多一筆一樣的（例如每天都去的早餐店）。<br>住宿填「住幾晚」，後面幾天會自動出現「續住」，最後一天早上出現「退房」。<br>「訂位代號」會顯示在行程上，點一下就複製，到櫃台直接貼給店員看；只有妳看得到，不會傳給朋友，也不會出現在分享給家人的連結裡。</div></details>
+  <details class="hint tip" id="iTip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>改「第幾天」再按儲存＝把這筆搬到那天。<br>改「第幾天」再按「複製一份」＝原本的留著，那天多一筆一樣的（例如每天都去的早餐店）。<br>住宿填「住幾晚」，後面幾天會自動出現「續住」，最後一天早上出現「退房」。<br>「照片」可以先放景點、餐廳的樣子當參考，玩的時候拍的也可以放上來當紀錄；一次可以選好幾張，會自動縮小。跟朋友的旅程，照片也會出現在分帳小幫手的行程上（勾「只有我看得到」的不會）。<br>「訂位代號」會顯示在行程上，點一下就複製，到櫃台直接貼給店員看；只有妳看得到，不會傳給朋友，也不會出現在分享給家人的連結裡。</div></details>
   <div class="modal-actions"><button class="btn del" id="iDel">刪除</button><span class="sp"></span><button class="btn" id="iDup">複製一份</button><button class="btn" id="iNo">取消</button><button class="btn" id="iMore">存好再加一筆</button><button class="btn pri" id="iYes">儲存</button></div>
 </div></div>
 
@@ -553,7 +581,7 @@ body.viewing .wrap{padding-bottom:40px}
 </div></div>
 <div class="modal h-sage" id="dupModal" hidden><div class="modal-card" style="max-width:480px">
   <div class="modal-title">複製整趟旅程</div>
-  <p class="modal-text" style="margin-bottom:10px">每天的行程、交通、住宿都會複製成一趟新的私人旅程，實際花費和隨手記帳不會帶過去。</p>
+  <p class="modal-text" style="margin-bottom:10px">每天的行程、交通、住宿和照片都會複製成一趟新的私人旅程，實際花費和隨手記帳不會帶過去。</p>
   <div class="fgrid">
     <label class="f w6 req"><span>新旅程名稱</span><input id="dName" placeholder="如：京都賞楓五日（第二次）"></label>
     <label class="f w6"><span>新的出發日</span><input type="date" id="dStart"></label>
@@ -570,6 +598,11 @@ body.viewing .wrap{padding-bottom:40px}
   <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>連結裡存的是「現在」的行程，不用登入、不用網路帳號，家人也不用裝 App。<br>之後行程有改，記得再傳一次新的連結。</div></details>
   <div class="modal-actions"><button class="btn" id="shShare" hidden>分享</button><span class="sp"></span><button class="btn" id="shNo">關閉</button><button class="btn pri" id="shCopy">複製連結</button></div>
 </div></div>
+<div class="modal" id="phModal" hidden>
+  <div class="pvtop"><div class="cap"><span id="pvCap"></span><small id="pvBy"></small></div><button class="pvbtn" id="pvDl" title="下載"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>存下來</button><button class="pvbtn" id="pvNo" title="關閉">✕</button></div>
+  <div class="pvstage" id="pvStage"><img id="pvImg" alt="照片"></div>
+  <div class="pvbot"><button class="pvbtn" id="pvPrev" title="上一張">‹ 上一張</button><span class="pvcnt" id="pvCnt"></span><button class="pvbtn" id="pvNext" title="下一張">下一張 ›</button></div>
+</div>
 <div class="modal h-lilac" id="pickModal" hidden><div class="modal-card">
   <div class="modal-title" id="pkTitle"></div><p class="modal-text" id="pkText"></p>
   <div class="pklist" id="pkList"></div>
@@ -2333,7 +2366,8 @@ function ymd(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).
 function hhmm(ts){const n=ts?new Date(ts):new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
 function fileName(){const t=cur();const name=(t?.name||'全部旅程').replace(/[\\/:*?"<>|\s]/g,'');return `旅遊小幫手_${name}_${ymd()}.json`;}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-function backup(){const n=fileName();const {set,...data}=S;download(new Blob([JSON.stringify({app:KEY,savedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),n);toast('已備份：'+n);}
+function backup(){const n=fileName();const {set,...data}=S;const photos=[...PH.values()].filter(p=>p.item&&S.trips.some(t=>t.id===p.trip));
+  download(new Blob([JSON.stringify({app:KEY,savedAt:new Date().toISOString(),data,photos},null,1)],{type:'application/json'}),n);toast('已備份：'+n+(photos.length?`（含 ${photos.length} 張照片）`:''));}
 function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);}
 async function post(url,fn,args,key){
   if(!url)throw Object.assign(new Error('還沒設定網址'),{server:true});
@@ -2367,9 +2401,10 @@ function queue(t,op){t.pend=t.pend||[];t.pend=t.pend.filter(p=>p.path!==op.path)
 /* 把一筆行程的變動排進「要傳給分帳小幫手」的佇列 */
 function shareItem(t,it,del){
   if(!isShared(t)||t.evClosed)return;
-  if(del||it.priv){if(it.fz){queue(t,{op:'delete',path:planPath(t,it.fz)});it.fz='';}return;}
+  if(del||it.priv){unsharePhotos(t,it);if(it.fz){queue(t,{op:'delete',path:planPath(t,it.fz)});it.fz='';}return;}
   if(!it.fz){it.fz=uid();if(!num(it.o))it.o=maxO(t);}
   queue(t,{op:'set',path:planPath(t,it.fz),data:planData(t,it)});
+  sharePhotos(t,it);
 }
 const SH={};// 每趟旅程的同步狀態 {busy,err,at}
 async function flushShared(t){
@@ -2390,7 +2425,7 @@ async function syncShared(t,quiet){
     if(ev&&ev.data&&ev.data.name)t.evName=ev.data.name;
     if(ev&&ev.data)t.evClosed=!!num(ev.data.closed);
     if(ev&&!ev.data){st.err='這個分帳活動已經被刪除了';t.mode='private';t.eid='';}
-    else {mergePlans(t,docs);readEv(t,docs);}
+    else {t.evCaps=r.caps||[];mergePlans(t,docs);readEv(t,docs);mergePhotos(t,docs);}
     st.at=Date.now();
     // 只有真的有變才更新時間戳，免得每分鐘的檢查把別台裝置的修改蓋掉
     if(JSON.stringify([t.items,t.start,t.days,t.evName,t.mode,t.eid,t.pend])!==snap)touch(t);else save();
@@ -2473,6 +2508,7 @@ async function cloudSync(){
     const r1=await post(cloudUrl(),'sync',[since,[]],S.set.cloudKey);
     for(const row of r1.rows||[]){
       maxU=Math.max(maxU,row.u);
+      if(String(row.id).startsWith('ph_')){if(phCloudRow(row))changed=true;continue;}
       const local=S.trips.find(t=>t.id===row.id);
       if(local&&(BASE[row.id]===row.json||JSON.stringify(local)===row.json))continue;   // 這版本這台已經有了
       const data=JSON.parse(row.json);
@@ -2491,11 +2527,12 @@ async function cloudSync(){
     }
     // 2) 再把這台改過的傳上去
     const up=S.trips.filter(t=>(t.u||0)>since).map(t=>({id:t.id,u:t.u||0,json:JSON.stringify(t)}))
-      .concat(S.dead.filter(d=>d.u>since).map(d=>({id:d.id,u:d.u,json:'{"deleted":true}'})));
+      .concat(S.dead.filter(d=>d.u>since).map(d=>({id:d.id,u:d.u,json:'{"deleted":true}'})))
+      .concat(phCloudUp(since));
     if(up.length){
       const r2=await post(cloudUrl(),'sync',[maxU,up],S.set.cloudKey);
       const mine=new Set(up.map(x=>x.id));
-      up.forEach(x=>{maxU=Math.max(maxU,x.u);if(x.json==='{"deleted":true}')delete BASE[x.id];else BASE[x.id]=x.json;});
+      up.forEach(x=>{maxU=Math.max(maxU,x.u);if(x.id.startsWith('ph_'))return;if(x.json==='{"deleted":true}')delete BASE[x.id];else BASE[x.id]=x.json;});
       // 剛好別台也在這時候傳了：下次再拿
       for(const row of r2.rows||[])if(!mine.has(row.id))maxU=Math.min(maxU,row.u-1);
     }
@@ -2663,6 +2700,7 @@ function vPlan(){
         ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}
         ${x.place?`<a class="pl" href="${mapUrl(x.place)}" target="_blank" rel="noopener" data-stop>${svg('pin')}${esc(x.place)}・看地圖</a>`:''}
         ${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
+        ${phStrip(t,x)}
         ${x.bk?`<button class="bk" data-bk="${esc(x.bk)}" data-stop title="點一下複製">${svg('copy')}訂位 ${esc(x.bk)}<small>點一下複製</small></button>`:''}</div>
       ${SORT?`<div class="mv noprint" data-stop><button class="btn" data-mv="-1" data-id="${x.id}" title="往上" ${pos===0?'disabled':''}>${svg('up')}</button><button class="btn" data-mv="1" data-id="${x.id}" title="往下" ${pos===items.length-1?'disabled':''}>${svg('down')}</button></div>`
       :`<div class="cost" data-stop>${num(x.act)?`<button class="amt" data-rec="${x.id}" title="改實際花費">${money(t,x.act)}<small>實際</small></button>`:(started?`<button class="rec noprint" data-rec="${x.id}">${svg('plus')}記一筆</button>${num(x.est)?`<small>預估 ${money(t,x.est)}</small>`:''}`:(num(x.est)?money(t,x.est)+'<small>預估</small>':''))}</div>`}
@@ -2760,7 +2798,7 @@ function openItem(id,keep){
   $('#iDup').hidden=!x;$('#iMore').hidden=!!x;$('#iTip').open=false;
   $('#iPrivBox').hidden=!isShared(t);$('#iPriv').checked=!!x?.priv;
   $('#iDel').hidden=!x;
-  drawTypes();$('#itemModal').hidden=false;
+  drawTypes();phOpenItem(x);$('#itemModal').hidden=false;
   if(!x)setTimeout(()=>$('#iName').focus(),30);
 }
 function drawTypes(){
@@ -2768,7 +2806,7 @@ function drawTypes(){
   $('#itemModal').className='modal h-'+TYPE(editType).h;$('#iNightsBox').hidden=editType!=='stay';
   $$('#iType .chip').forEach(c=>c.onclick=()=>{editType=c.dataset.ty;drawTypes();});
 }
-function closeItem(){$('#itemModal').hidden=true;editId=null;}
+function closeItem(){if(!$('#itemModal').hidden&&ENEW.length)phCancelItem();$('#itemModal').hidden=true;editId=null;}
 $('#iNo').onclick=closeItem;
 $('#itemModal').addEventListener('click',e=>{if(e.target.id==='itemModal')closeItem();});
 $('#iYes').onclick=()=>saveItem(false);
@@ -2780,6 +2818,7 @@ function saveItem(again){
   let it;const was=editId;let moved=true;
   if(editId){it=t.items.find(i=>i.id===editId);moved=it.day!==data.day||(it.time||'')!==(data.time||'');Object.assign(it,data);}else{it={id:uid(),...data};t.items.push(it);}
   if(moved)placeByTime(t,it);
+  phSaveItem(t,it,false);
   shareItem(t,it);
   if(it.sp)sendSplit(t,it,true,it.spWho,it.name,it.act,it.day);
   S.day=data.day;touch(t);closeItem();render();toast(was?'已更新':'已新增「'+name+'」'+(again?'，接著填下一筆':''));
@@ -2793,7 +2832,7 @@ function formData(t,name){
 $('#iDup').onclick=()=>{
   const t=cur();const name=$('#iName').value.trim();
   if(!name){$('#iName').focus();toast('請先填行程名稱');return;}
-  const it={id:uid(),...formData(t,name)};t.items.push(it);placeByTime(t,it);shareItem(t,it);
+  const it={id:uid(),...formData(t,name)};t.items.push(it);placeByTime(t,it);phSaveItem(t,it,true);shareItem(t,it);
   S.day=it.day;touch(t);closeItem();render();toast(`已複製一份到第 ${it.day+1} 天`);
   if(isShared(t))schedShared(t);
 };
@@ -2801,7 +2840,7 @@ $('#iDel').onclick=()=>{
   const t=cur();const x=t.items.find(i=>i.id===editId);if(!x)return;
   closeItem();const shared=isShared(t)&&x.fz;
   shareItem(t,x,true);spDel(t,x);t.items=t.items.filter(i=>i.id!==x.id);touch(t);render();
-  undoToast(`已刪除「${x.name}」`,()=>{t.items.push(x);shareItem(t,x);if(x.sp)spSet(t,x,x.name,x.act,x.day);touch(t);render();if(isShared(t))schedShared(t);},()=>{if(shared||x.sp)schedShared(t);});
+  undoToast(`已刪除「${x.name}」`,()=>{t.items.push(x);shareItem(t,x);if(x.sp)spSet(t,x,x.name,x.act,x.day);touch(t);render();if(isShared(t))schedShared(t);},()=>{phDropItem(t,x);save();if(shared||x.sp)schedShared(t);});
 };
 
 /* ================= 3. 預算 ================= */
@@ -2927,6 +2966,7 @@ function vOv(){
     ${days}
     ${tip('點某一天就會跳到那天的行程。「分享給家人」會做一個只能看的連結（含 QR Code），家人不用裝 App 就能看行程和地圖，看不到花費和清單。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆。')}
   </section>
+  ${albumCard(t)}
   ${mapStops(t).length?`<section class="card h-moss">
     <div class="card-head"><span class="n">${svg('map')}</span><h2>路線插畫地圖</h2>
       <span class="hacts noprint"><button class="btn" data-act="mapImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
@@ -3451,7 +3491,8 @@ $('#dYes').onclick=()=>{const t=cur();const name=$('#dName').value.trim();if(!na
   Object.assign(nt,{dest:t.dest||'',start:$('#dStart').value||'',days:t.days,cur:t.cur||'$',ccy:t.ccy||'',rate:t.rate||'',rateAt:t.rateAt||'',budget:money?t.budget:'',guideOff:t.guideOff});
   const map={};t.items.forEach(x=>map[x.id]=uid());
   nt.items=t.items.map(x=>{const y=JSON.parse(JSON.stringify(x));y.id=map[x.id];['fz','sp','spWho','spO'].forEach(k=>delete y[k]);y.priv=false;y.act='';
-    if(!money){y.est='';if(y.tr)y.tr.fee='';}if(y.tr&&y.tr.from)y.tr.from=map[y.tr.from]||'';return y;});
+    if(!money){y.est='';if(y.tr)y.tr.fee='';}if(y.tr&&y.tr.from)y.tr.from=map[y.tr.from]||'';
+    y.ph=phOf(x).map(id=>{const p=PH.get(id);const n={id:uid(),trip:nt.id,item:y.id,d:p.d,by:p.by||'',at:p.at||Date.now(),u:Date.now()};phPut(n);return n.id;});return y;});
   nt.todos=$('#dList').checked?t.todos.map(x=>({...x,id:uid(),done:false})):[];
   S.trips.push(nt);S.cur=nt.id;S.day=0;SORT=false;INFO=nt.start?null:nt.id;$('#dupModal').hidden=true;touch(nt);go(nt.start?'ov':'plan');
   toast(`已複製成「${name}」${nt.start?'':'，記得填新的出發日'}`);};
@@ -3545,6 +3586,117 @@ function reviewSpec(t){const R=reviewData(t);const rows=[{b:'總共花了',r:mon
     {title:'每一類',hue:'apricot',rows:R.cats.map(r=>({tag:r.ty.n,tagHue:r.ty.h,b:`${R.act?Math.round(r.act/R.act*100):0}%・預估 ${money(t,r.est)}`,r:money(t,r.act),sub:1}))},
     {title:'每一天',hue:'lilac',rows:R.days.map(d=>({a:`第 ${d.i+1} 天`,b:dayLabel(t,d.i)||'',r:money(t,d.act),sub:1}))}]};}
 
+/* ================= v13：行程照片 ================= */
+const PHK='travel-helper-photos',PHMAX=180000,PHSHARE=199000,PHTH=8000;const PH=new Map();let PHDB=null;
+function phDb(){return PHDB||(PHDB=new Promise((res,rej)=>{const r=indexedDB.open(PHK,1);r.onupgradeneeded=()=>r.result.createObjectStore('ph',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));}
+async function phTx(mode,fn){const db=await phDb();return new Promise((res,rej)=>{const tx=db.transaction('ph',mode);let out;const r=fn(tx.objectStore('ph'));if(r)r.onsuccess=()=>{out=r.result;};tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);});}
+async function phLoad(){try{const all=await phTx('readonly',st=>st.getAll());(all||[]).forEach(p=>PH.set(p.id,p));}catch(e){}}
+function phPut(p){PH.set(p.id,p);return phTx('readwrite',st=>st.put(p)).catch(()=>toast('照片存不進去：手機空間可能不足'));}
+function phRm(id){PH.delete(id);return phTx('readwrite',st=>st.delete(id)).catch(()=>{});}
+const phDead=()=>S.phDead||(S.phDead=[]);
+function phKill(id){if(!PH.has(id))return;phRm(id);phDead().push({id,u:Date.now()});}
+const phOf=it=>(it&&it.ph||[]).filter(id=>PH.has(id));
+async function phShrink(src,max){
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+  const W=img.naturalWidth,H=img.naturalHeight;if(!W||!H)return null;
+  for(const L of [1600,1280,1024,800,640,480,360]){const k=Math.min(1,L/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    for(const q of [.82,.72,.62,.52]){const d=c.toDataURL('image/jpeg',q);if(d.length<=max)return d;}}
+  return null;}
+/* 跟朋友的旅程：照片送到分帳小幫手（E{eid}/photos/{id}） */
+const phPath=(t,id)=>`E${t.eid}/photos/${id}`;
+const phCaps=t=>(t.evCaps||[]).includes('photos');
+async function sharePhotos(t,it){
+  if(!isShared(t)||t.evClosed||!phCaps(t)||!it.fz||it.priv)return;let n=0;
+  for(const [k,id] of phOf(it).entries()){const p=PH.get(id);if(p.sh===t.eid&&p.shp===it.fz)continue;if(p.remote&&!p.full)continue;
+    if(!p.th)p.th=await phShrinkTo(p.d,PHTH,240);const img=p.d.length<=PHSHARE?p.d:await phShrink(p.d,PHSHARE);if(!img||!p.th)continue;
+    queue(t,{op:'set',path:phPath(t,id),data:{p:it.fz,img,th:p.th,by:p.by||S.set.splitName||'',o:k,at:p.at||Date.now()}});p.sh=t.eid;p.shp=it.fz;phPut(p);n++;}
+  if(n){save();schedShared(t);}}
+async function phShrinkTo(src,max,edge){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+  for(const L of [edge,200,160,120]){const k=Math.min(1,L/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);for(const q of [.7,.55,.4]){const d=c.toDataURL('image/jpeg',q);if(d.length<=max)return d;}}return null;}
+function unsharePhotos(t,it,ids){if(!isShared(t)||t.evClosed||!phCaps(t))return;
+  (ids||phOf(it)).forEach(id=>{const p=PH.get(id);if(p&&p.sh===t.eid){queue(t,{op:'delete',path:phPath(t,id)});p.sh='';p.shp='';phPut(p);}});}
+function mergePhotos(t,docs){
+  if(!phCaps(t))return false;
+  const pre=`E${t.eid}/photos/`;const pending=new Set((t.pend||[]).map(p=>p.path));let ch=false;const seen=new Set();const need=[];
+  docs.forEach(d=>{const path=String(d.path);if(!path.startsWith(pre)||!d.data||pending.has(path))return;const id=path.slice(pre.length);seen.add(id);
+    const it=t.items.find(x=>x.fz&&x.fz===d.data.p);if(!it)return;it.ph=it.ph||[];
+    let p=PH.get(id);
+    if(!p&&(d.data.th||d.data.img)){p={id,trip:t.id,item:it.id,d:d.data.img||d.data.th,th:d.data.th||'',full:d.data.img?1:0,by:d.data.by||'',at:d.data.at||0,u:0,remote:1,sh:t.eid,shp:it.fz};phPut(p);}
+    if(p&&p.remote&&!p.full)need.push(path);
+    if(p&&!it.ph.includes(id)){it.ph.push(id);ch=true;}});
+  // 分帳那邊刪掉的照片，這裡也拿掉
+  t.items.forEach(it=>{(it.ph||[]).slice().forEach(id=>{const p=PH.get(id);if(p&&p.sh===t.eid&&!seen.has(id)&&!pending.has(phPath(t,id))){it.ph=it.ph.filter(x=>x!==id);phRm(id);ch=true;}});});
+  if(need.length)phFetchFull(t,need);
+  // 新版分帳：把還沒送過去的照片補送
+  t.items.forEach(it=>{if(it.fz&&!it.priv&&phOf(it).some(id=>{const p=PH.get(id);return p.sh!==t.eid||p.shp!==it.fz;}))sharePhotos(t,it);});
+  return ch;}
+let PHF={};
+async function phFetchFull(t,paths){paths=paths.filter(p=>!PHF[p]);if(!paths.length)return;paths.forEach(p=>PHF[p]=1);
+  try{for(let i=0;i<paths.length;i+=6){const part=paths.slice(i,i+6);const r=await post(splitApi(),'getPhotos',[part]);
+    let got=0;part.forEach(path=>{const d=r&&r[path];const id=path.split('/').pop();const p=PH.get(id);if(d&&p){p.d=d;p.full=1;phPut(p);got++;}});
+    if(got&&cur()===t&&S.view!=='trips')render();}}
+  catch(e){}finally{paths.forEach(p=>delete PHF[p]);}}
+/* 雲端（自己的試算表）：每張照片一列 ph_{id} */
+function phCloudRow(row){const id=row.id.slice(3);const data=JSON.parse(row.json);
+  if(data.deleted){if(PH.has(id)){phRm(id);return true;}return false;}
+  const l=PH.get(id);if(l&&(l.u||0)>=row.u)return false;phPut({...(l||{}),...data,id,u:row.u});return true;}
+function phCloudUp(since){return [...PH.values()].filter(p=>p.item&&!p.remote&&(p.u||0)>since).map(p=>({id:'ph_'+p.id,u:p.u,json:JSON.stringify({trip:p.trip,item:p.item,d:p.d,by:p.by||'',at:p.at||0})}))
+  .concat(phDead().filter(d=>d.u>since).map(d=>({id:'ph_'+d.id,u:d.u,json:'{"deleted":true}'})));}
+
+/* 行程視窗裡的照片 */
+let EPH=[],ENEW=[];
+function phThumbHTML(ids){return ids.map((id,k)=>`<div class="ph"><img src="${PH.get(id).d}" alt="" data-phv="${k}"><button type="button" class="rm" data-phrm="${id}" title="刪掉這張">×</button></div>`).join('')+
+  `<button type="button" class="ph add" id="iPhAdd">${svg('plus')}<span>加照片</span></button>`;}
+function drawEPH(){EPH=EPH.filter(id=>PH.has(id));$('#iPh').innerHTML=phThumbHTML(EPH);$('#iPhN').textContent=EPH.length?`${EPH.length} 張`:'';
+  $('#iPhAdd').onclick=()=>$('#iPhIn').click();
+  $$('#iPh [data-phrm]').forEach(b=>b.onclick=()=>{EPH=EPH.filter(x=>x!==b.dataset.phrm);drawEPH();});
+  $$('#iPh [data-phv]').forEach(im=>im.onclick=()=>openPhView(EPH,+im.dataset.phv,$('#iName').value.trim()));}
+$('#iPhIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=cur();
+  toast(fs.length>1?`照片處理中（${fs.length} 張）…`:'照片處理中…');let ok=0;
+  for(const f of fs){const url=URL.createObjectURL(f);try{const d=await phShrink(url,PHMAX);if(d){const p={id:uid(),trip:t.id,item:'',d,by:S.set.splitName||'',at:Date.now(),u:Date.now()};await phPut(p);EPH.push(p.id);ENEW.push(p.id);ok++;}}catch(err){}URL.revokeObjectURL(url);}
+  drawEPH();toast(ok?`已加入 ${ok} 張照片，記得按「儲存」`:'這個檔案打不開，請換一張照片');};
+function phOpenItem(x){EPH=phOf(x);ENEW=[];drawEPH();}
+function phCancelItem(){ENEW.forEach(id=>phRm(id));ENEW=[];EPH=[];}
+function phSaveItem(t,it,isCopy){
+  const old=phOf(it);let ids=EPH.slice();
+  if(isCopy){ids=ids.map(id=>{const p=PH.get(id);if(ENEW.includes(id)){return id;}const n={...p,id:uid(),item:'',u:Date.now(),sh:'',shp:'',remote:0};phPut(n);return n.id;});}
+  else{const gone=old.filter(id=>!ids.includes(id));unsharePhotos(t,it,gone);gone.forEach(phKill);}
+  ids.forEach(id=>{const p=PH.get(id);if(p&&(p.item!==it.id||p.trip!==t.id)){p.item=it.id;p.trip=t.id;p.u=Date.now();phPut(p);}});
+  it.ph=ids;ENEW=[];EPH=[];sharePhotos(t,it);}
+function phDropItem(t,it){unsharePhotos(t,it);phOf(it).forEach(phKill);it.ph=[];}
+function phDropTrip(id){[...PH.values()].filter(p=>p.trip===id).forEach(p=>phKill(p.id));}
+
+/* 看大圖 */
+let PV={ids:[],k:0,title:''};
+function openPhView(ids,k,title){PV={ids:ids.filter(id=>PH.has(id)),k,title:title||''};if(!PV.ids.length)return;drawPhView();$('#phModal').hidden=false;}
+function drawPhView(){const id=PV.ids[PV.k];const p=PH.get(id);if(!p)return;const t=S.trips.find(x=>x.id===p.trip);const it=t&&t.items.find(x=>x.id===p.item);
+  $('#pvImg').src=p.d;$('#pvCnt').textContent=PV.ids.length>1?`${PV.k+1}／${PV.ids.length}`:'';
+  $('#pvCap').textContent=it?`第 ${it.day+1} 天${dayLabel(t,it.day)?'・'+dayLabel(t,it.day):''}・${it.name}`:PV.title;
+  $('#pvBy').textContent=p.remote&&p.by?`${p.by} 放的`:'';
+  $('#pvPrev').disabled=PV.k<=0;$('#pvNext').disabled=PV.k>=PV.ids.length-1;}
+const pvGo=d=>{const k=PV.k+d;if(k<0||k>=PV.ids.length)return;PV.k=k;drawPhView();};
+$('#pvPrev').onclick=()=>pvGo(-1);$('#pvNext').onclick=()=>pvGo(1);$('#pvNo').onclick=()=>$('#phModal').hidden=true;
+$('#pvDl').onclick=()=>{const p=PH.get(PV.ids[PV.k]);if(!p)return;fetch(p.d).then(r=>r.blob()).then(b=>download(b,`旅遊小幫手_照片_${(($('#pvCap').textContent||'照片').replace(/[\\/:*?"<>|\s・]/g,'_')).slice(0,40)}.jpg`));};
+$('#phModal').addEventListener('click',e=>{if(e.target.id==='phModal'||e.target.classList.contains('pvstage'))$('#phModal').hidden=true;});
+{let sx=0,sy=0;const st=$('#pvStage');st.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  st.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dy)<60)pvGo(dx<0?1:-1);},{passive:true});}
+document.addEventListener('keydown',e=>{if($('#phModal').hidden)return;if(e.key==='ArrowLeft')pvGo(-1);if(e.key==='ArrowRight')pvGo(1);});
+
+/* 行程列表上的小圖 */
+function phStrip(t,x){const ids=phOf(x);if(!ids.length)return '';const show=ids.slice(0,4);
+  return `<div class="phs" data-stop>${show.map((id,k)=>`<button type="button" class="pt" data-phopen="${x.id}" data-k="${k}"><img src="${PH.get(id).d}" alt="" loading="lazy">${k===3&&ids.length>4?`<span>+${ids.length-4}</span>`:''}</button>`).join('')}</div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-phopen]');if(!b)return;e.stopPropagation();const t=cur();const x=t&&t.items.find(i=>i.id===b.dataset.phopen);if(x)openPhView(phOf(x),+b.dataset.k,x.name);},true);
+/* 總覽：旅程相簿 */
+function albumIds(t){const out=[];for(let i=0;i<dayCount(t);i++)dayItems(t,i).forEach(x=>phOf(x).forEach(id=>out.push(id)));return out;}
+function albumCard(t){const all=albumIds(t);if(!all.length)return '';let k=0;
+  const days=Array.from({length:dayCount(t)},(_,i)=>{const ids=dayItems(t,i).flatMap(x=>phOf(x));if(!ids.length)return '';
+    return `<div class="alday h-${TRIP_HUES[i%8]}"><div class="alh">第 ${i+1} 天${dayLabel(t,i)?`<small>${dayLabel(t,i)}</small>`:''}<span class="pill">${ids.length} 張</span></div><div class="algrid">${ids.map(id=>`<button type="button" class="pt" data-alk="${k++}"><img src="${PH.get(id).d}" alt="" loading="lazy"></button>`).join('')}</div></div>`;}).join('');
+  return `<section class="card h-rose"><div class="card-head"><span class="n">${svg('image')}</span><h2>旅程相簿</h2><span class="pill">${all.length} 張</span></div>${days}
+    ${tip('行程上放的照片會照每天的順序排在這裡。點一張可以看大圖、左右滑換下一張。出發前可以先放景點、餐廳的照片當參考，回來後就是這趟的紀錄。')}</section>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alk]');if(!b)return;openPhView(albumIds(cur()),+b.dataset.alk,'');});
+
 /* ================= 全域事件 ================= */
 const ACT={
   planTxt:()=>copyText(planText(cur())),planImg:()=>{const t=cur();withQR(t,()=>showImg(planSpec(t)));},
@@ -3563,7 +3715,7 @@ const ACT={
     t.mode='private';t.eid='';t.pend=[];t.items.forEach(it=>{it.fz='';it.priv=false;});touch(t);render();toast('已變成私人旅程');},
   delTrip:async()=>{const t=cur();
     if(!await ask('刪除這趟旅程？',`「${t.name||'未命名旅程'}」的行程、預算和清單都會刪掉，刪了就找不回來。${isShared(t)?'分帳小幫手那邊的行程不會被刪。':''}建議先按「備份」。`,'刪除'))return;
-    S.trips=S.trips.filter(x=>x.id!==t.id);S.dead.push({id:t.id,u:Date.now()});S.cur=null;save();schedCloud();go('trips');toast('已刪除旅程');},
+    S.trips=S.trips.filter(x=>x.id!==t.id);S.dead.push({id:t.id,u:Date.now()});phDropTrip(t.id);S.cur=null;save();schedCloud();go('trips');toast('已刪除旅程');},
   preset:()=>{const t=cur();const have=new Set(t.todos.map(x=>x.text));let n=0;
     for(const [cat,arr] of Object.entries(PRESET))for(const text of arr)if(!have.has(text)){t.todos.push({id:uid(),text,cat,done:false});n++;}
     touch(t);vList();toast(n?`已加入 ${n} 項常用清單`:'常用清單都已經在裡面了');},
@@ -3593,12 +3745,12 @@ $('#importInput').onchange=async e=>{
     if(S.trips.length&&!await ask('匯入備份？',`目前這裡的 ${S.trips.length} 趟旅程會被備份檔的內容取代。`,'匯入'))return;
     const keep={set:S.set,uid:S.uid};
     S={...d,...keep,view:'trips',dead:S.trips.filter(t=>!d.trips.some(x=>x.id===t.id)).map(t=>({id:t.id,u:Date.now()}))};
-    S.trips.forEach(t=>t.u=Date.now());saveNow();render();schedCloud(200);toast('已匯入 '+f.name);
+    S.trips.forEach(t=>t.u=Date.now());(j.photos||[]).forEach(p=>{if(p&&p.id&&p.d)phPut({...p,u:Date.now()});});saveNow();render();schedCloud(200);toast('已匯入 '+f.name);
   }catch(err){toast('這不是旅遊小幫手的備份檔');}
 };
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();backup();}
-  if(e.key==='Escape'){if(!$('#itemModal').hidden)closeItem();$('#tripModal').hidden=true;$('#setModal').hidden=true;if(!$('#pickModal').hidden)$('#pkNo').click();$('#costModal').hidden=true;$('#legModal').hidden=true;['expModal','pasteModal','dupModal','shareModal'].forEach(k=>$('#'+k).hidden=true);}
+  if(e.key==='Escape'){if(!$('#itemModal').hidden)closeItem();$('#tripModal').hidden=true;$('#setModal').hidden=true;if(!$('#pickModal').hidden)$('#pkNo').click();$('#costModal').hidden=true;$('#legModal').hidden=true;['expModal','pasteModal','dupModal','shareModal','phModal'].forEach(k=>$('#'+k).hidden=true);}
 });
 window.addEventListener('pagehide',saveNow);
 window.addEventListener('online',()=>{schedCloud(300);const t=cur();if(isShared(t))syncShared(t,true);});
@@ -3608,6 +3760,7 @@ setInterval(()=>{if(!document.hidden)cloudSync();},120000);
 
 if(location.hash.startsWith('#v='))bootView();
 render();paintCloud();
+phLoad().then(()=>{if(PH.size&&!VIEW)render();});
 if(cloudOn())cloudSync();
 {const t=cur();if(isShared(t)&&S.view!=='trips')syncShared(t,true);}
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
