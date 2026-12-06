@@ -456,6 +456,18 @@ a.btn{text-decoration:none}
 .mlink{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:calc(12.5px + var(--fs-bump));color:var(--haze-dk);font-weight:700;margin-top:2px}
 .mlink .ico{width:14px;height:14px}
 .updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:170;font:inherit;font-weight:800;font-size:calc(14px + var(--fs-bump));color:#fff;background:var(--sage-dk);border:none;border-radius:999px;padding:10px 20px;box-shadow:0 8px 22px rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
+.ckpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:14px}
+.ck{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px 10px;border-radius:10px;background:var(--c-tt);border:1px solid var(--c-bd);font-size:calc(13.5px + var(--fs-bump))}
+.ck span{font-weight:700;color:var(--c-dk)}.ck b{font-weight:800;font-variant-numeric:tabular-nums}
+.ck i{position:absolute;left:0;bottom:0;height:3px;background:var(--c)}
+.ck.all b::after{content:' ✓';color:var(--sage-dk)}
+@media (max-width:680px){
+  .card-head .hacts.tbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;gap:6px;margin-left:0}
+  .card-head .hacts.tbar .btn{flex-direction:column;gap:3px;padding:7px 2px;height:auto;min-height:56px;justify-content:center;font-size:calc(12px + var(--fs-bump));white-space:nowrap}
+  .card-head .hacts.tbar .btn .bl{display:block}
+  .card-head .hacts.tbar .btn .ico{width:19px;height:19px}
+  .ckpis{grid-template-columns:1fr 1fr}.ck:last-child:nth-child(odd){grid-column:1/-1}
+}
 .dragtip{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:120;background:var(--bar);color:#fff;border-radius:999px;padding:7px 16px;font-size:calc(13px + var(--fs-bump));font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 .kpi small.tw{display:block;font-size:calc(12px + var(--fs-bump));font-weight:700;color:var(--c-dk);margin-top:1px;font-variant-numeric:tabular-nums}
 .addmore{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -2953,7 +2965,7 @@ function vPlan(){
     <div class="card-head">
       <span class="n">${S.day+1}</span><h2>第 ${S.day+1} 天${dayLabel(t,S.day)?'・'+dayLabel(t,S.day):''}</h2>
       <span class="pill">${items.length} 個行程</span>
-      <span class="hacts noprint">
+      <span class="hacts tbar noprint">
       <button class="btn ${SORT?'soft h-ochre':''}" data-act="sortMode" title="調整順序">${svg('sort')}<span class="bl">${SORT?'排好了':'排序'}</span></button>
       <button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button>
       <button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button>
@@ -3161,7 +3173,7 @@ function vBudget(){
   <div style="margin-bottom:14px">${tip(`每筆行程的「預估／實際花費」和「隨手記帳」會自動加總到這裡，只有妳看得到。${isShared(t)?`<br>跟朋友一起付的錢，記帳時勾「大家一起分」就會直接送到分帳小幫手，它會幫大家算誰該給誰多少。 <a class="lk" href="${esc(splitLink(t))}" target="_blank" rel="noopener">打開分帳小幫手 ›</a>`:''}`)}</div>
   <section class="card h-celadon">
     <div class="card-head"><span class="n">${svg('budget')}</span><h2>預算總覽</h2>
-      <span class="hacts noprint"><button class="btn" data-act="budTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="budImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
+      <span class="hacts tbar noprint"><button class="btn" data-act="budTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="budImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
       <label class="budlbl" style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);min-width:0"><span style="white-space:nowrap">總預算</span><span style="width:150px;max-width:44vw;display:block"><input class="num" id="budIn" inputmode="decimal" value="${esc(t.budget)}" placeholder="0" data-money enterkeyhint="done"></span></label></div>
     ${warn}
     <div class="kpis">
@@ -3211,11 +3223,11 @@ function vList(){
   <section class="card h-lilac">
     <div class="card-head"><span class="n">${svg('list')}</span><h2>清單</h2>
       <span class="pill ${total&&done===total?'ok':'todo'}">已準備 ${done}／${total}</span>
-      <span class="hacts noprint">
-      ${done?`<button class="btn soft h-ochre" data-act="clearDone">清掉已打勾</button>`:''}
+      <span class="hacts tbar noprint">
+      ${done?`<button class="btn soft h-ochre" data-act="clearDone">${svg('trash')}<span class="bl">清掉已打勾</span></button>`:''}
       <button class="btn" data-act="listTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="listImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
     </div>
-    <div class="kpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="kpi h-${c.h}"><span>${c.n}</span><b>${d}／${xs.length}</b><div class="bar"><i style="width:${Math.round(d/xs.length*100)}%"></i></div></div>`;}).join('')}</div>
+    <div class="ckpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="ck h-${c.h} ${d===xs.length?'all':''}"><span>${c.n}</span><b>${d}／${xs.length}</b><i style="width:${Math.round(d/xs.length*100)}%"></i></div>`;}).join('')}</div>
     <div class="addrow noprint"><input id="tdText" placeholder="要帶的東西或要做的事，按 Enter 新增" autocomplete="off" enterkeyhint="done"><select id="tdCat">${CATS.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="btn pri" id="tdAdd">${svg('plus')} 新增</button></div>
     <div class="addmore noprint"><button class="btn add" data-act="preset">＋ 常用清單</button><button class="btn add" data-act="copyList">＋ 從別趟複製</button></div>
     ${tip('出發前一項一項打勾。「＋ 常用清單」一次加入護照、充電線等常帶的東西；「＋ 從別趟複製」把以前旅程的清單搬過來（打勾會清掉）。<br>「複製文字」「存成圖片」會帶出整份清單和打勾狀態。')}
@@ -3261,7 +3273,7 @@ function vOv(){
   </section>
   <section class="card h-apricot">
     <div class="card-head"><span class="n">${svg('plan')}</span><h2>每天行程一覽</h2>
-      <span class="hacts noprint"><button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button><button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
+      <span class="hacts tbar noprint"><button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button><button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
     ${days}
     ${tip('點某一天就會跳到那天的行程。「分享給家人」會做一個只能看的連結（含 QR Code），家人不用裝 App 就能看行程和地圖，看不到花費和清單。「旅遊手冊」會把每天的行程、交通、訂位代號、照片、地點 QR Code、預算和清單排成一本，可以列印或存成 PDF 帶著走（按「存成 PDF」再選「儲存到檔案」就能放進 iCloud）。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆，出發前一天晚上 8 點還會提醒妳檢查行李。')}
   </section>
@@ -4031,7 +4043,7 @@ function reviewCard(t){if(!tripEnded(t))return '';const R=reviewData(t);
   const mxC=Math.max(1,...R.cats.map(r=>Math.max(r.act,r.est))),mxD=Math.max(1,R.perDay,...R.days.map(d=>Math.max(d.act,d.est)));
   const pc=(v,m)=>Math.max(0,Math.min(100,v/m*100)).toFixed(1);const diff=R.bud?R.bud-R.act:0;
   return `<section class="card tinted h-plum"><div class="card-head"><span class="n">${svg('budget')}</span><h2>旅程回顧</h2><span class="pill">花了 ${money(t,R.act)}</span>
-    <span class="hacts noprint"><button class="btn" data-act="rvTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="rvImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
+    <span class="hacts tbar noprint"><button class="btn" data-act="rvTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="rvImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
     <div class="kpis">
       <div class="kpi h-rose"><span>總共花了</span><b>${money(t,R.act)}</b>${TW(twd(t,R.act))}<div class="bar"><i style="width:${R.bud?pc(R.act,Math.max(R.bud,R.act)):100}%"></i></div></div>
       <div class="kpi ${diff<0?'h-ochre':'h-sage'}"><span>${R.bud?(diff<0?'超出預算':'比預算省下'):'總預算'}</span><b>${R.bud?money(t,Math.abs(diff)):'沒設定'}</b>${TW(R.bud?twd(t,Math.abs(diff)):'')}<div class="bar"><i style="width:${R.bud?pc(Math.abs(diff),R.bud):0}%"></i></div></div>
@@ -4314,7 +4326,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v22';let UPDAT=Date.now();
+const APP_VER='v23';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
