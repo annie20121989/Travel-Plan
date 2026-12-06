@@ -2971,7 +2971,7 @@ function vOv(){
     <div class="card-head"><span class="n">${svg('map')}</span><h2>路線插畫地圖</h2>
       <span class="hacts noprint"><button class="btn" data-act="mapImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
     <img class="mapimg" src="${mapImg(t)}" alt="路線插畫地圖">
-    ${tip('照每天的順序，把行程畫成一張手繪風的路線圖，圈圈裡的數字是當天第幾站。按「存成圖片」可以傳給朋友，或當成手機桌布。')}
+    ${tip('照每天的順序，把行程畫成一張手繪風的路線圖，圈圈裡的數字是當天第幾站。行程有放照片的，會變成一張小拍立得貼在那一站旁邊，像旅遊札記一樣。按「存成圖片」可以傳給朋友，或當成手機桌布。')}
   </section>`:''}`;
   $$('[data-gday]').forEach(el=>el.onclick=()=>{S.day=+el.dataset.gday;go('plan');});
 }
@@ -3188,8 +3188,8 @@ async function copyListFrom(){
 function mapStops(t){const out=[];for(let i=0;i<dayCount(t);i++){dayItems(t,i).forEach((x,k)=>out.push({day:i,k:k+1,x}));}return out;}
 function drawMap(t){
   const SC=2,W=720,F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
-  const stops=mapStops(t);const COLS=3,PADX=110,TOP=150,ROWH=150;
-  const rows=Math.max(1,Math.ceil(stops.length/COLS));const H=TOP+(rows-1)*ROWH+215;
+  const stops=mapStops(t);const COLS=3,PADX=110,TOP=150;const withPh=stops.some(s=>phOf(s.x).length);const ROWH=withPh?250:150;
+  const rows=Math.max(1,Math.ceil(stops.length/COLS));const H=TOP+(rows-1)*ROWH+215+(withPh?100:0);
   const cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;const x=cv.getContext('2d');x.scale(SC,SC);
   let seed=0;for(const c of String(t.id))seed=(seed*31+c.charCodeAt(0))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   // 紙張底
@@ -3239,15 +3239,33 @@ function drawMap(t){
     x.fillStyle=dk;x.font=`800 15px ${F}`;x.textAlign='center';x.fillText(String(s.k),s.X,s.Y+1);
     const ty=TYPE(s.x.type);const [tc,tdk,ttt]=HX[ty.h];x.font=`800 10.5px ${F}`;const tw=x.measureText(ty.n).width+12;
     x.fillStyle=ttt;x.beginPath();x.roundRect?x.roundRect(s.X-tw/2,s.Y+25,tw,16,8):x.rect(s.X-tw/2,s.Y+25,tw,16);x.fill();x.fillStyle=tdk;x.fillText(ty.n,s.X,s.Y+33.5);
-    const lines=wrap((s.x.time?s.x.time+' ':'')+s.x.name,150,`700 13px ${F}`);x.fillStyle='#3A3236';x.font=`700 13px ${F}`;lines.forEach((l,li)=>x.fillText(l,s.X,s.Y+54+li*17));});
+    const lines=wrap((s.x.time?s.x.time+' ':'')+s.x.name,150,`700 13px ${F}`);x.fillStyle='#3A3236';x.font=`700 13px ${F}`;lines.forEach((l,li)=>x.fillText(l,s.X,s.Y+54+li*17));
+    const ids=phOf(s.x);if(ids.length){const im=phImg(ids[0]);polaroid(x,s.X+(i%2?8:-8),s.Y+54+lines.length*17+52,im,(rnd()-.5)*0.16,c,ids.length,F);}});
   x.textAlign='right';x.fillStyle='#7D8A9A';x.font=`500 11.5px ${F}`;x.fillText('旅遊小幫手',W-16,H-14);
   return cv;
 }
 const MAPC={};
-function mapImg(t){const k=JSON.stringify([t.name,t.dest,t.start,t.days,mapStops(t).map(s=>[s.day,s.x.time,s.x.name,s.x.type,s.x.tr])]);
+/* 插畫地圖上的拍立得小照片 */
+const PHIMG={};let MAPDT=null;
+function phImg(id){const p=PH.get(id);if(!p)return null;let o=PHIMG[id];if(o&&o.src===p.d)return o.ready?o.img:null;
+  const img=new Image();o={img,ready:false,src:p.d};PHIMG[id]=o;img.onload=()=>{o.ready=true;clearTimeout(MAPDT);MAPDT=setTimeout(()=>{if(cur()&&S.view==='ov'&&!VIEW)render();},120);};img.src=p.d;return null;}
+function phReady(t){return Promise.all(mapStops(t).map(s=>phOf(s.x)[0]).filter(Boolean).map(id=>new Promise(res=>{const im=phImg(id);if(im)return res();const o=PHIMG[id];if(!o)return res();o.img.addEventListener('load',res,{once:true});o.img.addEventListener('error',res,{once:true});setTimeout(res,3000);})));}
+function polaroid(x,cx,cy,img,rot,col,n,F){const w=84,h=96,pw=72;
+  x.save();x.translate(cx,cy);x.rotate(rot);
+  x.fillStyle='rgba(58,50,54,.16)';x.fillRect(-w/2+3,-h/2+5,w,h);
+  x.fillStyle='#fff';x.fillRect(-w/2,-h/2,w,h);x.strokeStyle='#EADFE1';x.lineWidth=1;x.strokeRect(-w/2,-h/2,w,h);
+  const px=-pw/2,py=-h/2+6;
+  if(img){const iw=img.naturalWidth,ih=img.naturalHeight,k=Math.max(pw/iw,pw/ih),sw=pw/k,sh=pw/k;x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,px,py,pw,pw);}
+  else{x.fillStyle='#F3EDF0';x.fillRect(px,py,pw,pw);}
+  // 紙膠帶
+  x.save();x.translate(0,-h/2);x.rotate(-rot*1.6+.05);x.fillStyle=col;x.globalAlpha=.55;x.fillRect(-20,-7,40,14);x.restore();
+  if(n>1){x.font=`800 11px ${F}`;x.textAlign='center';x.textBaseline='middle';const lab='+'+(n-1);const lw=x.measureText(lab).width+12;
+    x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(w/2-lw+4,h/2-14,lw,18,9):x.rect(w/2-lw+4,h/2-14,lw,18);x.fill();x.fillStyle='#fff';x.fillText(lab,w/2-lw/2+4,h/2-4.5);}
+  x.restore();}
+function mapImg(t){const k=JSON.stringify([t.name,t.dest,t.start,t.days,mapStops(t).map(s=>[s.day,s.x.time,s.x.name,s.x.type,s.x.tr,phOf(s.x).length,phOf(s.x)[0]||'',!!(PHIMG[phOf(s.x)[0]]&&PHIMG[phOf(s.x)[0]].ready)])]);
   const c=MAPC[t.id];if(c&&c.k===k)return c.url;try{const url=drawMap(t).toDataURL('image/png');MAPC[t.id]={k,url};return url;}catch(e){return '';}}
 function showMap(){showMapOf(cur());}
-function showMapOf(t){const cv=drawMap(t);IMGNAME=`旅遊小幫手_${(t.name||'旅程').replace(/[\\/:*?"<>|\s]/g,'')}_路線地圖.png`;
+async function showMapOf(t){await phReady(t);const cv=drawMap(t);IMGNAME=`旅遊小幫手_${(t.name||'旅程').replace(/[\\/:*?"<>|\s]/g,'')}_路線地圖.png`;
   cv.toBlob(b=>{IMGBLOB=b;$('#imgPrev').src=URL.createObjectURL(b);let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([b],'a.png',{type:'image/png'})]}));}catch(e){}$('#imgShare').hidden=!can;$('#imgModal').hidden=false;},'image/png');}
 
 let SORT=false;
