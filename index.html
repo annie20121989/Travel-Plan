@@ -378,7 +378,7 @@ a.btn{text-decoration:none}
 .lgw.red{color:var(--danger);background:var(--danger-tt);border-color:var(--danger-bd)}
 .bk{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font:inherit;font-size:calc(13px + var(--fs-bump));font-weight:800;color:var(--plum-dk);background:var(--plum-tt);border:1px dashed var(--plum-bd);border-radius:8px;padding:4px 10px;cursor:pointer;letter-spacing:.04em;position:relative;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .bk::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:42px;transform:translateY(-50%)}
-.bk small{font-weight:700;color:var(--mute);letter-spacing:0}
+.bk small{font-weight:700;color:var(--mute);letter-spacing:0;font-size:calc(12px + var(--fs-bump))}
 .exr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line2);cursor:pointer;min-height:52px}
 .exr:last-of-type{border-bottom:none}
 .exr .pill{justify-self:start}
@@ -386,7 +386,7 @@ a.btn{text-decoration:none}
 .exr .en b{font-weight:800;overflow-wrap:anywhere}
 .exr .en small{color:var(--mute);font-size:calc(12.5px + var(--fs-bump))}
 .exr .ea{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.exr .ea small{display:block;font-weight:700;color:var(--mute);font-size:calc(11.5px + var(--fs-bump))}
+.exr .ea small{display:block;font-weight:700;color:var(--mute);font-size:calc(12px + var(--fs-bump))}
 .dayexp{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--moss-tt);border:1px solid var(--moss-bd);color:var(--moss-dk);font-weight:700;font-size:calc(13.5px + var(--fs-bump));cursor:pointer;width:100%;font-family:inherit;text-align:left}
 .dayexp .sp{flex:1}
 .pprev{margin-top:10px;max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
@@ -402,13 +402,13 @@ a.btn{text-decoration:none}
 .rv{display:flex;flex-direction:column;gap:10px}
 .rvrow{display:grid;grid-template-columns:86px minmax(0,1fr) 112px;align-items:center;gap:10px;min-height:34px}
 .rvrow .rl{font-weight:800;font-size:calc(13.5px + var(--fs-bump));color:var(--c-dk);line-height:1.25}
-.rvrow .rl small{display:block;font-weight:700;color:var(--mute);font-size:calc(11.5px + var(--fs-bump))}
+.rvrow .rl small{display:block;font-weight:700;color:var(--mute);font-size:calc(12px + var(--fs-bump))}
 .rvbar{position:relative;height:14px;border-radius:7px;background:var(--soft);border:1px solid var(--line2)}
 .rvbar .e{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--c-tt);border:1px dashed var(--c-bd)}
 .rvbar .a{position:absolute;left:0;top:2px;bottom:2px;border-radius:5px;background:var(--c)}
 .rvbar .ln{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--danger);border-radius:1px}
 .rvrow .rr{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:calc(14px + var(--fs-bump));line-height:1.25;white-space:nowrap}
-.rvrow .rr small{display:block;font-weight:700;color:var(--mute);font-size:calc(11.5px + var(--fs-bump))}
+.rvrow .rr small{display:block;font-weight:700;color:var(--mute);font-size:calc(12px + var(--fs-bump))}
 .rvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:calc(12.5px + var(--fs-bump));color:var(--mute);font-weight:700;margin-top:2px}
 .rvleg i{display:inline-block;width:18px;height:10px;border-radius:4px;vertical-align:-1px;margin-right:5px}
 body.viewing .tb-right,body.viewing #tabs,body.viewing #tabbar{display:none!important}
@@ -416,6 +416,15 @@ body.viewing .wrap{padding-bottom:40px}
 .vit{cursor:default}
 @media (max-width:680px){.hacts.ovacts{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-left:0}.hacts.ovacts .btn{justify-content:center;height:44px}.hacts.ovacts .btn.pri:nth-child(3){grid-column:1/-1}.rvrow{grid-template-columns:64px minmax(0,1fr) 96px;gap:8px}}
 @media (min-width:861px){.chips.g3{grid-template-columns:repeat(6,minmax(0,1fr))}.whogrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.modal-card>.modal-actions{position:sticky;bottom:-20px;background:#fff;margin:16px -22px -20px;padding:12px 22px 16px;border-top:1px solid var(--line2);z-index:2}
+.exday{display:flex;align-items:center;gap:8px;padding:8px 4px 4px;font-weight:800;color:var(--moss-dk);font-size:calc(13.5px + var(--fs-bump));border-bottom:1px solid var(--moss-bd)}
+.exday .sp{flex:1}.exday b{font-variant-numeric:tabular-nums}
+.cvt{margin-left:4px;font-size:calc(12.5px + var(--fs-bump));font-weight:800;color:var(--celadon-dk);white-space:nowrap}
+.pprev .pr{grid-template-columns:58px 48px auto minmax(0,1fr)}
+.pprev .pr .pill{justify-self:start}
+.inst{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inst .tx{flex:1 1 220px;min-width:0}
+.vnow{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -497,7 +506,7 @@ body.viewing .wrap{padding-bottom:40px}
 <div class="modal h-apricot" id="costModal" hidden><div class="modal-card" style="max-width:420px">
   <div class="modal-title" id="cTitle"></div>
   <p class="modal-text" id="cText" style="margin-bottom:10px"></p>
-  <label class="f"><span>實際花費（<span id="cCur">$</span>）</span><input class="num costbig" id="cAmt" inputmode="decimal" placeholder="0"></label>
+  <label class="f"><span>實際花費（<span id="cCur">$</span>）<small class="cvt" id="cCvt"></small></span><input class="num costbig" id="cAmt" inputmode="decimal" placeholder="0"></label>
   <div id="cSplit" style="margin-top:12px" hidden></div>
   <div class="modal-actions"><button class="btn del" id="cClear">清除</button><span class="sp"></span><button class="btn" id="cNo">取消</button><button class="btn pri" id="cYes">記下來</button></div>
 </div></div>
@@ -518,7 +527,7 @@ body.viewing .wrap{padding-bottom:40px}
   <div class="modal-title" id="eTitle">記一筆花費</div>
   <div class="fgrid">
     <label class="f w3"><span>第幾天</span><select id="eDay"></select></label>
-    <label class="f w3"><span>金額（<span id="eCur">$</span>）</span><input class="num" id="eAmt" inputmode="decimal" placeholder="0"></label>
+    <label class="f w3"><span>金額（<span id="eCur">$</span>）<small class="cvt" id="eCvt"></small></span><input class="num" id="eAmt" inputmode="decimal" placeholder="0"></label>
     <div class="f w6"><span>類型</span><div class="chips g3" id="eType"></div></div>
     <label class="f w6"><span>買了什麼</span><input id="eName" placeholder="如：便利商店飲料、交通卡加值、伴手禮"></label>
   </div>
@@ -2357,7 +2366,7 @@ function planData(t,it){return {d:dayISO(t,it.day),t:it.time||'',n:it.name||'',l
 function queue(t,op){t.pend=t.pend||[];t.pend=t.pend.filter(p=>p.path!==op.path);t.pend.push(op);}
 /* 把一筆行程的變動排進「要傳給分帳小幫手」的佇列 */
 function shareItem(t,it,del){
-  if(!isShared(t))return;
+  if(!isShared(t)||t.evClosed)return;
   if(del||it.priv){if(it.fz){queue(t,{op:'delete',path:planPath(t,it.fz)});it.fz='';}return;}
   if(!it.fz){it.fz=uid();if(!num(it.o))it.o=maxO(t);}
   queue(t,{op:'set',path:planPath(t,it.fz),data:planData(t,it)});
@@ -2379,6 +2388,7 @@ async function syncShared(t,quiet){
     const docs=r.docs||[];const snap=JSON.stringify([t.items,t.start,t.days,t.evName,t.mode,t.eid,t.pend]);
     const ev=docs.find(d=>d.path==='events/'+t.eid);
     if(ev&&ev.data&&ev.data.name)t.evName=ev.data.name;
+    if(ev&&ev.data)t.evClosed=!!num(ev.data.closed);
     if(ev&&!ev.data){st.err='這個分帳活動已經被刪除了';t.mode='private';t.eid='';}
     else {mergePlans(t,docs);readEv(t,docs);}
     st.at=Date.now();
@@ -2423,7 +2433,8 @@ function syncHTML(t){
   if(!isShared(t))return '';
   const st=SH[t.id]||{};const n=(t.pend||[]).length;
   let s;
-  if(st.busy)s='<span class="pill h-haze">同步中…</span>';
+  if(t.evClosed&&!st.busy)s='<span class="pill h-ochre">分帳活動已結束，之後改的行程只存在這裡</span>';
+  else if(st.busy)s='<span class="pill h-haze">同步中…</span>';
   else if(st.err)s=`<span class="pill err">${esc(st.err)}</span>`;
   else if(n)s=`<span class="pill todo">有 ${n} 筆還沒傳給朋友</span>`;
   else if(st.at)s=`<span class="pill ok">已同步 ${hhmm(st.at)}</span>`;
@@ -2553,7 +2564,9 @@ function vTrips(){
   const past=S.trips.filter(t=>st(t)==='past').sort((a,b)=>b.start.localeCompare(a.start));
   const add=`<button class="tcard new h-sage" data-act="addTrip"><span class="step">${svg('plus')}</span><span class="txt"><span class="ttl">新增旅程</span><span class="st">選私人或跟朋友，再排每天的行程</span></span><span class="go">›</span></button>`;
   const grp=(title,hue,xs,extra)=>xs.length||extra?`<h3 class="grph h-${hue}">${title}${xs.length?`<span class="pill">${xs.length}</span>`:''}</h3><div class="cards">${xs.map(card).join('')}${extra||''}</div>`:'';
-  $('#main').innerHTML=head('我的旅程',cloudOn()?'點一趟旅程就能看總覽和每天的行程':'資料目前只存在這台裝置')+
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  const inst=!standalone&&!S.set.instOff&&location.protocol.startsWith('http')?`<div class="note h-haze inst noprint" style="margin-bottom:14px"><span class="tx"><b>加到主畫面，沒網路也打得開</b><br>${/iPhone|iPad/.test(navigator.userAgent)?'用 Safari 開這頁，按下面的「分享」→「加入主畫面」。':'Chrome 右上角選單 →「安裝應用程式」或「加到主畫面」。'}</span><button class="btn x" data-act="instOff">知道了</button></div>`:'';
+  $('#main').innerHTML=head('我的旅程',cloudOn()?'點一趟旅程就能看總覽和每天的行程':'資料目前只存在這台裝置')+inst+
   (S.trips.length?grp('旅行中','sage',now,'')+grp('即將出發','apricot',soon,add)+grp('已結束','haze',past,''):
    `<div class="empty h-rose" style="margin-top:22px;padding:22px">還沒有旅程。按下面的「新增旅程」開始規劃第一趟吧！<br>私人旅程只有妳看得到；跟朋友的旅程可以連到分帳小幫手一起看行程。</div><div class="cards">${add}</div>`)+`
   <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「雲端」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
@@ -2701,7 +2714,7 @@ function vPlan(){
     <div class="tl">${list}</div>
     ${(()=>{const ex=EXP(t).filter(e=>e.day===S.day);return ex.length?`<button class="dayexp noprint" data-go="budget">${svg('budget')}這天的其他花費 ${ex.length} 筆<span class="sp"></span>${money(t,ex.reduce((s,e)=>s+num(e.amt),0))} ›</button>`:'';})()}
     ${SORT?'':`<div class="addmore noprint"><button class="btn add" data-act="paste">${svg('copy')} 貼上文字變行程</button><button class="btn add" data-act="addExp">${svg('plus')} 記其他花費</button></div>`}
-    ${tip('點一筆行程可以修改；有填地點的，點「看地圖」會開 Google 地圖，兩個行程中間可以按「＋ 交通怎麼去」記下搭什麼、多久、多少錢、搭哪條線（交通費會算進預算），「查路線」會直接開 Google 地圖。<br>新增時會照時間排進去；想自己調順序就按「排序」。在行程上左右滑，可以換到前一天／下一天。<br>出發後每筆行程右邊會有「記一筆」，付完錢點一下就能記實際花費；零食、交通卡加值這種不在行程裡的，按「記其他花費」。<br>兩個行程之間填了交通時間，如果時間排得比路上要花的還短，會出現紅色的「時間可能不夠」。<br>「貼上文字變行程」可以把 LINE 或網站上的行程整段貼進來，一次變成好幾筆。<br>「行事曆」會把整趟行程做成行事曆檔，打開就能加到 iPhone／Google 行事曆，出發前 30 分鐘會提醒。<br>「複製文字」和「存成圖片」會把整趟每一天的行程一起帶出去，可以直接貼到 LINE；圖片下面還會附每個地點的 Google 地圖 QR Code，用手機相機掃了就能導航。')}
+    ${tip('點一筆行程可以修改；有填地點的，點「看地圖」會開 Google 地圖，兩個行程中間可以按「＋ 交通怎麼去」記下搭什麼、多久、多少錢、搭哪條線（交通費會算進預算），「查路線」會直接開 Google 地圖。<br>新增時會照時間排進去；想自己調順序就按「排序」。在行程上左右滑，可以換到前一天／下一天。<br>出發後每筆行程右邊會有「記一筆」，付完錢點一下就能記實際花費；零食、交通卡加值這種不在行程裡的，按「記其他花費」。<br>兩個行程之間填了交通時間，如果時間排得比路上要花的還短，會出現紅色的「時間可能不夠」。<br>「貼上文字變行程」可以把 LINE 或網站上的行程整段貼進來，一次變成好幾筆。<br>「行事曆」會把整趟行程做成行事曆檔，打開就能加到 iPhone／Google 行事曆，出發前 30 分鐘會提醒。<br>「複製文字」和「存成圖片」會把整趟每一天的行程一起帶出去，可以直接貼到 LINE；圖片下面還會附每個地點的 Google 地圖 QR Code，用手機相機掃了就能導航。<br>出國怕沒網路：出發前在 Google 地圖 App 點右上角頭像 →「離線地圖」→「選擇自己的地圖」，把要去的城市下載下來，沒網路也能導航。')}
   </section>`;
 
   $$('[data-t]').forEach(el=>{
@@ -2823,7 +2836,7 @@ function vBudget(){
       ${tip(`花費照當地幣別填就好，選了幣別、有匯率，上面的數字就會多一行「≈ NT$」幫妳換成台幣。<br>「抓最新匯率」需要網路，抓不到也可以自己填。${t.rateAt?`<br>上次更新：${t.rateAt.slice(0,4)}/${+t.rateAt.slice(4,6)}/${+t.rateAt.slice(6)}`:''}`)}
     </div></div>
     <div class="sec h-moss"><div class="sec-h">二、隨手記帳<span class="sp"></span><span class="pill">${exs.length} 筆・${money(t,expSum(t))}</span></div><div class="sec-b">
-      ${exs.length?exs.map(e=>`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b><small>第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}${e.sp&&isShared(t)?'・大家一起分':''}</small></span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
+      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?'<small>大家一起分</small>':''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
       :`<div class="empty h-moss">零食、交通卡加值、伴手禮這種不在行程裡的花費，按下面的按鈕隨手記一筆。</div>`}
       <div class="addmore one noprint"><button class="btn add" data-act="addExp">${svg('plus')} 記一筆花費</button></div>
     </div></div>
@@ -3078,7 +3091,7 @@ function nextItem(t){const ti=todayIndex(t);if(ti<0)return null;const now=hhmm()
 function todayBanner(t,withGo){
   const ti=todayIndex(t);if(ti<0)return '';const nx=nextItem(t);
   return `<div class="today h-sage"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`下一個：${esc(nx.time)} ${esc(nx.name)}`:'今天排好的行程都走完了，好好休息！'}</span></div>
-    <span class="hacts">${withGo?`<button class="btn" data-go="plan">今天行程</button>`:''}${nx&&nx.place?`<a class="btn pri" href="${navUrl(nx.place)}" target="_blank" rel="noopener">${svg('nav')}導航過去</a>`:''}</span></div>`;
+    <span class="hacts">${withGo?`<button class="btn" data-go="plan">今天行程</button>`:''}${VIEW?'':`<button class="btn" data-act="addExp">${svg('plus')}記花費</button>`}${nx&&(nx.place||nx.name)?`<a class="btn pri" href="${navUrl(nx.place||[nx.name,t.dest].filter(Boolean).join(' '))}" target="_blank" rel="noopener">${svg('nav')}導航過去</a>`:''}</span></div>`;
 }
 
 /* ---- 加到行事曆（.ics） ---- */
@@ -3238,7 +3251,7 @@ let COST=null;
 function openCost(id){const t=cur();const x=t.items.find(i=>i.id===id);if(!x)return;COST=id;
   $('#cTitle').textContent=`「${x.name}」花了多少？`;
   $('#cText').textContent=(num(x.est)?`預估 ${money(t,x.est)}。`:'')+(t.ccy?`用${ccyName(t.ccy).split(' ')[0]}填就好。`:'');
-  $('#cCur').textContent=t.cur||'$';$('#cAmt').value=num(x.act)?x.act:'';$('#cClear').hidden=!num(x.act);splitBox('#cSplit',t,x);
+  $('#cCur').textContent=t.cur||'$';$('#cAmt').value=num(x.act)?x.act:'';$('#cClear').hidden=!num(x.act);splitBox('#cSplit',t,x);cvt('#cAmt','#cCvt');
   $('#costModal').className='modal h-'+TYPE(x.type).h;$('#costModal').hidden=false;setTimeout(()=>$('#cAmt').focus(),30);}
 function saveCost(clear){const t=cur();const x=t.items.find(i=>i.id===COST);if(!x)return;
   const sp=readSplit('#cSplit');if(!clear&&sp&&sp.on&&!sp.who&&(t.evMem||[]).length){toast('請先選是誰付的');return;}
@@ -3328,11 +3341,11 @@ function spAmt(t,a){a=num(a);const ec=t.evCcy||'',tc=t.ccy||'';
   if(!ec&&hasRate(t))return {v:Math.round(a*num(t.rate)),note:`${t.ccy} ${a.toLocaleString('en-US')} 換成台幣`};
   return {v:Math.round(a*100)/100,note:'',warn:true};}
 const spPath=(t,id)=>`E${t.eid}/items/${id}`;
-function spSet(t,rec,name,amt,day){if(!isShared(t))return;const cid=ensureSpCat(t);if(!rec.sp)rec.sp=uid();if(!rec.spO)rec.spO=Math.floor(Date.now()/1000);
+function spSet(t,rec,name,amt,day){if(!isShared(t)||t.evClosed)return;const cid=ensureSpCat(t);if(!rec.sp)rec.sp=uid();if(!rec.spO)rec.spO=Math.floor(Date.now()/1000);
   const v=spAmt(t,amt);
   queue(t,{op:'set',path:spPath(t,rec.sp),data:{c:cid,n:name||'旅途花費',q:'',u:'',p:rec.spWho||'',f:String(v.v),s:'',r:[dayLabel(t,day)||`第 ${day+1} 天`,v.note,'旅遊小幫手記的'].filter(Boolean).join('・'),o:rec.spO}});
   schedShared(t);}
-function spDel(t,rec){if(isShared(t)&&rec.sp){queue(t,{op:'delete',path:spPath(t,rec.sp)});schedShared(t);}}
+function spDel(t,rec){if(isShared(t)&&!t.evClosed&&rec.sp){queue(t,{op:'delete',path:spPath(t,rec.sp)});schedShared(t);}}
 function sendSplit(t,rec,on,who,name,amt,day){
   if(!isShared(t))return false;
   if(on&&num(amt)){rec.spWho=who||rec.spWho||'';if(rec.spWho)S.set['spMe_'+t.eid]=rec.spWho;spSet(t,rec,name,amt,day);return true;}
@@ -3340,6 +3353,7 @@ function sendSplit(t,rec,on,who,name,amt,day){
   return false;}
 function splitBox(sel,t,rec){const box=$(sel);
   if(!isShared(t)){box.hidden=true;box.innerHTML='';return;}
+  if(t.evClosed){box.hidden=false;box.innerHTML=`<div class="note h-ochre">分帳小幫手「${esc(t.evName||'')}」已經結束結算，不能再加花費。這筆只會記在妳自己的預算裡。</div>`;return;}
   box.hidden=false;const on=!!(rec&&rec.sp);const mem=t.evMem||[];
   const me=(rec&&rec.spWho)||S.set['spMe_'+t.eid]||(mem.find(m=>m.n&&m.n===S.set.splitName)||{}).id||'';
   const cv=spAmt(t,1);
@@ -3360,7 +3374,7 @@ function openExp(id,keep){const t=cur();const x=id?EXP(t).find(e=>e.id===id):nul
   $('#eDay').innerHTML=dayOpts(t);$('#eDay').value=String(x?x.day:(keep?keep.day:defDay(t)));
   $('#eAmt').value=x?x.amt:'';$('#eName').value=x?.name||'';$('#eCur').textContent=t.cur||'$';
   $('#eDel').hidden=!x;$('#eMore').hidden=!!x;
-  drawETypes();splitBox('#eSplit',t,x);
+  drawETypes();splitBox('#eSplit',t,x);cvt('#eAmt','#eCvt');
   $('#expModal').hidden=false;setTimeout(()=>$('#eAmt').focus(),30);}
 function drawETypes(){
   $('#eType').innerHTML=TYPES.map(ty=>`<button type="button" class="chip h-${ty.h} ${ty.k===EXPTY?'on':''}" data-ety="${ty.k}">${ty.n}</button>`).join('');
@@ -3376,6 +3390,8 @@ function saveExp(again){const t=cur();const amt=$('#eAmt').value.trim();
   touch(t);$('#expModal').hidden=true;render();
   toast(`${isNew?'已記下':'已更新'}「${x.name}」${money(t,x.amt)}${sent?'，也送到分帳小幫手了':''}`);
   if(again)openExp(null,{day:x.day,ty:x.ty});}
+function cvt(inp,out){const t=cur();const v=num($(inp).value);$(out).textContent=t&&hasRate(t)&&v?twd(t,v):'';}
+$('#cAmt').addEventListener('input',()=>cvt('#cAmt','#cCvt'));$('#eAmt').addEventListener('input',()=>cvt('#eAmt','#eCvt'));
 $('#eYes').onclick=()=>saveExp(false);$('#eMore').onclick=()=>saveExp(true);$('#eNo').onclick=()=>$('#expModal').hidden=true;
 $('#eAmt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#eName').focus();}});
 $('#eName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();saveExp(false);}});
@@ -3416,7 +3432,7 @@ function openPaste(){const t=cur();$('#pDay').innerHTML=dayOpts(t);$('#pDay').va
 function pastePrev(){const t=cur();const xs=parsePaste(t,$('#pText').value,+$('#pDay').value);
   if(!xs.length){$('#pPrev').innerHTML='';return xs;}
   const by={};xs.forEach(x=>(by[x.day]=by[x.day]||[]).push(x));
-  $('#pPrev').innerHTML=`<div class="ph">會加入 ${xs.length} 個行程</div>`+Object.keys(by).map(d=>by[d].map(x=>`<div class="pr"><span>第 ${+d+1} 天</span><b>${x.time||'－－'}</b><span>${esc(x.name)}${x.place?'・'+esc(x.place):''}</span></div>`).join('')).join('');
+  $('#pPrev').innerHTML=`<div class="ph">會加入 ${xs.length} 個行程</div>`+Object.keys(by).map(d=>by[d].map(x=>`<div class="pr"><span>第 ${+d+1} 天</span><b>${x.time||'－－'}</b><span class="pill h-${TYPE(x.type).h}">${TYPE(x.type).n}</span><span>${esc(x.name)}${x.place?'・'+esc(x.place):''}</span></div>`).join('')).join('');
   return xs;}
 $('#pText').addEventListener('input',pastePrev);$('#pDay').onchange=pastePrev;
 $('#pNo').onclick=()=>$('#pasteModal').hidden=true;
@@ -3480,7 +3496,8 @@ function vView(){const t=VIEW;$('#tabs').innerHTML='';$('#tabbar').innerHTML='';
       return lg+`<div class="it vit h-${ty.h}"><div class="tm ${x.time?'':'none'}">${x.time||'－－'}</div><div class="bd"><div class="t1"><span class="pill">${ty.n}</span><b>${esc(x.name)}</b></div>
         ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}
         ${x.place?`<a class="pl" href="${mapUrl(x.place)}" target="_blank" rel="noopener">${svg('pin')}${esc(x.place)}・看地圖</a>`:''}${x.note?`<div class="nt">${esc(x.note)}</div>`:''}</div></div>`;}).join(''):'<div class="empty">這天沒有排行程</div>'}</div></section>`;}).join('');
-  $('#main').innerHTML=head(t.name||'旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}`)+`
+  const now=ti>=0?(()=>{const nx=nextItem(t);return `<div class="today h-sage vnow"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`接下來：${esc(nx.time)} ${esc(nx.name)}`:'今天排好的行程都走完了'}</span></div></div>`;})():'';
+  $('#main').innerHTML=head(t.name||'旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}`)+now+`
   <section class="card h-haze"><div class="card-head"><span class="n">${svg('share')}</span><h2>朋友分享的行程</h2><span class="pill">只能看</span>
     <span class="hacts ovacts"><button class="btn" data-act="vTxt">${svg('copy')}複製文字</button><button class="btn pri" data-act="vImg">${svg('image')}存成圖片</button></span></div>
     ${tip('這是對方傳連結當下的行程，只能看不能改。點地點會開 Google 地圖。<br>「存成圖片」會附每個地點的 QR Code，用手機相機掃了就能導航。')}
@@ -3555,7 +3572,7 @@ const ACT={
     undoToast(`已清掉 ${d} 項`,()=>{t.todos=old;touch(t);if(S.view==='list')vList();});},
   infoEdit:()=>{INFO=cur().id;vPlan();},infoDone:()=>{const t=cur();if(!t.name){toast('請先填旅程名稱');return;}INFO=null;vPlan();},
   guideOff:()=>{const t=cur();t.guideOff=1;touch(t);vOv();},
-  addExp:()=>openExp(null),paste:()=>openPaste(),dupTrip:()=>openDup(),shareRO:()=>openShare(),
+  addExp:()=>openExp(null),instOff:()=>{S.set.instOff=1;save();vTrips();},paste:()=>openPaste(),dupTrip:()=>openDup(),shareRO:()=>openShare(),
   rvTxt:()=>copyText(reviewText(cur())),rvImg:()=>showImg(reviewSpec(cur())),
   vTxt:()=>copyText(planText(VIEW)),vImg:()=>{SHARING=1;const sp=planSpec(VIEW);SHARING=0;showImg(sp);},vMap:()=>{const o=S.cur;showMapOf(VIEW);},
   vExit:()=>{VIEW=null;history.replaceState(null,'',location.pathname+location.search);document.body.classList.remove('viewing');render();}
