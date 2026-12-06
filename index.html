@@ -442,7 +442,7 @@ body.viewing .wrap{padding-bottom:40px}
 .alh small{font-weight:700;color:var(--mute);font-size:calc(12.5px + var(--fs-bump))}
 .algrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (min-width:861px){.algrid{grid-template-columns:repeat(8,minmax(0,1fr))}.phgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-#phModal{background:rgba(24,19,22,.92);padding:0;flex-direction:column}
+#phModal{background:#1C1719;padding:0;flex-direction:column;z-index:150}
 .pvtop,.pvbot{width:100%;display:flex;align-items:center;gap:10px;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
 .pvbot{padding-bottom:max(14px,env(safe-area-inset-bottom));justify-content:center}
 .pvtop .cap{flex:1;min-width:0;font-weight:800;line-height:1.35}
@@ -472,6 +472,12 @@ body.viewing .wrap{padding-bottom:40px}
 .lbtn{font:inherit;font-size:calc(12.5px + var(--fs-bump));font-weight:800;color:var(--c-dk);background:var(--c-tt);border:1px solid var(--c-bd);border-radius:999px;padding:1px 10px;margin-left:8px;cursor:pointer;position:relative;vertical-align:1px}
 .lbtn::after{content:'';position:absolute;inset:-10px -4px}
 .rangeline{font-size:calc(13px + var(--fs-bump));font-weight:700;color:var(--c-dk);margin-top:6px;min-height:1.4em}
+.modal:not(#phModal){padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.modal:not(#phModal) .modal-card{max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)))}
+.pvbtn{min-height:44px}
+@media (max-width:860px){.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+body.viewing .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.topbar-in{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 </style>
 </head>
 <body>
@@ -3721,7 +3727,10 @@ function drawPhView(){const id=PV.ids[PV.k];const p=PH.get(id);if(!p)return;cons
   $('#pvPrev').disabled=PV.k<=0;$('#pvNext').disabled=PV.k>=PV.ids.length-1;}
 const pvGo=d=>{const k=PV.k+d;if(k<0||k>=PV.ids.length)return;PV.k=k;drawPhView();};
 $('#pvPrev').onclick=()=>pvGo(-1);$('#pvNext').onclick=()=>pvGo(1);$('#pvNo').onclick=()=>$('#phModal').hidden=true;
-$('#pvDl').onclick=()=>{const p=PH.get(PV.ids[PV.k]);if(!p)return;fetch(p.d).then(r=>r.blob()).then(b=>download(b,`旅遊小幫手_照片_${(($('#pvCap').textContent||'照片').replace(/[\\/:*?"<>|\s・]/g,'_')).slice(0,40)}.jpg`));};
+$('#pvDl').onclick=async()=>{const p=PH.get(PV.ids[PV.k]);if(!p)return;const b=await (await fetch(p.d)).blob();
+  const name=`旅遊小幫手_照片_${(($('#pvCap').textContent||'照片').replace(/[\\/:*?"<>|\s・]/g,'_')).slice(0,40)}.jpg`;const f=new File([b],name,{type:'image/jpeg'});
+  let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){}
+  if(can){try{await navigator.share({files:[f]});}catch(e){}return;}download(b,name);};
 $('#phModal').addEventListener('click',e=>{if(e.target.id==='phModal'||e.target.classList.contains('pvstage'))$('#phModal').hidden=true;});
 {let sx=0,sy=0;const st=$('#pvStage');st.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
   st.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dy)<60)pvGo(dx<0?1:-1);},{passive:true});}
@@ -3780,6 +3789,17 @@ function paintTmRange(){$('#tmRange').textContent=rangeText($('#tmStart').value,
 ['input','change'].forEach(ev=>{$('#tmStart').addEventListener(ev,paintTmRange);$('#tmDays').addEventListener(ev,paintTmRange);});
 function paintDRange(){const t=cur();$('#dRange').textContent=$('#dStart').value?rangeText($('#dStart').value,t?t.days:1):'沒選也可以，之後再到行程頁填';}
 ['input','change'].forEach(ev=>$('#dStart').addEventListener(ev,paintDRange));
+
+
+/* 手機返回手勢＝關掉最上面的彈出視窗 */
+const MODAL_CLOSE={itemModal:()=>closeItem(),modal:()=>$('#mNo').click(),pickModal:()=>$('#pkNo').click()};
+let MSTACK=[],MPOP=0;
+new MutationObserver(()=>{$$('.modal').forEach(m=>{const open=!m.hidden,i=MSTACK.indexOf(m.id);
+  if(open&&i<0){MSTACK.push(m.id);try{history.pushState({tm:m.id},'');}catch(e){}}
+  else if(!open&&i>=0){MSTACK.splice(i,1);if(history.state&&history.state.tm===m.id){MPOP=1;history.back();}}});})
+  .observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
+window.addEventListener('popstate',()=>{if(MPOP){MPOP=0;return;}const id=MSTACK[MSTACK.length-1];if(!id)return;const m=$('#'+id);if(!m||m.hidden)return;
+  MSTACK.pop();(MODAL_CLOSE[id]||(()=>{m.hidden=true;}))();});
 
 /* ================= 全域事件 ================= */
 const ACT={
