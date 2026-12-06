@@ -735,7 +735,7 @@ body.viewing .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   <div class="modal-actions"><button class="btn" id="shShare" hidden>分享</button><span class="sp"></span><button class="btn" id="shNo">關閉</button><button class="btn pri" id="shCopy">複製連結</button></div>
 </div></div>
 <div class="modal" id="bookModal" hidden>
-  <div class="bktop"><b>旅遊手冊</b><span class="sp"></span><button class="btn" id="bkNo">關閉</button><button class="btn pri h-rose" id="bkPrint"><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>列印／存 PDF</button></div>
+  <div class="bktop"><b>旅遊手冊</b><span class="sp"></span><button class="btn" id="bkNo">關閉</button><button class="btn" id="bkPrn" hidden>列印</button><button class="btn pri h-rose" id="bkPdf"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg><span id="bkPdfL">存成 PDF</span></button></div>
   <div class="bkscroll"><div id="book"></div></div>
 </div>
 <div class="modal" id="phModal" hidden>
@@ -3261,7 +3261,7 @@ function vOv(){
     <div class="card-head"><span class="n">${svg('plan')}</span><h2>每天行程一覽</h2>
       <span class="hacts noprint"><button class="btn" data-act="ics" title="加到行事曆">${svg('cal')}<span class="bl">行事曆</span></button><button class="btn" data-act="planTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="planImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
     ${days}
-    ${tip('點某一天就會跳到那天的行程。「分享給家人」會做一個只能看的連結（含 QR Code），家人不用裝 App 就能看行程和地圖，看不到花費和清單。「旅遊手冊」會把每天的行程、交通、訂位代號、照片、地點 QR Code、預算和清單排成一本，可以列印或存成 PDF 帶著走（iPhone 在列印畫面用兩指放大預覽，就能存成 PDF）。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆，出發前一天晚上 8 點還會提醒妳檢查行李。')}
+    ${tip('點某一天就會跳到那天的行程。「分享給家人」會做一個只能看的連結（含 QR Code），家人不用裝 App 就能看行程和地圖，看不到花費和清單。「旅遊手冊」會把每天的行程、交通、訂位代號、照片、地點 QR Code、預算和清單排成一本，可以列印或存成 PDF 帶著走（按「存成 PDF」再選「儲存到檔案」就能放進 iCloud）。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆，出發前一天晚上 8 點還會提醒妳檢查行李。')}
   </section>
   ${mapStops(t).length?`<section class="card h-moss">
     <div class="card-head"><span class="n">${svg('map')}</span><h2>路線插畫地圖</h2>
@@ -3837,7 +3837,7 @@ $('#dYes').onclick=()=>{const t=cur();const name=$('#dName').value.trim();if(!na
 async function openBook(){const t=cur();if(!t.items.length){toast('先排一些行程再做手冊');return;}
   await phReady(t);let mapSrc='';
   try{if(mapStops(t).length)mapSrc=drawMap(t).toDataURL('image/jpeg',.86);}catch(e){}
-  $('#book').innerHTML=bookHTML(t,mapSrc);document.body.classList.add('pbook');$('#bookModal').hidden=false;$('.bkscroll').scrollTop=0;}
+  $('#book').innerHTML=bookHTML(t,mapSrc);bkReset();document.body.classList.add('pbook');$('#bookModal').hidden=false;$('.bkscroll').scrollTop=0;}
 function bookQr(x){try{const c=qrCanvas(placeUrl(x));return c?c.toDataURL('image/png'):'';}catch(e){return '';}}
 function bookHTML(t,mapSrc){const n=dayCount(t);const {est,act,bud}=sums(t);const ccy=t.ccy?'（'+esc(ccyName(t.ccy))+'）':'';
   const cover=`<section class="bp bcover"><div class="logo">◆</div><h1>${esc(t.name||'我的旅程')}</h1><p class="sub">${esc(t.dest?t.dest+'・':'')}${dateRange(t)}</p>
@@ -3871,7 +3871,66 @@ function bookHTML(t,mapSrc){const n=dayCount(t);const {est,act,bud}=sums(t);cons
   return cover+days+budget+todo;}
 function closeBook(){$('#bookModal').hidden=true;document.body.classList.remove('pbook');$('#book').innerHTML='';}
 $('#bkNo').onclick=()=>closeBook();
-$('#bkPrint').onclick=()=>{try{window.print();}catch(e){toast('這台裝置不能列印，請用 Safari 或電腦打開');}};
+$('#bkPrn').onclick=()=>{try{window.print();}catch(e){toast('這台裝置不能列印');}};
+/* 自己做 PDF（iPhone 主畫面 App 不能列印，所以把每一頁畫成圖再包成 PDF） */
+let BKPDF=null;
+function bkReset(){BKPDF=null;$('#bkPdfL').textContent='存成 PDF';$('#bkPdf').disabled=false;
+  $('#bkPrn').hidden=!(matchMedia('(pointer:fine)').matches&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches));}
+const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;});
+async function dayPhotoCanvas(t,i){const ph=[];dayItems(t,i).forEach(x=>phOf(x).forEach(id=>{const p=PH.get(id);if(p&&ph.length<12)ph.push({d:p.d,n:x.name});}));
+  if(!ph.length)return null;const W=720,P=24,cols=4,gap=10,cw=(W-2*P-28-gap*(cols-1))/cols,rows=Math.ceil(ph.length/cols),H=44+rows*(cw+28)+14;
+  const cv=document.createElement('canvas');cv.width=W*2;cv.height=(H+14)*2;const x=cv.getContext('2d');x.scale(2,2);x.fillStyle='#F6F3F2';x.fillRect(0,0,W,H+14);
+  x.beginPath();x.roundRect?x.roundRect(P,0,W-2*P,H,14):x.rect(P,0,W-2*P,H);x.fillStyle='#fff';x.fill();x.strokeStyle='#E4DCDD';x.stroke();
+  x.font='800 15px "PingFang TC","Noto Sans TC",sans-serif';x.fillStyle=HX.rose[1];x.textBaseline='middle';x.fillText('照片',P+18,22);
+  const ims=await Promise.all(ph.map(p=>loadImg(p.d)));
+  ims.forEach((im,k)=>{const cx=P+14+(k%cols)*(cw+gap),cy=44+Math.floor(k/cols)*(cw+28);
+    if(im){const s0=Math.min(im.width,im.height);x.save();x.beginPath();x.roundRect?x.roundRect(cx,cy,cw,cw,8):x.rect(cx,cy,cw,cw);x.clip();
+      x.drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,cx,cy,cw,cw);x.restore();}
+    x.font='500 11.5px "PingFang TC","Noto Sans TC",sans-serif';x.fillStyle='#7D7176';let n=ph[k].n||'';while(n&&x.measureText(n).width>cw)n=n.slice(0,-1);x.fillText(n,cx,cy+cw+13);});
+  return cv;}
+function stackCanvas(a,b){if(!b)return a;const cv=document.createElement('canvas');cv.width=a.width;cv.height=a.height+b.height-60;const x=cv.getContext('2d');
+  x.fillStyle='#F6F3F2';x.fillRect(0,0,cv.width,cv.height);x.drawImage(a,0,0);x.drawImage(b,0,a.height-60);return cv;}
+async function coverCanvas(t){const W=720,P=24;let map=null;try{if(mapStops(t).length){await phReady(t);map=drawMap(t);}}catch(e){}
+  const mh=map?Math.round((W-2*P)*map.height/map.width):0;const days=Array.from({length:dayCount(t)},(_,i)=>{const xs=dayItems(t,i);return `第 ${i+1} 天${dayLabel(t,i)?' '+dayLabel(t,i):''}：`+(xs.length?xs.slice(0,5).map(x=>x.name).join('、')+(xs.length>5?` 等 ${xs.length} 個`:''):'自由活動');});
+  const H=150+mh+24+days.length*26+50;const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
+  const F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';x.fillStyle='#F6F3F2';x.fillRect(0,0,W,H);x.fillStyle='#3F363A';x.fillRect(0,0,W,7);
+  ['rose','apricot','ochre','moss','sage','celadon','haze','lilac'].forEach((h,i)=>{x.fillStyle=HX[h][0];x.fillRect(i*W/8,7,W/8+1,3);});
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=HX.rose[0];x.font=`800 18px ${F}`;x.fillText('◆',W/2,44);
+  x.fillStyle='#3A3236';x.font=`800 28px ${F}`;x.fillText(t.name||'我的旅程',W/2,82);x.fillStyle='#7D7176';x.font=`500 14px ${F}`;x.fillText([t.dest,dateRange(t)].filter(Boolean).join('・'),W/2,114);
+  if(map)x.drawImage(map,P,140,W-2*P,mh);let y=140+mh+30;x.textAlign='left';
+  days.forEach((d,i)=>{x.fillStyle=HX[TRIP_HUES[i%8]][0];x.beginPath();x.arc(P+6,y,4,0,7);x.fill();x.fillStyle='#3A3236';x.font=`500 14px ${F}`;let s1=d;while(s1&&x.measureText(s1).width>W-2*P-20)s1=s1.slice(0,-1);x.fillText(s1===d?d:s1+'…',P+18,y);y+=26;});
+  x.textAlign='right';x.fillStyle='#B3A8AC';x.font=`500 11.5px ${F}`;x.fillText('旅遊小幫手・旅遊手冊',W-P,H-18);return cv;}
+async function bookPages(t){const pages=[await coverCanvas(t)];const qs=qrSecs(t);const all=qs[0]?qs[0].qr:[];
+  for(let i=0;i<dayCount(t);i++){const sec=planSecs(t)[i];const q=all.filter(o=>o.tag.startsWith(`Day ${i+1}・`));
+    const spec={title:t.name||'旅程',sub:`第 ${i+1} 天${dayLabel(t,i)?'・'+dayLabel(t,i):''}`,secs:[sec,...(q.length?[{title:'這天的地點 QR Code',hint:'用手機相機掃描就能導航',hue:'haze',qr:q}]:[])]};
+    pages.push(stackCanvas(drawSpec(spec),await dayPhotoCanvas(t,i)));}
+  pages.push(drawSpec({title:t.name||'旅程',sub:'預算和準備清單',secs:[budSec(t),...listSecs(t)]}));return pages;}
+const cvJpeg=cv=>new Promise(r=>cv.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),'image/jpeg',.86));
+async function makePdf(pages){const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+  const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length;};
+  const PW=595.28;const n=pages.length;const kids=[];for(let k=0;k<n;k++)kids.push(`${3+k*3} 0 R`);
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  offs[1]=len;push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2]=len;push(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>\nendobj\n`);
+  for(let k=0;k<n;k++){const cv=pages[k];const jp=await cvJpeg(cv);const PH_=+(PW*cv.height/cv.width).toFixed(2);const po=3+k*3,co=po+1,io=po+2;
+    const cs=`q ${PW} 0 0 ${PH_} 0 0 cm /Im0 Do Q`;
+    offs[po]=len;push(`${po} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH_}] /Resources << /XObject << /Im0 ${io} 0 R >> >> /Contents ${co} 0 R >>\nendobj\n`);
+    offs[co]=len;push(`${co} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    offs[io]=len;push(`${io} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jp.length} >>\nstream\n`);push(jp);push('\nendstream\nendobj\n');}
+  const total=3+n*3;const xref=len;let xr=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let k=1;k<total;k++)xr+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+  push(xr+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});}
+async function sharePdf(){const f=new File([BKPDF.blob],BKPDF.name,{type:'application/pdf'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:BKPDF.name});return true;}catch(e){if(e&&e.name==='AbortError')return true;if(e&&e.name==='NotAllowedError')return false;}}
+  download(BKPDF.blob,BKPDF.name);toast('已存成 PDF：'+BKPDF.name);return true;}
+$('#bkPdf').onclick=async()=>{const t=cur();if(!t)return;
+  if(BKPDF){await sharePdf();return;}
+  const b=$('#bkPdf');b.disabled=true;$('#bkPdfL').textContent='製作中…';
+  try{const pages=await bookPages(t);const blob=await makePdf(pages);BKPDF={blob,name:`旅遊小幫手_${(t.name||'旅程').replace(/[\\/:*?"<>|\s]/g,'')}_旅遊手冊.pdf`};}
+  catch(e){b.disabled=false;$('#bkPdfL').textContent='存成 PDF';toast('PDF 做不出來：'+(e.message||e));return;}
+  b.disabled=false;$('#bkPdfL').textContent='存下來／分享';
+  if(!await sharePdf())toast('PDF 做好了，再按一次「存下來／分享」');};
 
 /* ---- 分享給家人（唯讀連結） ---- */
 const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
