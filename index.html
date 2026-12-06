@@ -1415,7 +1415,7 @@ async function pickEv(){const eid=TM.eid;const ev=(TM.events||[]).find(e=>e.id==
   if(TM.eid!==eid)return;TM.det=det;
   const fill=[];
   // 日期：分帳活動寫的日期＋已經排好的行程日期，取最早到最晚
-  const pd=parseEvD(ev.d);let a=pd&&pd.a||'',b=pd&&pd.b||'';
+  const pd=/^\d{4}-\d\d-\d\d$/.test(ev.a||'')?{a:ev.a,b:/^\d{4}-\d\d-\d\d$/.test(ev.b||'')?ev.b:''}:parseEvD(ev.d);let a=pd&&pd.a||'',b=pd&&pd.b||'';
   if(det&&det.dates.length){const d0=det.dates[0],d1=det.dates[det.dates.length-1];if(!a||d0<a)a=d0;if(!b||d1>b)b=d1;}
   if(!a&&ev.start)a=ev.start;
   if(a&&(!$('#tmStart').value||TM.autoDate)){$('#tmStart').value=a;const n=b&&b>=a?Math.round((new Date(b)-new Date(a))/864e5)+1:0;if(n)$('#tmDays').value=Math.min(60,n);syncTmEnd();paintTmRange();TM.autoDate=1;fill.push('日期');}
