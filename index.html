@@ -400,17 +400,20 @@ a.btn{text-decoration:none}
         <button type="button" data-mode="shared">跟朋友<small>連到分帳小幫手</small></button>
       </div>
     </div>
+  </div>
+  <div id="tmEvBox" hidden style="margin-bottom:12px">
+    <details class="hint tip" style="margin:0 0 10px"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>選一個分帳小幫手的活動。這趟的行程會跟那個活動的「行程」頁同步，朋友在分帳小幫手就看得到；預算和清單只有妳看得到。</div></details>
+    <div class="evlist h-haze" id="tmEvList"><div class="empty h-haze">讀取分帳小幫手的活動中…</div></div>
+    <p class="hint">找不到活動？先到 <a class="lk" id="tmSplitLink" target="_blank" rel="noopener">分帳小幫手</a> 建立活動，再回來按「重新讀取」。 <button class="btn" id="tmReload" type="button">重新讀取</button></p>
+  </div>
+  <div id="tmInfoBox">
     <label class="f w6 req" id="tmNameBox" style="margin-bottom:10px"><span>旅程名稱</span><input id="tmName" placeholder="如：京都賞楓五日"></label>
     <div class="fgrid" id="tmMore" style="margin-bottom:6px">
       <label class="f w6"><span>目的地</span><input id="tmDest" placeholder="選填，如：日本京都"></label>
       <label class="f w3"><span>出發日</span><input type="date" id="tmStart"></label>
       <label class="f w3"><span>天數</span><input type="number" id="tmDays" min="1" max="60" inputmode="numeric" value="3"></label>
+      <label class="f w6"><span>當地幣別</span><select id="tmCcy"></select></label>
     </div>
-  </div>
-  <div id="tmEvBox" hidden>
-    <details class="hint tip" style="margin:0 0 10px"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>選一個分帳小幫手的活動。這趟的行程會跟那個活動的「行程」頁同步，朋友在分帳小幫手就看得到；預算和清單只有妳看得到。</div></details>
-    <div class="evlist h-haze" id="tmEvList"><div class="empty h-haze">讀取分帳小幫手的活動中…</div></div>
-    <p class="hint">找不到活動？先到 <a class="lk" id="tmSplitLink" target="_blank" rel="noopener">分帳小幫手</a> 建立活動，再回來按「重新讀取」。 <button class="btn" id="tmReload" type="button">重新讀取</button></p>
   </div>
   <div class="modal-actions"><button class="btn" id="tmNo">取消</button><button class="btn pri" id="tmYes">建立</button></div>
 </div></div>
@@ -2452,7 +2455,8 @@ function vTrips(){
   const add=`<button class="tcard new h-sage" data-act="addTrip"><span class="step">${svg('plus')}</span><span class="txt"><span class="ttl">新增旅程</span><span class="st">選私人或跟朋友，再排每天的行程</span></span><span class="go">›</span></button>`;
   const grp=(title,hue,xs,extra)=>xs.length||extra?`<h3 class="grph h-${hue}">${title}${xs.length?`<span class="pill">${xs.length}</span>`:''}</h3><div class="cards">${xs.map(card).join('')}${extra||''}</div>`:'';
   $('#main').innerHTML=head('我的旅程',cloudOn()?'點一趟旅程就能看總覽和每天的行程':'資料目前只存在這台裝置')+
-  grp('旅行中','sage',now,'')+grp('即將出發','apricot',soon,add)+grp('已結束','haze',past,'')+`
+  (S.trips.length?grp('旅行中','sage',now,'')+grp('即將出發','apricot',soon,add)+grp('已結束','haze',past,''):
+   `<div class="empty h-rose" style="margin-top:22px;padding:22px">還沒有旅程。按下面的「新增旅程」開始規劃第一趟吧！<br>私人旅程只有妳看得到；跟朋友的旅程可以連到分帳小幫手一起看行程。</div><div class="cards">${add}</div>`)+`
   <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「雲端」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
   私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>
   沒網路時也能看行程和清單，連上網會自動同步。<br>
@@ -2465,7 +2469,7 @@ let TM={mode:'private',eid:'',linkTrip:null,events:[]};
 function openTripModal(linkTrip){
   TM={mode:linkTrip?'shared':'private',eid:'',linkTrip:linkTrip||null,events:[]};
   $('#tmTitle').textContent=linkTrip?'連到分帳小幫手的活動':'新增旅程';
-  $('#tmModeBox').hidden=!!linkTrip;$('#tmName').value='';$('#tmDest').value='';$('#tmStart').value='';$('#tmDays').value=3;
+  $('#tmModeBox').hidden=!!linkTrip;$('#tmInfoBox').hidden=!!linkTrip;$('#tmCcy').innerHTML=ccyOpts({ccy:''});$('#tmName').value='';$('#tmDest').value='';$('#tmStart').value='';$('#tmDays').value=3;
   $('#tmYes').textContent=linkTrip?'連結':'建立';
   $('#tmSplitLink').href=splitApp();
   paintTM();$('#tripModal').hidden=false;
@@ -2494,7 +2498,8 @@ $('#tmReload').onclick=loadEvents;
 $('#tmNo').onclick=()=>$('#tripModal').hidden=true;
 $('#tmYes').onclick=async()=>{
   const name=$('#tmName').value.trim();
-  const more=t=>{t.dest=$('#tmDest').value.trim();t.start=$('#tmStart').value;t.days=Math.max(1,Math.min(60,parseInt($('#tmDays').value)||3));return t;};
+  const more=t=>{t.dest=$('#tmDest').value.trim();t.start=$('#tmStart').value;t.days=Math.max(1,Math.min(60,parseInt($('#tmDays').value)||3));
+    const c=$('#tmCcy').value;if(c){t.ccy=c;t.cur=SYM[c];setTimeout(()=>fetchRate(t,true),50);}return t;};
   if(TM.mode==='private'){
     if(!name){$('#tmName').focus();toast('請先填旅程名稱');return;}
     const t=more(newTrip('private',name));S.trips.push(t);S.cur=t.id;S.day=0;touch(t);$('#tripModal').hidden=true;go('ov');return;
@@ -2796,12 +2801,12 @@ function vOv(){
     ${days}
     ${tip('點某一天就會跳到那天的行程。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆。')}
   </section>
-  <section class="card h-moss">
+  ${mapStops(t).length?`<section class="card h-moss">
     <div class="card-head"><span class="n">${svg('map')}</span><h2>路線插畫地圖</h2>
       <span class="hacts noprint"><button class="btn" data-act="mapImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span></div>
     <img class="mapimg" src="${mapImg(t)}" alt="路線插畫地圖">
     ${tip('照每天的順序，把行程畫成一張手繪風的路線圖，圈圈裡的數字是當天第幾站。按「存成圖片」可以傳給朋友，或當成手機桌布。')}
-  </section>`;
+  </section>`:''}`;
   $$('[data-gday]').forEach(el=>el.onclick=()=>{S.day=+el.dataset.gday;go('plan');});
 }
 
@@ -2987,7 +2992,7 @@ async function addCalendar(){
 }
 
 /* ---- 匯率 ---- */
-const CCY=[['','台幣 NT$（不用換算）'],['JPY','日圓 ¥'],['KRW','韓元 ₩'],['USD','美元 US$'],['EUR','歐元 €'],['THB','泰銖 ฿'],['HKD','港幣 HK$'],['CNY','人民幣 ¥'],['GBP','英鎊 £'],['AUD','澳幣 A$'],['SGD','新幣 S$'],['VND','越南盾 ₫'],['MYR','馬幣 RM'],['PHP','披索 ₱'],['IDR','印尼盾 Rp'],['CAD','加幣 C$'],['NZD','紐幣 NZ$'],['CHF','瑞士法郎']];
+const CCY=[['','台幣 NT$'],['JPY','日圓 ¥'],['KRW','韓元 ₩'],['USD','美元 US$'],['EUR','歐元 €'],['THB','泰銖 ฿'],['HKD','港幣 HK$'],['CNY','人民幣 ¥'],['GBP','英鎊 £'],['AUD','澳幣 A$'],['SGD','新幣 S$'],['VND','越南盾 ₫'],['MYR','馬幣 RM'],['PHP','披索 ₱'],['IDR','印尼盾 Rp'],['CAD','加幣 C$'],['NZD','紐幣 NZ$'],['CHF','瑞士法郎']];
 const SYM={JPY:'¥',KRW:'₩',USD:'US$',EUR:'€',THB:'฿',HKD:'HK$',CNY:'¥',GBP:'£',AUD:'A$',SGD:'S$',VND:'₫',MYR:'RM',PHP:'₱',IDR:'Rp',CAD:'C$',NZD:'NZ$',CHF:'CHF'};
 const hasRate=t=>!!(t.ccy&&num(t.rate)>0);
 const twd=(t,v)=>hasRate(t)?'≈ NT$'+Math.round(num(v)*num(t.rate)).toLocaleString('en-US'):'';
