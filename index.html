@@ -51,6 +51,7 @@ html,body{overflow-x:hidden;max-width:100%}
 img,svg,video{max-width:100%}
 body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體","PingFang TC",system-ui,sans-serif;font-size:calc(15.5px + var(--fs-bump));line-height:1.5;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
+html.solo #tmModeBox,html.solo .nosolo{display:none!important}
 .ico{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .topbar{background:var(--bar);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.12);padding-top:env(safe-area-inset-top,0px)}
@@ -899,8 +900,8 @@ html.dark .brand .logo{color:#D9B9C0}
     <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocomplete="off" placeholder="自己設的密碼"></label>
     <details class="hint tip" style="margin-top:0"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>設好以後，所有旅程（含預算、清單）都會存到妳自己的試算表，換手機或用電腦也看得到。只有知道網址和密碼的人才讀得到。</div></details>
   </div></div>
-  <div class="sec h-lilac"><div class="sec-h">二、分帳小幫手</div><div class="sec-b">
-    <label class="f"><span>我在分帳小幫手的名字</span><input id="sSplitName" placeholder="如：Amber"></label>
+  <div class="sec h-lilac nosolo"><div class="sec-h">二、分帳小幫手</div><div class="sec-b">
+    <label class="f"><span>我在分帳小幫手的名字</span><input id="sSplitName" placeholder="如：小美"></label>
     <details class="hint tip"><summary>進階設定</summary>
       <label class="f" style="margin-top:8px"><span>分帳小幫手 Apps Script 網址（通常不用改）</span><input id="sSplitUrl"></label>
     </details>
@@ -917,6 +918,8 @@ html.dark .brand .logo{color:#D9B9C0}
 <script>
 const KEY='travel-helper-v1';
 const CFG=window.TRAVEL_CONFIG||{};
+// 獨立版（沒有分帳小幫手）：config.js 設 SOLO:true，就把「跟朋友」相關功能都藏起來
+const SOLO=!!CFG.SOLO||!CFG.SPLIT_API_URL;if(SOLO)document.documentElement.classList.add('solo');
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1048,7 +1051,7 @@ async function post(url,fn,args,key){
 
 /* ================= 分帳小幫手串接 ================= */
 const splitApi=()=>S.set.splitUrl||CFG.SPLIT_API_URL||'';
-const splitApp=()=>CFG.SPLIT_APP_URL||'https://annie20121989.github.io/Sharing-Plan/';
+const splitApp=()=>CFG.SPLIT_APP_URL||'';
 const splitLink=t=>splitApp()+'?e='+encodeURIComponent(t.eid);
 const splitInfo=eid=>({name:S.set.splitName||'旅遊小幫手',at:null,ev:eid||'',uid:S.uid});
 async function splitEvents(){
@@ -1325,7 +1328,7 @@ function vTrips(){
   const now=S.trips.filter(t=>st(t)==='now');
   const soon=S.trips.filter(t=>st(t)==='soon').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
   const past=S.trips.filter(t=>st(t)==='past').sort((a,b)=>b.start.localeCompare(a.start));
-  const add=`<button class="tcard new h-sage" data-act="addTrip"><span class="step">${svg('plus')}</span><span class="txt"><span class="ttl">新增旅程</span><span class="st">選私人或跟朋友，再排每天的行程</span></span><span class="go">›</span></button>`;
+  const add=`<button class="tcard new h-sage" data-act="addTrip"><span class="step">${svg('plus')}</span><span class="txt"><span class="ttl">新增旅程</span><span class="st">${SOLO?'填名稱和日期，再排每天的行程':'選私人或跟朋友，再排每天的行程'}</span></span><span class="go">›</span></button>`;
   const wrap=t=>`<div class="swp" data-swp="${t.id}"><button class="swdel" data-del="${t.id}" tabindex="-1">${svg('trash')}刪除</button>${card(t)}</div>`;
   const grp=(title,hue,xs,extra)=>xs.length||extra?`<h3 class="grph h-${hue}">${title}${xs.length?`<span class="pill">${xs.length}</span>`:''}</h3><div class="cards">${xs.map(wrap).join('')}${extra||''}</div>`:'';
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
@@ -1335,7 +1338,7 @@ function vTrips(){
    `<div class="welcome noprint"><p class="fhd">這個 App 可以幫妳</p><ul class="feat">${[['plan','apricot','排每天行程','時間、交通一次排好'],['map','moss','畫插畫地圖','自動畫成可愛的路線圖'],['budget','celadon','預算記帳','外幣自動換算台幣'],['book','lilac','做旅遊手冊','一鍵存成 PDF 帶著走']].map(f=>`<li class="h-${f[1]}">${svg(f[0])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}</ul></div>
    <div class="cards">${add}<button class="tcard h-apricot" data-act="sample"><span class="step">${svg('map')}</span><span class="txt"><span class="ttl">看範例旅程</span><span class="st">先看看排好的京都 4 天長什麼樣子</span></span><span class="go">›</span></button></div>`)+`
   <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「設定」→「雲端同步」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
-  私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>
+  ${SOLO?'旅程只存在妳自己的裝置（和妳自己的雲端），別人看不到。<br>':'私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>'}
   沒網路時也能看行程和清單，連上網會自動同步。<br>
   在手機上把旅程往左滑，就會出現「刪除」；刪錯了可以馬上按「復原」。<br>
   iPhone：用 Safari 開，按「分享 → 加入主畫面」就會變成 App；Android：Chrome 選單「安裝應用程式」。<br>
@@ -1446,7 +1449,7 @@ function vPlan(){
       <span class="n">${svg(sh?'users':'info')}</span><span class="card-label">旅程資料</span>
       ${modePill(t)}
       <span class="hacts noprint">
-      ${sh?`<button class="btn x" data-act="unlink" title="不再跟分帳小幫手同步">取消連結</button>`:`<button class="btn soft h-lilac" data-act="link">${svg('users')} 改成跟朋友</button>`}
+      ${sh?`<button class="btn x" data-act="unlink" title="不再跟分帳小幫手同步">取消連結</button>`:(SOLO?'':`<button class="btn soft h-lilac" data-act="link">${svg('users')} 改成跟朋友</button>`)}
       <button class="btn" data-act="dupTrip" title="複製整趟旅程">${svg('copy')} 複製整趟</button>
       <button class="btn x" data-act="delTrip" title="刪除這趟旅程">${svg('trash')} 刪除</button></span>
     </div>
@@ -2939,7 +2942,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v28';let UPDAT=Date.now();
+const APP_VER='v29';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
