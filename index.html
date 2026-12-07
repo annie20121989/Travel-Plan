@@ -549,6 +549,9 @@ td.overc{color:var(--danger)}td.overc small{font-weight:700}
 .invqr small{display:block;color:var(--mute);margin-top:6px;font-weight:700}
 .flbl{display:block;font-size:calc(13px + var(--fs-bump));font-weight:700;color:var(--mute);margin-top:12px}
 .flbl .whoask{font-weight:700;margin-left:6px;font-size:calc(12px + var(--fs-bump));color:var(--mute);opacity:.85}
+.whogrid .chip .metag{display:inline-block;margin-left:4px;padding:0 5px;border-radius:6px;font-size:11px;line-height:16px;background:var(--c-tt);color:var(--c-dk);vertical-align:1px}
+.whogrid .chip.on .metag{background:rgba(255,255,255,.25);color:#fff}
+.exr small.gone{color:var(--ochre-dk)}
 .needwho .whogrid{padding:6px;margin-left:-6px;margin-right:-6px;border-radius:12px;background:var(--danger-tt);box-shadow:0 0 0 2px var(--danger-bd)}
 .needwho .flbl .whoask{color:var(--danger);opacity:1}
 .spMore .note,.spMore .hint{margin-top:10px}
@@ -1083,7 +1086,10 @@ async function post(url,fn,args,key){
 const splitApi=()=>S.set.splitUrl||CFG.SPLIT_API_URL||'';
 const splitApp=()=>CFG.SPLIT_APP_URL||'';
 const splitLink=t=>splitApp()+'?e='+encodeURIComponent(t.eid);
-const splitInfo=eid=>({name:S.set.splitName||'旅遊小幫手',at:null,ev:eid||'',uid:S.uid});
+const spLS=k=>{try{return localStorage.getItem('split-gas-v3'+k)||'';}catch(e){return '';}};
+const splitNick=()=>S.set.splitName||spLS('-nick');
+const splitMe=eid=>spLS('-me-'+eid);
+const splitInfo=eid=>{let u='';try{u=localStorage.getItem('split-uid')||'';}catch(e){}return {name:splitNick()||'旅遊小幫手',at:null,ev:eid||'',uid:u||S.uid};};
 async function splitEvents(){
   const r=await post(splitApi(),'sync',[0,splitInfo(''),'']);
   return (r.docs||[]).filter(d=>String(d.path).startsWith('events/')&&d.data)
@@ -1093,13 +1099,19 @@ async function splitEvents(){
 const planPath=(t,fz)=>`E${t.eid}/plans/${fz}`;
 function maxO(t){return t.items.reduce((a,x)=>Math.max(a,num(x.o)),0)+1;}
 function planData(t,it){return {d:dayISO(t,it.day),t:it.time||'',n:it.name||'',loc:it.place||'',r:it.note||'',o:it.o||maxO(t)};}
-function queue(t,op){t.pend=t.pend||[];t.pend=t.pend.filter(p=>p.path!==op.path);t.pend.push(op);}
+function queue(t,op){t.pend=t.pend||[];const old=t.pend.find(p=>p.path===op.path);
+  if(old&&op.op==='update'&&(old.op==='set'||old.op==='update')){Object.assign(old.data=old.data||{},op.data);return;}
+  t.pend=t.pend.filter(p=>p.path!==op.path);t.pend.push(op);}
+/* 只送「我改了的欄位」，朋友在分帳小幫手同時改的其他欄位不會被蓋掉 */
+function diffKeys(a,b){const o={};Object.keys(b).forEach(k=>{if(String(a[k]??'')!==String(b[k]??''))o[k]=b[k];});return o;}
 /* 把一筆行程的變動排進「要傳給分帳小幫手」的佇列 */
 function shareItem(t,it,del){
   if(!isShared(t)||t.evClosed)return;
   if(del||it.priv){unsharePhotos(t,it);if(it.fz){queue(t,{op:'delete',path:planPath(t,it.fz)});it.fz='';}return;}
-  if(!it.fz){it.fz=uid();if(!num(it.o))it.o=maxO(t);}
-  queue(t,{op:'set',path:planPath(t,it.fz),data:planData(t,it)});
+  const data=planData(t,it);
+  if(it.fz&&it.fzS){const d=diffKeys(it.fzS,data);if(Object.keys(d).length)queue(t,{op:'update',path:planPath(t,it.fz),data:d});}
+  else{if(!it.fz){it.fz=uid();if(!num(it.o))it.o=maxO(t);data.o=it.o;}queue(t,{op:'set',path:planPath(t,it.fz),data});}
+  it.fzS=data;
   sharePhotos(t,it);
 }
 const SH={};// 每趟旅程的同步狀態 {busy,err,at}
@@ -1112,11 +1124,11 @@ async function flushShared(t){
 async function syncShared(t,quiet){
   if(!isShared(t))return;
   const st=SH[t.id]||(SH[t.id]={});
-  if(st.busy)return;st.busy=true;st.err='';paintSync(t);
+  if(st.busy){st.again=1;return;}st.busy=true;st.err='';paintSync(t);
   try{
     await flushShared(t);
     const r=await post(splitApi(),'sync',[0,splitInfo(t.eid),t.eid]);
-    const docs=r.docs||[];const snap=JSON.stringify([t.items,t.start,t.days,t.evName,t.mode,t.eid,t.pend]);
+    const docs=r.docs||[];const snap=JSON.stringify([t.items,t.exp,t.start,t.days,t.evName,t.mode,t.eid,t.pend]);
     const ev=docs.find(d=>d.path==='events/'+t.eid);
     if(ev&&ev.data&&ev.data.name)t.evName=ev.data.name;
     if(ev&&ev.data)t.evClosed=!!num(ev.data.closed);
@@ -1124,9 +1136,12 @@ async function syncShared(t,quiet){
     else {t.evCaps=r.caps||[];mergePlans(t,docs);readEv(t,docs);mergePhotos(t,docs);}
     st.at=Date.now();
     // 只有真的有變才更新時間戳，免得每分鐘的檢查把別台裝置的修改蓋掉
-    if(JSON.stringify([t.items,t.start,t.days,t.evName,t.mode,t.eid,t.pend])!==snap)touch(t);else save();
-  }catch(e){st.err=navigator.onLine===false?'沒有網路，連上後會自動同步':'連不上分帳小幫手（'+e.message+'）';}
+    if(JSON.stringify([t.items,t.exp,t.start,t.days,t.evName,t.mode,t.eid,t.pend])!==snap)touch(t);else save();
+    st.retry=0;
+  }catch(e){st.err=navigator.onLine===false?'沒有網路，改的先存在這支手機，連上後會自動補傳':e.server?'分帳小幫手回覆：'+e.message:'連不上分帳小幫手，改的先存在這支手機，等一下會自動再試';
+    if((t.pend||[]).length){st.retry=Math.min(120000,(st.retry||5000)*2);clearTimeout(st.rt);st.rt=setTimeout(()=>syncShared(t,true),st.retry);}}
   st.busy=false;
+  if(st.again){st.again=0;setTimeout(()=>syncShared(t,true),300);}
   if(cur()===t&&S.view!=='trips')render();else paintSync(t);
   if(st.err&&!quiet)toast(st.err);
 }
@@ -1148,6 +1163,7 @@ function mergePlans(t,docs){
     if(!it){it={id:uid(),fz:p.fz,type:guessType(p.n),est:'',act:''};t.items.push(it);}
     it.day=p.d?Math.max(0,diffDays(t.start,p.d)):0;
     it.time=p.t||'';it.name=p.n||'';it.place=p.loc||'';it.note=p.r||'';it.o=p.o;
+    it.fzS={d:p.d||'',t:p.t||'',n:p.n||'',loc:p.loc||'',r:p.r||'',o:p.o};
   }
   t.items=t.items.filter(x=>!x.fz||seen.has(x.fz)||pending.has(planPath(t,x.fz)));
 }
@@ -1542,7 +1558,7 @@ function vPlan(){
   const t=cur();const n=dayCount(t);
   if(S.day>=n||S.day<0)S.day=0;
   const items=dayItems(t,S.day);const rows=dayRows(t,S.day);
-  const est=items.reduce((s,x)=>s+num(x.est),0), act=items.reduce((s,x)=>s+num(x.act),0);
+  const est=items.reduce((s,x)=>s+num(x.est),0), act=items.reduce((s,x)=>s+myA(t,x),0);
   const ti=todayIndex(t);const sh=isShared(t);const infoOpen=INFO===t.id||!t.name||!t.start;const W=wxFor(t);const started=tripStarted(t);
   const days=Array.from({length:n},(_,i)=>{
     const cnt=t.items.filter(x=>x.day===i).length;const w=W&&W[dayISO(t,i)];
@@ -1821,7 +1837,7 @@ function vBudget(){
   if(bud&&act>bud)warn=`<div class="note h-ochre">實際花費已經超過預算 ${money(t,act-bud)}。</div>`;
   else if(bud&&est>bud)warn=`<div class="note h-ochre">預估花費比預算多 ${money(t,est-bud)}，可以看看哪一類可以省一點。</div>`;
   $('#main').innerHTML=head('預算',`${esc(t.name||'未命名旅程')}・只有妳看得到`)+`
-  <div style="margin-bottom:14px">${tip(`每筆行程的「預估／實際花費」和「隨手記帳」會自動加總到這裡，只有妳看得到。${isShared(t)?`<br>跟朋友一起付的錢，記帳時勾「大家一起分」就會直接送到分帳小幫手，它會幫大家算誰該給誰多少。 <a class="lk" href="${esc(splitLink(t))}" target="_blank" rel="noopener">打開分帳小幫手 ›</a>`:''}`)}</div>
+  <div style="margin-bottom:14px">${tip(`每筆行程的「預估／實際花費」和「隨手記帳」會自動加總到這裡，只有妳看得到。${isShared(t)?`<br>跟朋友一起付的錢，記帳時勾「大家一起分」就會直接送到分帳小幫手，它會幫大家算誰該給誰多少。這種花費在這裡只算妳的那一份（總額平均分給活動裡的人），所以「實際已花」就是妳自己真正花的錢。 <a class="lk" href="${esc(splitLink(t))}" target="_blank" rel="noopener">打開分帳小幫手 ›</a>`:''}`)}</div>
   <section class="card h-celadon">
     <div class="card-head"><span class="n">${svg('budget')}</span><h2>預算總覽</h2>
       <span class="hacts tbar noprint"><button class="btn" data-act="budTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="budImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button></span>
@@ -1842,7 +1858,7 @@ function vBudget(){
       ${tip(`花費照當地幣別填就好，選了幣別、有匯率，上面的數字就會多一行「≈ NT$」幫妳換成台幣。<br>「抓最新匯率」需要網路，抓不到也可以自己填。${t.rateAt?`<br>上次更新：${t.rateAt.slice(0,4)}/${+t.rateAt.slice(4,6)}/${+t.rateAt.slice(6)}`:''}`)}
     </div></div>
     <div class="sec h-moss"><div class="sec-h">二、隨手記帳<span class="sp"></span><span class="pill">${exs.length} 筆・${money(t,expSum(t))}</span></div><div class="sec-b">
-      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?`<small>大家一起分${((t.evMem||[]).find(m=>m.id===e.spWho)||{}).n?'・'+esc((t.evMem.find(m=>m.id===e.spWho)).n)+' 付的':''}</small>`:''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
+      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?`<small>大家一起分${((t.evMem||[]).find(m=>m.id===e.spWho)||{}).n?'・'+esc((t.evMem.find(m=>m.id===e.spWho)).n)+' 付的':''}${spN(t)>1?'・妳的份 '+money(t,myE(t,e)):''}</small>`:e.spGone&&isShared(t)?'<small class="gone">分帳小幫手那邊刪掉了，這筆只算在妳的預算</small>':''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
       :`<div class="empty h-moss">零食、交通卡加值、伴手禮這種不在行程裡的花費，按下面的按鈕隨手記一筆。</div>`}
       <div class="addmore one noprint"><button class="btn add" data-act="addExp">${svg('plus')} 記一筆花費</button></div>
     </div></div>
@@ -1910,11 +1926,11 @@ function vList(){
 
 /* ================= 0. 總覽 ================= */
 function typeRows(t){return TYPES.map(ty=>{const xs=t.items.filter(x=>x.type===ty.k);const lg=ty.k==='move'?legCnt(t.items):0;const ex=EXP(t).filter(e=>TYPE(e.ty).k===ty.k);
-  return {ty,n:xs.length+lg+ex.length,lg,ex:ex.length,est:xs.reduce((s,x)=>s+num(x.est),0)+(ty.k==='move'?legSum(t.items):0),act:xs.reduce((s,x)=>s+num(x.act),0)+ex.reduce((s,e)=>s+num(e.amt),0)};}).filter(r=>r.n);}
-function sums(t){const est=t.items.reduce((s,x)=>s+num(x.est),0)+legSum(t.items),act=t.items.reduce((s,x)=>s+num(x.act),0)+expSum(t);return {est,act,bud:num(t.budget)};}
-function dayStats(t){return Array.from({length:dayCount(t)},(_,i)=>{const xs=t.items.filter(x=>x.day===i);const ex=EXP(t).filter(e=>e.day===i);return {i,n:xs.length+ex.length,est:xs.reduce((s,x)=>s+num(x.est),0)+legSum(xs),act:xs.reduce((s,x)=>s+num(x.act),0)+ex.reduce((s,e)=>s+num(e.amt),0)};});}
+  return {ty,n:xs.length+lg+ex.length,lg,ex:ex.length,est:xs.reduce((s,x)=>s+num(x.est),0)+(ty.k==='move'?legSum(t.items):0),act:xs.reduce((s,x)=>s+myA(t,x),0)+ex.reduce((s,e)=>s+myE(t,e),0)};}).filter(r=>r.n);}
+function sums(t){const est=t.items.reduce((s,x)=>s+num(x.est),0)+legSum(t.items),act=t.items.reduce((s,x)=>s+myA(t,x),0)+expSum(t);return {est,act,bud:num(t.budget)};}
+function dayStats(t){return Array.from({length:dayCount(t)},(_,i)=>{const xs=t.items.filter(x=>x.day===i);const ex=EXP(t).filter(e=>e.day===i);return {i,n:xs.length+ex.length,est:xs.reduce((s,x)=>s+num(x.est),0)+legSum(xs),act:xs.reduce((s,x)=>s+myA(t,x),0)+ex.reduce((s,e)=>s+myE(t,e),0)};});}
 function dayLim(t){const d=num(t.dayBud);if(d)return d;const b=num(t.budget),n=dayCount(t);return b&&n?Math.round(b/n):0;}
-function dayAct(t,i){return t.items.filter(x=>x.day===i).reduce((s,x)=>s+num(x.act),0)+EXP(t).filter(e=>e.day===i).reduce((s,e)=>s+num(e.amt),0);}
+function dayAct(t,i){return t.items.filter(x=>x.day===i).reduce((s,x)=>s+myA(t,x),0)+EXP(t).filter(e=>e.day===i).reduce((s,e)=>s+myE(t,e),0);}
 function dayBudMsg(t,i){const L=dayLim(t);if(!L||i==null||i<0)return '';const a=dayAct(t,i);
   if(a>L)return `第 ${i+1} 天已花 ${money(t,a)}\n超過每天預算 ${money(t,a-L)}`;
   if(a>=L*.8)return `第 ${i+1} 天已花 ${money(t,a)}\n快到每天預算 ${money(t,L)} 了`;return '';}
@@ -2306,7 +2322,10 @@ async function loadWx(t,force){
 /* ================= v11：隨手記帳、大家一起分、太趕提醒、貼上文字、複製旅程、訂位代號、唯讀分享、回顧 ================= */
 let VIEW=null,SHARING=0;
 const EXP=t=>t.exp||(t.exp=[]);
-const expSum=(t,f)=>EXP(t).filter(f||(()=>true)).reduce((s,x)=>s+num(x.amt),0);
+const spN=t=>isShared(t)?(t.evMem||[]).length:0;
+const myPart=(t,rec,v)=>{v=num(v);const n=spN(t);return rec&&rec.sp&&n>1?Math.round(v/n*100)/100:v;};
+const myA=(t,x)=>myPart(t,x,x.act), myE=(t,e)=>myPart(t,e,e.amt);
+const expSum=(t,f)=>EXP(t).filter(f||(()=>true)).reduce((s,x)=>s+myE(t,x),0);
 const dayOpts=t=>Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?'・'+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
 const defDay=t=>{const ti=todayIndex(t);return ti>=0?ti:Math.min(S.day||0,dayCount(t)-1);};
 async function copyRaw(s,msg){
@@ -2323,11 +2342,22 @@ function readEv(t,docs){const pre=`E${t.eid}/`;const mem=[],cats=[];let ccy='';
     else if(r.startsWith('cats/'))cats.push({id:r.slice(5),name:d.data.name||''});
     else if(r==='meta/main'){ccy=d.data.ccy||'';t.evRate=num(d.data.rate)||0;}});
   t.evMem=mem.sort((a,b)=>a.o-b.o).map(({id,n})=>({id,n}));t.evCats=cats;t.evCcy=ccy;
+  readSpBack(t,docs);
   if(ccy&&!t.ccy&&!t.ccyAuto&&SYM[ccy]){t.ccy=ccy;t.cur=SYM[ccy];if(t.evRate){t.rate=String(t.evRate);t.rateAt=ymd();}else setTimeout(()=>fetchRate(t,true),50);}
   if(ccy||t.ccy)t.ccyAuto=1;
   // 分帳那邊把「旅途中的花費」這組刪掉了 → 下次再建一個
   if(t.spCat&&t.spCatE===t.eid&&!cats.some(c=>c.id===t.spCat)&&!(t.pend||[]).some(p=>p.path===`E${t.eid}/cats/${t.spCat}`))t.spCat='';
 }
+function readSpBack(t,docs){const pend=new Set((t.pend||[]).map(p=>p.path));const by={};
+  docs.forEach(d=>{if(String(d.path).startsWith(`E${t.eid}/items/`))by[d.path]=d.data;});
+  const same=(t.evCcy||'')===(t.ccy||'');
+  [...EXP(t).map(x=>[x,'amt']),...t.items.map(x=>[x,'act'])].forEach(([rec,k])=>{if(!rec.sp||!rec.spS)return;const p=spPath(t,rec.sp);if(pend.has(p))return;
+    const d=by[p];
+    if(!d){rec.sp='';rec.spWho='';rec.spO=0;rec.spS=null;rec.spGone=1;return;}   // 朋友在分帳小幫手刪掉了：這邊只留在自己的預算
+    if((d.p||'')!==(rec.spS.p||'')){rec.spWho=d.p||'';}
+    if(String(d.f??'')!==String(rec.spS.f??'')&&same){rec[k]=String(d.f??'');}
+    if(k==='amt'&&(d.n||'')!==(rec.spS.n||'')&&d.n)rec.name=d.n;
+    rec.spS={n:d.n||'',p:d.p||'',f:String(d.f??''),r:d.r||''};});}
 function ensureSpCat(t){
   if(t.spCat&&t.spCatE===t.eid)return t.spCat;
   const f=(t.evCats||[]).find(c=>c.name===SPCAT);t.spCatE=t.eid;
@@ -2342,14 +2372,17 @@ function spAmt(t,a){a=num(a);const ec=t.evCcy||'',tc=t.ccy||'';
 const spPath=(t,id)=>`E${t.eid}/items/${id}`;
 function spSet(t,rec,name,amt,day){if(!isShared(t)||t.evClosed)return;const cid=ensureSpCat(t);if(!rec.sp)rec.sp=uid();if(!rec.spO)rec.spO=Math.floor(Date.now()/1000);
   const v=spAmt(t,amt);
-  queue(t,{op:'set',path:spPath(t,rec.sp),data:{c:cid,n:name||'旅途花費',q:'',u:'',p:rec.spWho||'',f:String(v.v),s:'',r:[dayLabel(t,day)||`第 ${day+1} 天`,v.note,'旅遊小幫手記的'].filter(Boolean).join('・'),o:rec.spO}});
+  const data={n:name||'旅途花費',p:rec.spWho||'',f:String(v.v),r:[dayLabel(t,day)||`第 ${day+1} 天`,v.note,'旅遊小幫手記的'].filter(Boolean).join('・')};
+  if(rec.spS){const d=diffKeys(rec.spS,data);if(Object.keys(d).length)queue(t,{op:'update',path:spPath(t,rec.sp),data:d});}
+  else queue(t,{op:'set',path:spPath(t,rec.sp),data:Object.assign({c:cid,q:'',u:'',s:'',o:rec.spO},data)});
+  rec.spS=data;
   schedShared(t);}
 function spDel(t,rec){if(isShared(t)&&!t.evClosed&&rec.sp){queue(t,{op:'delete',path:spPath(t,rec.sp)});schedShared(t);}}
 function sendSplit(t,rec,on,who,name,amt,day){
   if(!isShared(t))return false;
   if(num(amt))S.set['spOn_'+t.eid]=!!on;
-  if(on&&num(amt)){rec.spWho=who||rec.spWho||'';if(rec.spWho)S.set['spMe_'+t.eid]=rec.spWho;spSet(t,rec,name,amt,day);return true;}
-  if(rec.sp){spDel(t,rec);rec.sp='';rec.spWho='';rec.spO=0;}
+  if(on&&num(amt)){rec.spGone=0;rec.spWho=who||rec.spWho||'';if(rec.spWho)S.set['spMe_'+t.eid]=rec.spWho;spSet(t,rec,name,amt,day);return true;}
+  if(rec.sp){spDel(t,rec);rec.sp='';rec.spWho='';rec.spO=0;rec.spS=null;}
   return false;}
 function splitBox(sel,t,rec){const box=$(sel);
   if(!isShared(t)){box.hidden=true;box.innerHTML='';return;}
@@ -2358,7 +2391,7 @@ function splitBox(sel,t,rec){const box=$(sel);
   const me=(rec&&rec.spWho)||S.set['spMe_'+t.eid]||(mem.find(m=>m.n&&m.n===S.set.splitName)||{}).id||'';
   const cv=spAmt(t,1);
   box.innerHTML=`<label class="swrow h-lilac"><input type="checkbox" class="spOn" ${on?'checked':''}><span><b>大家一起分</b><small>送到分帳小幫手「${esc(t.evName||'分帳活動')}」的「${SPCAT}」，大家照人數分。</small></span></label>
-  <div class="spMore" ${on?'':'hidden'}>${mem.length?`<span class="flbl">誰付的<small class="whoask">點一下名字，下次會記住</small></span><div class="whogrid">${mem.map(m=>`<button type="button" class="chip h-lilac ${m.id===me?'on':''}" data-who="${esc(m.id)}">${esc(m.n||'（未命名）')}</button>`).join('')}</div>`
+  <div class="spMore" ${on?'':'hidden'}>${mem.length?`<span class="flbl">誰付的<small class="whoask">點一下名字，下次會記住</small></span><div class="whogrid">${mem.map(m=>`<button type="button" class="chip h-lilac ${m.id===me?'on':''}" data-who="${esc(m.id)}">${esc(m.n||'（未命名）')}${m.id===splitMe(t.eid)?'<small class="metag">我</small>':''}</button>`).join('')}</div>`
     :`<div class="note h-ochre">還沒讀到分帳小幫手的成員。連上網路後按「立即同步」再試；現在送出的話，分帳那邊會是「還沒選誰付」。</div>`}
   ${cv.note?`<div class="hint">分帳小幫手用台幣，會照匯率 1 ${esc(t.ccy)} ≈ ${esc(t.rate)} 換成台幣送過去。</div>`:cv.warn?`<div class="note h-ochre">分帳小幫手用的幣別跟這趟不一樣，金額會照數字直接送過去，記得到分帳小幫手確認一下。</div>`:''}</div>`;
   box.querySelector('.spOn').onchange=e=>{box.querySelector('.spMore').hidden=!e.target.checked;};
@@ -3073,7 +3106,8 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('pagehide',saveNow);
 window.addEventListener('online',()=>{schedCloud(300);const t=cur();if(isShared(t))syncShared(t,true);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;schedCloud(300);const t=cur();if(isShared(t)&&S.view!=='trips')syncShared(t,true);});
-setInterval(()=>{if(document.hidden)return;const t=cur();if(isShared(t)&&S.view==='plan')syncShared(t,true);},60000);
+setInterval(()=>{if(document.hidden)return;const t=cur();if(isShared(t)&&S.view!=='trips')syncShared(t,true);S.trips.forEach(x=>{if(x!==t&&isShared(x)&&(x.pend||[]).length)syncShared(x,true);});},60000);
+window.addEventListener('online',()=>{S.trips.forEach(x=>{if(isShared(x)&&((x.pend||[]).length||x===cur()))syncShared(x,true);});schedCloud(500);});
 setInterval(()=>{if(!document.hidden)cloudSync();},60000);
 
 if(location.hash.startsWith('#v='))bootView();
@@ -3088,7 +3122,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v31';let UPDAT=Date.now();
+const APP_VER='v32';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
