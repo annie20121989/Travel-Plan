@@ -1109,7 +1109,7 @@ html.dark .depn{background:var(--rose-tt)}
 <div class="modal h-rose" id="sosModal" hidden><div class="modal-card">
   <div class="modal-title" id="sosTitle">緊急資訊</div>
   <div id="sosBody"></div>
-  <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>點號碼就能直接撥打。這些是各國常用的緊急電話，出發前建議到外交部領事事務局網站再確認一次。<br>「我的資料」只存在你的手機（有設雲端的話會同步給另一半）<span class="nosolo">，不會傳到分帳小幫手</span>。</div></details>
+  <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>點號碼就能直接撥打。這些是各國常用的緊急電話，出發前建議到外交部領事事務局網站再確認一次。<br>「我的資料」只存在你的手機（有設雲端的話會同步給一起去的人）<span class="nosolo">，不會傳到分帳小幫手</span>。</div></details>
   <div class="modal-actions"><span class="sp"></span><button class="btn" id="sosNo">關閉</button><button class="btn" id="sosEd">編輯</button></div>
 </div></div>
 <div class="modal h-rose" id="cashModal" hidden><div class="modal-card" style="max-width:440px">
@@ -1142,12 +1142,12 @@ html.dark .depn{background:var(--rose-tt)}
 </div></div>
 <div class="modal h-haze" id="setModal" hidden><div class="modal-card">
   <div class="modal-title" id="sTitle">雲端同步設定</div>
-  <div class="sec h-lilac" id="sJoinBox"><div class="sec-h">另一半已經設好雲端了？</div><div class="sec-b">
+  <div class="sec h-lilac" id="sJoinBox"><div class="sec-h">對方已經設好雲端了？</div><div class="sec-b">
     <label class="f"><span>貼上對方傳來的邀請</span><textarea id="sJoin" rows="3" placeholder="把整段邀請訊息貼在這裡就好"></textarea></label>
     <div class="joinrow"><button class="btn x" id="sOwn" type="button">我要自己設定雲端</button><button class="btn pri h-lilac" id="sJoinGo" type="button">加入</button></div>
   </div></div>
-  <div class="sec h-sage" id="sInvBox" hidden><div class="sec-h">邀請另一半一起用</div><div class="sec-b">
-    <p class="hint" style="margin:0 0 10px">傳邀請給一起出門的人，對方點連結就會加入。之後兩支手機的行程、預算、清單都會自動同步，誰改了對方都看得到。</p>
+  <div class="sec h-sage" id="sInvBox" hidden><div class="sec-h">邀請一起去的人</div><div class="sec-b">
+    <p class="hint" style="margin:0 0 10px">傳邀請給一起出門的人，對方點連結就會加入。之後每個人手機上的行程、預算、清單都會自動同步，誰改了大家都看得到。</p>
     <div class="g2"><button class="btn pri h-sage" id="sInvSend" type="button">傳邀請</button><button class="btn" id="sInvQr" type="button">顯示 QR Code</button></div>
     <div id="sInvQrBox" class="invqr" hidden></div>
     <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>邀請裡有雲端的同步密碼，只傳給一起規劃的人。<br>只想給家人「看」行程（不能改），請用旅程總覽的「分享給家人」。</div></details>
@@ -1484,7 +1484,7 @@ let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300);}
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('暫存失敗：手機空間可能不足');}}
 /* 旅程內容有變動：記下時間，排雲端同步 */
-function touch(t){if(t)t.u=Date.now();save();schedCloud();if(t&&t.shTok)schedSharePush(t);}
+function touch(t){if(t){t.u=Date.now();try{if(typeof BASE!=='undefined'&&BASE[t.id]&&cloudOn()){if(LSN[t.id])stampLocal(t,LSN[t.id],t.u,true);stampLocal(t,baseObj(t.id),t.u);LSN[t.id]=JSON.parse(JSON.stringify(t));}}catch(e){}}save();schedCloud();if(t&&t.shTok)schedSharePush(t);}   // 改的當下就記修改時間（離線改的也以實際改的時間為準）
 const cur=()=>S.trips.find(t=>t.id===S.cur)||null;
 function newTrip(mode,name){
   return {id:uid(),mode:mode||'private',eid:'',evName:'',name:name||'',dest:'',start:'',days:3,budget:'',cur:'$',hue:TRIP_HUES[S.trips.length%TRIP_HUES.length],items:[],todos:[],exp:[],pend:[],u:Date.now()};
@@ -1663,7 +1663,7 @@ let cloudT;
 function schedCloud(ms=2500){if(!cloudOn())return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,ms);}
 const BASEK='travel-helper-base';let BASE={};try{BASE=JSON.parse(localStorage.getItem(BASEK)||'{}');}catch(e){BASE={};}
 const BHK='travel-helper-bh';let BH={};try{BH=JSON.parse(localStorage.getItem(BHK)||'{}');}catch(e){BH={};}
-function bhPut(id,u,j){if(!u)return;const h=BH[id]||(BH[id]={});h[u]=j;Object.keys(h).map(Number).sort((a,b)=>b-a).slice(6).forEach(k=>delete h[k]);}
+function bhPut(id,u,j){if(!u)return;const h=BH[id]||(BH[id]={});h[u]=j;const keep=new Set([...Object.keys(h).map(Number).sort((a,b)=>b-a).slice(0,6),...((S.lin||{})[id]||[]).slice(0,30).map(Number)]);let sz=0;Object.keys(h).map(Number).sort((a,b)=>b-a).forEach(k=>{if(!keep.has(k)||(sz+=h[k].length)>1.2e6)delete h[k];});}   // 保留最近 6 版＋我自己這條線上的 30 版（每趟最多約 1.2MB），好幾支手機同時改時才找得到共同的上一版
 const linU=(...ls)=>[...new Set(ls.flat().map(Number).filter(Boolean))].sort((a,b)=>b-a).slice(0,40);
 const saveBase=()=>{try{localStorage.setItem(BASEK,JSON.stringify(BASE));}catch(e){}
   Object.keys(BH).forEach(id=>{if(!S.trips.some(t=>t.id===id))delete BH[id];});
@@ -1684,6 +1684,37 @@ function merge3(b,l,r){
   const m={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{if(k==='u')return;m[k]=(k==='items'||k==='todos'||k==='exp'||k==='pocket'||k==='tix'||k==='gifts'||k==='cash')?arr(b[k],l[k],r[k]):pickV(b[k],l[k],r[k]);});
   return m;
 }
+// 每個欄位記「最後修改時間」(_t)，刪掉的記在 _del：好幾支手機同時改也能算出同一個結果，誰最後改就以誰為準
+const AKS=['items','todos','exp','pocket','tix','gifts','cash'];
+const JJ=v=>JSON.stringify(v===undefined?null:v);
+function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v);}
+let BPC={},LSN={};function baseObj(id){const j=BASE[id];if(!j)return null;if(BPC[id]&&BPC[id].j===j)return BPC[id].o;const o=JSON.parse(j);BPC[id]={j,o};return o;}
+function stampLocal(t,b,now,force){if(!b||!t)return;const tt=t._t||(t._t={});const bt=b._t||{};
+  new Set([...Object.keys(t),...Object.keys(b)]).forEach(k=>{if(k==='u'||k==='_t'||k==='_del'||AKS.includes(k))return;
+    if(JJ(t[k])!==JJ(b[k])&&(force||(tt[k]||0)<=(bt[k]||0)))tt[k]=now;});
+  AKS.forEach(k=>{const la=t[k]||[],ba=b[k]||[];if(JJ(la)===JJ(ba))return;const bm=new Map(ba.map(x=>[x.id,x]));const lids=new Set(la.map(x=>x.id));
+    la.forEach(x=>{const bx=bm.get(x.id);
+      if(!bx){if(!x._t||!Object.keys(x._t).length){x._t={};Object.keys(x).forEach(f=>{if(f!=='_t')x._t[f]=now;});}return;}
+      if(JJ(x)===JJ(bx))return;const xt=x._t||(x._t={}),xb=bx._t||{};
+      new Set([...Object.keys(x),...Object.keys(bx)]).forEach(f=>{if(f==='_t')return;if(JJ(x[f])!==JJ(bx[f])&&(force||(xt[f]||0)<=(xb[f]||0)))xt[f]=now;});});
+    ba.forEach(x=>{if(!lids.has(x.id)){const d=t._del||(t._del={});if(force||!(d[x.id]>0))d[x.id]=now;}});});}
+function mergeLWW(l,r){
+  const T=(o,k)=>((o&&o._t)||{})[k]||0;
+  const pick=(lo,ro,k)=>{const a=T(lo,k),b=T(ro,k);if(a!==b)return a>b?lo[k]:ro[k];const lj=canon(lo[k]),rj=canon(ro[k]);return lj>=rj?lo[k]:ro[k];};
+  const mt=(a,b)=>{const o=Object.assign({},a||{});Object.entries(b||{}).forEach(([k,v])=>{if(!(o[k]>=v))o[k]=v;});return o;};
+  const del=mt(l._del,r._del);const old=Date.now()-120*864e5;Object.keys(del).forEach(k=>{if(del[k]<old)delete del[k];});
+  const mx=x=>Math.max(0,...Object.values((x&&x._t)||{}));
+  const gone=x=>del[x.id]>0&&del[x.id]>=mx(x);
+  const arr=(la,ra)=>{la=la||[];ra=ra||[];const lm=new Map(la.map(x=>[x.id,x]));const rids=new Set(ra.map(x=>x.id));const out=[];
+    ra.forEach(rx=>{const lx=lm.get(rx.id);let x=rx;
+      if(lx&&canon(lx)!==canon(rx)){x={};new Set([...Object.keys(lx),...Object.keys(rx)]).forEach(f=>{if(f==='_t')return;const v=pick(lx,rx,f);if(v!==undefined)x[f]=v;});x._t=mt(lx._t,rx._t);}
+      if(!gone(x))out.push(x);});
+    la.forEach(lx=>{if(!rids.has(lx.id)&&!gone(lx))out.push(lx);});
+    return out;};
+  const m={};new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{if(k==='u'||k==='_t'||k==='_del')return;
+    if(AKS.includes(k)){if(l[k]||r[k])m[k]=arr(l[k],r[k]);return;}const v=pick(l,r,k);if(v!==undefined)m[k]=v;});
+  m._t=mt(l._t,r._t);if(Object.keys(del).length)m._del=del;
+  return m;}
 async function cloudSync(){
   if(!cloudOn()||CL.busy)return;
   CL.busy=true;CL.err='';paintCloud();
@@ -1703,21 +1734,19 @@ async function cloudSync(){
       if(S.dead.some(d=>d.id===row.id&&d.u>=row.u))continue;
       data.u=row.u;
       if(!local){S.trips.push(data);BASE[row.id]=rj;LIN[row.id]=Lr;changed=true;continue;}
-      const myL=LIN[row.id]||[];let baseJ=BASE[row.id];let fork=false;
-      if(myL.length&&!Lr.includes(myL[0])){   // 雲端這版沒有包含我上一版的修改 → 找共同的上一版
-        fork=true;const h=BH[row.id]||{};const c=Lr.find(u=>myL.includes(u)&&h[u]);baseJ=c?h[c]:null;}
-      const base=baseJ?JSON.parse(baseJ):null;
-      const localChanged=fork||(base?JSON.stringify(local)!==baseJ:(local.u||0)>since);
-      let next;
-      if(!localChanged)next=data;
-      else{next=merge3(base,local,data);next.u=Math.max(Date.now(),row.u+1);}
-      Object.keys(local).forEach(k=>delete local[k]);Object.assign(local,next);
-      BASE[row.id]=localChanged?rj:JSON.stringify(local);
-      LIN[row.id]=localChanged?linU(Lr,myL):Lr;
-      changed=true;
+      const myL=LIN[row.id]||[];
+      stampLocal(local,BASE[row.id]?JSON.parse(BASE[row.id]):null,Date.now());   // 這台上次同步後改了哪些欄位，記下修改時間
+      const before=canon(Object.assign({},local,{u:0}));
+      const next=mergeLWW(local,data);next.u=row.u;
+      if(canon(next)!==canon(data))next.u=Math.max(Date.now(),row.u+1);   // 合併後跟雲端不一樣 → 等一下要傳上去
+      Object.keys(local).forEach(k=>delete local[k]);Object.assign(local,next);delete LSN[row.id];
+      BASE[row.id]=JSON.stringify(local);
+      LIN[row.id]=linU(Lr,myL);
+      if(before!==canon(Object.assign({},local,{u:0})))changed=true;
     }
     // 2) 再把這台改過的傳上去
     const LIN=S.lin||(S.lin={});
+    {const now=Date.now();S.trips.forEach(t=>{if((t.u||0)>since&&BASE[t.id])stampLocal(t,JSON.parse(BASE[t.id]),now);});}
     const up=S.trips.filter(t=>(t.u||0)>since).map(t=>({id:t.id,u:t.u||0,json:JSON.stringify(Object.assign({},t,{anc:LIN[t.id]||[]})),plain:JSON.stringify(t)}))
       .concat(S.dead.filter(d=>d.u>since).map(d=>({id:d.id,u:d.u,json:'{"deleted":true}'})))
       .concat(phCloudUp(since));
@@ -1733,7 +1762,7 @@ async function cloudSync(){
         else if(row.u!==me.u)maxU=Math.min(maxU,row.u-1);}
     }
     S.cloudAt=maxU;CL.at=Date.now();saveBase();saveNow();
-    if(changed){render();if(since&&!document.querySelector('.modal:not([hidden])'))toast('已收到另一支手機的修改');}
+    if(changed){render();if(since&&!document.querySelector('.modal:not([hidden])'))toast('已收到其他手機的修改');}
     flushShares();
   }catch(e){CL.err=navigator.onLine===false?'沒有網路':e.message;}
   CL.busy=false;paintCloud();
@@ -1746,7 +1775,7 @@ function paintCloud(){
 }
 function paintSetBoxes(){const on=cloudOn();$('#sJoinBox').hidden=on;$('#sInvBox').hidden=!on;$('#sInvQrBox').hidden=true;
   $('#sCloudH').textContent=on?'我們的雲端（Google 試算表）':'或是：自己設定雲端（Google 試算表）';}
-function openSettings(join){$('#sJoin').value='';paintSetBoxes();$('#setModal').classList.toggle('joinonly',!!join&&!cloudOn());$('#sTitle').textContent=$('#setModal').classList.contains('joinonly')?'加入另一半的旅程':'雲端同步設定';
+function openSettings(join){$('#sJoin').value='';paintSetBoxes();$('#setModal').classList.toggle('joinonly',!!join&&!cloudOn());$('#sTitle').textContent=$('#setModal').classList.contains('joinonly')?'加入對方的旅程':'雲端同步設定';
   $('#sCloudUrl').value=S.set.cloudUrl||CFG.CLOUD_API_URL||'';$('#sCloudKey').value=S.set.cloudKey||'';
   $('#sSplitName').value=S.set.splitName||'';$('#sSplitUrl').value=S.set.splitUrl||CFG.SPLIT_API_URL||'';
   paintCloud();$('#setModal').hidden=false;$('#setModal .modal-card').scrollTop=0;
@@ -1759,7 +1788,7 @@ function parseJoin(txt){const m=String(txt||'').match(/TJ1\.([A-Za-z0-9_-]+)/);i
   try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&o.u&&o.k?o:null;}catch(e){return null;}}
 const appUrl=()=>location.origin+location.pathname;
 const joinLink=()=>appUrl()+'#join='+joinCode();
-function inviteText(){return `一起用「旅遊小幫手」排行程吧！點這個連結，就會連到我們的雲端，兩支手機的行程會自動同步：\n${joinLink()}\n\n（如果你的 App 已經加到主畫面，請從主畫面打開 App，按「設定」→「雲端同步」，把這整段訊息貼上。）`;}
+function inviteText(){return `一起用「旅遊小幫手」排行程吧！點這個連結，就會連到我們的雲端，大家手機上的行程會自動同步：\n${joinLink()}\n\n（如果你的 App 已經加到主畫面，請從主畫面打開 App，按「設定」→「雲端同步」，把這整段訊息貼上。）`;}
 async function doJoin(o){const had=cloudOn();S.set.cloudUrl=o.u;S.set.cloudKey=o.k;S.cloudAt=0;saveNow();
   await cloudSync();
   if(CL.err){toast('加入失敗：'+CL.err+'\n請對方重新傳一次邀請');return false;}
@@ -1794,7 +1823,7 @@ $('#sYes').onclick=async()=>{
   const su=$('#sSplitUrl').value.trim();S.set.splitUrl=su&&su!==CFG.SPLIT_API_URL?su:'';
   S.cloudAt=0;saveNow();
   if(cloudOn()){const first=$('#sInvBox').hidden;await cloudSync();if(!CL.err){
-    if(first){paintSetBoxes();toast('雲端設好了！要跟另一半一起用，按「傳邀請」');setTimeout(()=>$('#sInvBox').scrollIntoView({block:'start',behavior:'smooth'}),50);}
+    if(first){paintSetBoxes();toast('雲端設好了！要跟一起去的人共用，按「傳邀請」');setTimeout(()=>$('#sInvBox').scrollIntoView({block:'start',behavior:'smooth'}),50);}
     else{$('#setModal').hidden=true;toast('雲端同步好了');}}}
   else{$('#setModal').hidden=true;toast('已儲存設定');}
 };
@@ -1841,7 +1870,7 @@ function sampleNote(t){return t.sample?`<div class="note h-apricot smnote noprin
 /* ---- 設定選單 ---- */
 function ago(ts){if(!ts)return '還沒備份過';const d=Math.floor((Date.now()-ts)/864e5);return d<1?'今天':d===1?'昨天':d+' 天前';}
 function paintMenu(){const row=(id,h,ic,t,sub)=>`<button class="mrow h-${h}" data-mn="${id}"><span class="n">${svg(ic)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="go">›</span></button>`;
-  $('#mRows').innerHTML=row('cloud','haze','sync','雲端同步・邀請另一半',esc(cloudState())+(cloudOn()?'・可以邀請另一半一起用':'・對方傳了邀請？在這裡貼上'))+
+  $('#mRows').innerHTML=row('cloud','haze','sync','雲端同步・邀請一起去的人',esc(cloudState())+(cloudOn()?'・可以邀請一起去的人':'・對方傳了邀請？在這裡貼上'))+
     row('backup','sage','save','備份到檔案',`可以存進 iCloud 雲碟・上次：${ago(S.lastBk)}`)+
     row('import','apricot','dl','從備份還原','選之前存的備份檔（.json），換手機時用')+
     row('sample','rose','map','看範例旅程','一趟排好的京都行程，可以隨便點、隨便改')+
@@ -1906,9 +1935,9 @@ function vTrips(){
   $('#main').innerHTML=head('我的旅程',S.trips.length?'點一趟旅程就能看總覽和每天的行程':'排行程、記花費、準備清單，一個 App 搞定')+inst+bkNote()+
   (S.trips.length?grp('旅行中','sage',now,'')+grp('即將出發','apricot',soon,add)+grp('已結束','haze',past,'')+footCard():
    `<div class="welcome noprint"><p class="fhd">這個 App 可以幫妳</p><ul class="feat">${[['plan','apricot','排每天行程','時間、交通一次排好'],['map','moss','畫插畫地圖','自動畫成可愛的路線圖'],['budget','celadon','預算記帳','外幣自動換算台幣'],['book','lilac','做旅遊手冊','一鍵存成 PDF 帶著走']].map(f=>`<li class="h-${f[1]}">${svg(f[0])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}</ul></div>
-   <div class="cards wel3">${add}<button class="tcard h-lilac" data-act="joinCloud"><span class="step">${svg('users')}</span><span class="txt"><span class="ttl">加入另一半的旅程</span><span class="st">對方已經在用了？貼上他傳的邀請</span></span><span class="go">›</span></button><button class="tcard h-apricot" data-act="sample"><span class="step">${svg('map')}</span><span class="txt"><span class="ttl">看範例旅程</span><span class="st">先看看排好的京都 4 天長什麼樣子</span></span><span class="go">›</span></button></div>`)+`
+   <div class="cards wel3">${add}<button class="tcard h-lilac" data-act="joinCloud"><span class="step">${svg('users')}</span><span class="txt"><span class="ttl">加入對方的旅程</span><span class="st">對方已經在用了？貼上他傳的邀請</span></span><span class="go">›</span></button><button class="tcard h-apricot" data-act="sample"><span class="step">${svg('map')}</span><span class="txt"><span class="ttl">看範例旅程</span><span class="st">先看看排好的京都 4 天長什麼樣子</span></span><span class="go">›</span></button></div>`)+`
   <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「設定」→「雲端同步」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
-  ${SOLO?'旅程存在這支手機。設定雲端以後會存到妳自己的 Google 試算表，邀請另一半就能兩個人一起編輯。<br>':'私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>'}
+  ${SOLO?'旅程存在這支手機。設定雲端以後會存到妳自己的 Google 試算表，邀請一起去的人就能一起編輯。<br>':'私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>'}
   沒網路時也能看行程和清單，連上網會自動同步。<br>
   在手機上把旅程往左滑，就會出現「刪除」；刪錯了可以馬上按「復原」。<br>
   iPhone：用 Safari 開，按「分享 → 加入主畫面」就會變成 App；Android：Chrome 選單「安裝應用程式」。<br>
@@ -3830,7 +3859,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v43';let UPDAT=Date.now();
+const APP_VER='v44';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
