@@ -796,7 +796,7 @@ html.dark .brand .logo{color:#D9B9C0}
     <label class="f w3" id="iNightsBox" hidden><span>住幾晚</span><input type="number" id="iNights" min="1" max="30" inputmode="numeric" placeholder="1" data-step></label>
     <label class="f w6 req"><span>名稱</span><input id="iName" placeholder="如：清水寺、搭新幹線到大阪、入住飯店" autocomplete="off" enterkeyhint="next"></label>
     <label class="f w6"><span>地點／地址（地址或店名都可以）<button type="button" class="lbtn" id="iUseName">跟名稱一樣</button></span><input id="iPlace" placeholder="選填，也可以貼 Google 地圖連結" autocomplete="off" enterkeyhint="next"><span class="mlink" id="iMl" hidden></span></label>
-    <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" placeholder="選填，如 A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" autocorrect="off" enterkeyhint="next" placeholder="選填，如 A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <label class="f w6"><span>備註</span><textarea id="iNote" placeholder="營業時間、要買的東西…"></textarea></label>
     <div class="f w6"><span>照片<small class="phn" id="iPhN"></small></span><div class="phgrid" id="iPh"></div><input type="file" id="iPhIn" accept="image/*" multiple hidden></div>
     <label class="f w3"><span>預估花費</span><input class="num" id="iEst" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
@@ -829,7 +829,7 @@ html.dark .brand .logo{color:#D9B9C0}
     <label class="f w3"><span>大約幾分鐘</span><input class="num" id="lgMin" inputmode="numeric" placeholder="如 25" enterkeyhint="next"></label>
     <label class="f w3"><span>交通費</span><input class="num" id="lgFee" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
     <div class="f w6"><div class="qchips q4" id="lgMinQ"><button type="button" data-mq="5">5 分</button><button type="button" data-mq="10">10 分</button><button type="button" data-mq="15">15 分</button><button type="button" data-mq="20">20 分</button><button type="button" data-mq="30">30 分</button><button type="button" data-mq="45">45 分</button><button type="button" data-mq="60">60 分</button><button type="button" data-mq="90">90 分</button></div></div>
-    <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" placeholder="如：地鐵 4 號線，坐 3 站下車"></label>
+    <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" enterkeyhint="done" placeholder="如：地鐵 4 號線，坐 3 站下車"></label>
   </div>
   <a class="btn soft" id="lgMap" target="_blank" rel="noopener" style="margin-top:12px;width:100%;justify-content:center;height:44px"></a>
   <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>不知道怎麼去，可以先按上面的按鈕用 Google 地圖查路線，再把時間、車資和要搭的線填回來。<br>交通費會算進「預算」的交通類，也會出現在複製文字和圖片裡。這段交通只有妳看得到，不會傳到分帳小幫手。</div></details>
@@ -867,7 +867,7 @@ html.dark .brand .logo{color:#D9B9C0}
   <div class="modal-title">複製整趟旅程</div>
   <p class="modal-text" style="margin-bottom:10px">每天的行程、交通、住宿和照片都會複製成一趟新的私人旅程，實際花費和隨手記帳不會帶過去。</p>
   <div class="fgrid">
-    <label class="f w6 req"><span>新旅程名稱</span><input id="dName" placeholder="如：京都賞楓五日（第二次）"></label>
+    <label class="f w6 req"><span>新旅程名稱</span><input id="dName" autocomplete="off" enterkeyhint="next" placeholder="如：京都賞楓五日（第二次）"></label>
     <label class="f w6"><span>新的出發日</span><input type="date" id="dStart"></label>
     <div class="f w6 rangeline" id="dRange"></div>
     <label class="f w6 swrow h-sage"><input type="checkbox" id="dList" checked><span><b>清單也帶過去</b><small>打勾會清掉，重新準備。</small></span></label>
@@ -929,14 +929,14 @@ html.dark .brand .logo{color:#D9B9C0}
     <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>邀請裡有雲端的同步密碼，只傳給一起規劃的人。<br>只想給家人「看」行程（不能改），請用旅程總覽的「分享給家人」。</div></details>
   </div></div>
   <div class="sec h-haze" id="sCloudBox"><div class="sec-h" id="sCloudH">我的雲端（Google 試算表）</div><div class="sec-b">
-    <label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocomplete="off" placeholder="自己設的密碼"></label>
+    <label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autocomplete="off" placeholder="自己設的密碼"></label>
     <details class="hint tip" style="margin-top:0"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>設好以後，所有旅程（含預算、清單）都會存到妳自己的試算表，換手機或用電腦也看得到。只有知道網址和密碼的人才讀得到。</div></details>
   </div></div>
   <div class="sec h-lilac nosolo"><div class="sec-h">分帳小幫手</div><div class="sec-b">
-    <label class="f"><span>我在分帳小幫手的名字</span><input id="sSplitName" placeholder="如：小美"></label>
+    <label class="f"><span>我在分帳小幫手的名字</span><input id="sSplitName" autocomplete="off" enterkeyhint="done" placeholder="如：小美"></label>
     <details class="hint tip"><summary>進階設定</summary>
-      <label class="f" style="margin-top:8px"><span>分帳小幫手 Apps Script 網址（通常不用改）</span><input id="sSplitUrl"></label>
+      <label class="f" style="margin-top:8px"><span>分帳小幫手 Apps Script 網址（通常不用改）</span><input id="sSplitUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
     </details>
   </div></div>
   <div class="syncline" id="sStatus"></div>
@@ -956,7 +956,10 @@ const SOLO=!!CFG.SOLO||!CFG.SPLIT_API_URL;if(SOLO)document.documentElement.class
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const num=v=>{const n=parseFloat(String(v??'').replace(/[,\s]/g,''));return isFinite(n)?n:0;};
+const halfW=v=>String(v??'').replace(/[０-９．，－：]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ');
+const num=v=>{let s=halfW(v).replace(/[,\s]/g,'');let m=1;if(/[萬万]$/.test(s))m=1e4;else if(/千$/.test(s))m=1e3;s=s.replace(/^[^\d.\-]+/,'').replace(/[^\d.\-].*$/,'');const n=parseFloat(s);return isFinite(n)?Math.round(n*m*100)/100:0;};
+/* 金額、數字欄：全形數字、「NT$500」「1.5萬」這種寫法，離開欄位時自動整理成數字 */
+document.addEventListener('change',e=>{const x=e.target;if(!x||x.tagName!=='INPUT'||x.type==='number'||!/^(decimal|numeric)$/.test(x.inputMode||''))return;const v=x.value.trim();if(!v)return;const n=num(v);const c=n?String(n):'';if(c!==v){x.value=c;x.dispatchEvent(new Event('input',{bubbles:true}));}},true);
 
 const ICON={
   moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
@@ -998,6 +1001,9 @@ const VIEWS=[{k:'trips',n:'旅程',h:'rose'},{k:'ov',n:'總覽',h:'haze'},{k:'pl
 const TYPES=[{k:'spot',n:'景點',h:'apricot'},{k:'food',n:'餐廳',h:'rose'},{k:'move',n:'交通',h:'lilac'},{k:'stay',n:'住宿',h:'celadon'},{k:'shop',n:'購物',h:'ochre'},{k:'other',n:'其他',h:'haze'}];
 const TYPE=k=>TYPES.find(t=>t.k===k)||TYPES[5];
 const CATS=[{n:'證件',h:'rose'},{n:'衣物',h:'apricot'},{n:'盥洗',h:'celadon'},{n:'電子',h:'haze'},{n:'藥品',h:'moss'},{n:'出發前',h:'ochre'},{n:'其他',h:'lilac'}];
+/* 清單：照打的字自動選分類（自己選過就不動） */
+const CATK=[['出發前',/(訂|報到|換錢|換外幣|兌換|買保險|旅遊險|申請|預約|列印|確認|繳|下載|check)/i],['證件',/(護照|簽證|身分證|駕照|機票|登機|證件|信用卡|現金|外幣|錢包|悠遊卡|交通卡|保單)/],['藥品',/(藥|OK繃|口罩|維他命|暈車|貼布|酒精)/i],['電子',/(充電|手機|相機|行動電源|轉接|插頭|耳機|電池|網卡|esim|sim|wifi|平板|電腦|延長線|記憶卡|自拍)/i],['盥洗',/(牙|洗|沐浴|毛巾|保養|乳液|化妝|刮鬍|隱形眼鏡|防曬|梳|衛生棉|面紙|濕紙巾)/],['其他',/(傘|雨衣|環保袋|購物袋|水壺|保溫瓶|伴手禮|零錢包|頸枕|眼罩)/],['衣物',/(衣|褲|襪|外套|鞋|帽|圍巾|手套|泳|裙|睡衣)/]];
+function guessCat(v){v=String(v||'').trim();if(!v)return '';const k=CATK.find(([,r])=>r.test(v));return k?k[0]:'';}
 const CAT=n=>CATS.find(c=>c.n===n)||CATS[6];
 const PRESET={
   '證件':['護照','簽證／入境資料','機票／登機證','飯店訂房確認','信用卡','外幣現金','保險資料'],
@@ -1320,7 +1326,11 @@ async function bootJoin(){if(!location.hash.startsWith('#join='))return;const o=
 
 $('#sNo').onclick=()=>$('#setModal').hidden=true;
 $('#sYes').onclick=async()=>{
-  S.set.cloudUrl=$('#sCloudUrl').value.trim();S.set.cloudKey=$('#sCloudKey').value;
+  {const u=$('#sCloudUrl').value.trim(),k=$('#sCloudKey').value.trim();const bad=(m,f)=>{toast(m,3500);$(f).focus();};
+   if(u&&!/^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(u))return bad(/\/(edit|dev)\b/.test(u)?'這是編輯器的網址。要用「部署」→「管理部署作業」裡、結尾是 /exec 的那個網址':'網址要是 Apps Script 部署後給的、結尾是 /exec 的那個','#sCloudUrl');
+   if(u&&!k)return bad('還沒填同步密碼（跟 Code.gs 第 3 行引號裡的一樣）','#sCloudKey');
+   if(k&&!u)return bad('還沒填 Apps Script 網址','#sCloudUrl');}
+  S.set.cloudUrl=$('#sCloudUrl').value.trim();S.set.cloudKey=$('#sCloudKey').value.trim();
   S.set.splitName=$('#sSplitName').value.trim();
   const su=$('#sSplitUrl').value.trim();S.set.splitUrl=su&&su!==CFG.SPLIT_API_URL?su:'';
   S.cloudAt=0;saveNow();
@@ -1853,7 +1863,7 @@ function vBudget(){
     <div class="sec h-ochre"><div class="sec-h">一、匯率換算${hasRate(t)?`<span class="sp"></span><span class="pill">1 ${t.ccy} ≈ ${t.rate} 台幣</span>`:''}</div><div class="sec-b">
       <div class="rategrid ${t.ccy?'':'one'}">
         <label class="f"><span>當地幣別（跟行程頁的是同一個）</span><select id="ccySel" class="ccysel">${ccyOpts(t)}</select></label>
-        ${t.ccy?`<label class="f"><span>1 ${t.ccy} 等於幾台幣</span><input class="num" id="rateIn" inputmode="decimal" value="${esc(t.rate||'')}" placeholder="如 0.21"></label>
+        ${t.ccy?`<label class="f"><span>1 ${t.ccy} 等於幾台幣</span><input class="num" id="rateIn" inputmode="decimal" enterkeyhint="done" value="${esc(t.rate||'')}" placeholder="如 0.21"></label>
         <button class="btn soft h-ochre" id="rateGet">${svg('sync')} 抓最新匯率</button>`:''}
       </div>
       ${tip(`花費照當地幣別填就好，選了幣別、有匯率，上面的數字就會多一行「≈ NT$」幫妳換成台幣。<br>「抓最新匯率」需要網路，抓不到也可以自己填。${t.rateAt?`<br>上次更新：${t.rateAt.slice(0,4)}/${+t.rateAt.slice(4,6)}/${+t.rateAt.slice(6)}`:''}`)}
@@ -1915,8 +1925,10 @@ function vList(){
   loadWx(t);
   $$('[data-wxs]').forEach(b=>b.onclick=()=>{const g=wxSugg(t).find(x=>x.k===b.dataset.wxs);if(!g)return;t.todos.push({id:uid(),text:g.text,cat:g.cat,done:false});touch(t);vList();toast(`已加入「${g.text}」`);});
   if($('[data-wxall]'))$('[data-wxall]').onclick=()=>{const gs=wxSugg(t);gs.forEach(g=>t.todos.push({id:uid(),text:g.text,cat:g.cat,done:false}));touch(t);vList();toast(`已加入 ${gs.length} 項`);};
-  const add=()=>{const v=$('#tdText').value.trim();if(!v){toast('先在左邊打要帶的東西或要做的事');$('#tdText').focus();return;}t.todos.push({id:uid(),text:v,cat:$('#tdCat').value,done:false});S.lastCat=$('#tdCat').value;touch(t);vList();$('#tdText').focus();};
+  const add=()=>{const v=$('#tdText').value.trim();if(!v){toast('先打要帶的東西或要做的事');$('#tdText').focus();return;}t.todos.push({id:uid(),text:v,cat:$('#tdCat').value,done:false});S.lastCat=$('#tdCat').value;touch(t);vList();$('#tdText').focus();};
   if(S.lastCat)$('#tdCat').value=S.lastCat;
+  let catPicked=false;$('#tdCat').onchange=()=>{catPicked=true;};
+  $('#tdText').oninput=()=>{if(catPicked)return;const g=guessCat($('#tdText').value);if(g)$('#tdCat').value=g;};
   $('#tdAdd').onclick=add;
   $('#tdText').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add();}};
   $$('[data-ck]').forEach(c=>c.onchange=()=>{const x=t.todos.find(i=>i.id===c.dataset.ck);x.done=c.checked;touch(t);vList();});
@@ -2231,8 +2243,9 @@ function paintLeg(){$('#lgMode').innerHTML=MODES.map(m=>`<button type="button" c
 $('#lgNo').onclick=()=>$('#legModal').hidden=true;
 $('#legModal').addEventListener('click',e=>{if(e.target.id==='legModal')$('#legModal').hidden=true;});
 $('#lgYes').onclick=()=>{const t=cur();const x=t.items.find(i=>i.id===LG.id);if(!x)return;
+  const had=hasLeg(x);if(!had&&!LG.m&&!parseInt($('#lgMin').value)&&!num($('#lgFee').value)&&!$('#lgNote').value.trim()){toast('先選怎麼去，或填幾分鐘、交通費');return;}
   x.tr={m:LG.m,min:String(parseInt($('#lgMin').value)||''),fee:$('#lgFee').value.trim(),note:$('#lgNote').value.trim(),from:LG.from};if(!hasLeg(x))delete x.tr;
-  touch(t);$('#legModal').hidden=true;render();toast('已存好交通');};
+  touch(t);$('#legModal').hidden=true;render();toast(hasLeg(x)?'已存好交通':'已清掉這段交通');};
 $('#lgDel').onclick=()=>{const t=cur();const x=t.items.find(i=>i.id===LG.id);if(x)delete x.tr;touch(t);$('#legModal').hidden=true;render();toast('已清除');};
 const TW=v=>`<small class="tw">${v||'&nbsp;'}</small>`;
 
@@ -2252,6 +2265,7 @@ function openCost(id){const t=cur();const x=t.items.find(i=>i.id===id);if(!x)ret
   $('#cCur').textContent=t.cur||'$';$('#cAmt').value=num(x.act)?x.act:'';$('#cClear').hidden=!num(x.act);splitBox('#cSplit',t,x);cvt('#cAmt','#cCvt');paintCur();
   $('#costModal').className='modal h-'+TYPE(x.type).h;$('#costModal').hidden=false;setTimeout(()=>$('#cAmt').focus(),30);}
 function saveCost(clear){const t=cur();const x=t.items.find(i=>i.id===COST);if(!x)return;
+  if(!clear&&!num($('#cAmt').value)){toast(x.act?'要清掉這筆花費，按左邊的「清除」':'請先填金額');$('#cAmt').focus();return;}
   const sp=readSplit('#cSplit');if(!clear&&sp&&sp.on&&!sp.who&&(t.evMem||[]).length){needWho('#cSplit');return;}
   x.act=clear?'':$('#cAmt').value.trim();
   const sent=sp?sendSplit(t,x,!clear&&sp.on,sp.who,x.name,x.act,x.day):false;
@@ -2445,7 +2459,7 @@ const CN={一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
 function cnum(s){if(/^\d+$/.test(s))return +s;if(s.length===1)return CN[s]||0;if(s[0]==='十')return 10+(CN[s[1]]||0);if(s[1]==='十')return (CN[s[0]]||0)*10+(CN[s[2]]||0);return 0;}
 function parsePaste(t,txt,d0){const n=dayCount(t);let day=d0;const out=[];
   for(const raw of String(txt||'').split(/\r?\n/)){
-    let s=raw.replace(/[　\t]/g,' ').replace(/：/g,':').trim();if(!s)continue;
+    let s=halfW(raw).replace(/[　\t]/g,' ').replace(/：/g,':').trim();if(!s)continue;
     s=s.replace(/^[-–—•・*‧●○◆◇▶►✓✔☐☑🔸🔹]+\s*/u,'').replace(/^\d{1,2}[.)、]\s+/,'').trim();if(!s)continue;
     let m=s.match(/^(?:day|d)\s*(\d{1,2})(?![\d:])\s*[:.\-–—)）]?\s*(.*)$/i)||s.match(/^第\s*([一二兩三四五六七八九十\d]{1,3})\s*[天日]\s*[:.\-–—)）]?\s*(.*)$/);
     if(m){const k=cnum(m[1]);if(k>=1){day=Math.min(n-1,k-1);continue;}}
@@ -3123,7 +3137,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v34';let UPDAT=Date.now();
+const APP_VER='v35';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
