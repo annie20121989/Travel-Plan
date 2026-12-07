@@ -572,11 +572,14 @@ button.ck{font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
 .dayexp .sp{flex:1}
 .pprev{margin-top:10px;max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .pprev:empty{display:none}
-.pprev .pr{display:grid;grid-template-columns:64px 52px minmax(0,1fr);gap:8px;padding:7px 12px;border-bottom:1px solid var(--line2);font-size:calc(13.5px + var(--fs-bump));align-items:center}
+.pprev .pr{display:grid;grid-template-columns:auto 42px auto minmax(0,1fr);gap:8px;padding:7px 12px;border-bottom:1px solid var(--line2);font-size:calc(13.5px + var(--fs-bump));align-items:center}
 .pprev .pr:last-child{border-bottom:none}
 .pprev .pr b{font-variant-numeric:tabular-nums;color:var(--apricot-dk)}
 .pprev .pr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pprev .ph{padding:8px 12px;font-weight:800;color:var(--apricot-dk);background:var(--apricot-tt);border-bottom:1px solid var(--apricot-bd);font-size:calc(13.5px + var(--fs-bump))}
+.pprev .pr>span:last-child{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.pprev .pr>span.pill{align-self:start}
+.pprev .pr{align-items:start}.pprev .pr>span:first-child,.pprev .pr>b{padding-top:2px}
+.pprev .pph{padding:8px 12px;font-weight:800;color:var(--apricot-dk);background:var(--apricot-tt);border-bottom:1px solid var(--apricot-bd);font-size:calc(13.5px + var(--fs-bump))}
 .shqr{display:flex;justify-content:center;margin:4px 0 12px}
 .shqr canvas{width:220px;height:220px;border-radius:12px;border:1px solid var(--line);image-rendering:pixelated}
 .shqr .note{width:100%}
@@ -866,6 +869,21 @@ html.dark .brand .logo{color:#D9B9C0}
 .pkv .ico{width:16px;height:16px}.pkv.on{background:var(--rose-tt);border-color:var(--rose)}.pkv.on .ico{fill:var(--rose)}
 span.pkv{cursor:default}
 .tkpriv .ckl{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);min-height:40px}.tkpriv input{width:20px;height:20px;margin:0;accent-color:var(--c)}
+.dayexp.dayrt{background:var(--haze-tt);border-color:var(--haze-bd);color:var(--haze-dk);text-decoration:none;box-sizing:border-box}
+.dep{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:start}
+.depn{background:var(--rose-tt);border:1px solid var(--rose-bd);border-radius:14px;padding:12px 4px;text-align:center;color:var(--rose-dk)}
+.depn b{display:block;font-size:calc(34px + var(--fs-bump));font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.depn span{font-size:calc(12.5px + var(--fs-bump));font-weight:700}
+.depb{min-width:0;display:flex;flex-direction:column;gap:8px}
+.dept{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:calc(17px + var(--fs-bump))}
+.depf{display:flex;align-items:center;gap:6px;color:var(--lilac-dk);font-weight:700;font-size:calc(13.5px + var(--fs-bump))}
+.deprow{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 4px;border-bottom:1px solid var(--line2);cursor:pointer;transition:opacity .3s}
+.deprow input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--sage)}
+.deprow span{flex:1;min-width:0}.deprow small{color:var(--mute);font-size:calc(12px + var(--fs-bump))}
+.deprow.gone{opacity:.35;text-decoration:line-through}
+.depmore{align-self:flex-start}
+@media (max-width:520px){.dep{grid-template-columns:68px minmax(0,1fr);gap:12px}.depn b{font-size:28px}}
+html.dark .depn{background:var(--rose-tt)}
 </style>
 </head>
 <body>
@@ -1000,7 +1018,7 @@ span.pkv{cursor:default}
 </div></div>
 <div class="modal h-apricot" id="pasteModal" hidden><div class="modal-card">
   <div class="modal-title">貼上文字變行程</div>
-  <p class="modal-text" style="margin-bottom:10px">把 LINE、備忘錄或網站上的行程整段貼進來，一行一個行程。</p>
+  <p class="modal-text" style="margin-bottom:10px">把 LINE、備忘錄的行程，或航空公司、訂房網站寄來的確認信，整段貼進來。</p>
   <div class="fgrid">
     <label class="f w6"><span>從第幾天開始</span><select id="pDay"></select></label>
     <label class="f w6"><span>行程文字</span><textarea id="pText" rows="7" placeholder="第1天
@@ -2081,6 +2099,7 @@ function vPlan(){
     ${SORT?`<div class="note h-ochre" style="margin-bottom:10px">按住右邊的 <b>⠿</b> 上下拖曳；拖到上面的「第 N 天」按鈕放開，就會移到那天。也可以用 ↑ ↓ 一格一格調。調好按「排好了」。</div>`:''}
     <div class="tl">${list}</div>
     ${items.length&&!SORT?`<button type="button" class="btn add addday noprint" data-act="addItem">${svg('plus')} 在第 ${S.day+1} 天加行程</button>`:''}
+    ${SORT?'':dayRouteBtn(t,S.day)}
     ${(()=>{const ex=EXP(t).filter(e=>e.day===S.day);return ex.length?`<button class="dayexp noprint" data-go="budget">${svg('budget')}這天的其他花費 ${ex.length} 筆<span class="sp"></span>${money(t,ex.reduce((s,e)=>s+num(e.amt),0))} ›</button>`:'';})()}
     ${SORT?'':`<div class="addmore noprint"><button class="btn add" data-act="paste">${svg('copy')} 貼上文字變行程</button><button class="btn add" data-act="addExp">${svg('plus')} 記其他花費</button></div>`}
     ${tip('點一筆行程可以修改；有填地點的，點「看地圖」會開 Google 地圖，兩個行程中間可以按「＋ 交通怎麼去」記下搭什麼、多久、多少錢、搭哪條線（交通費會算進預算），「查路線」會直接開 Google 地圖。<br>新增時會照時間排進去；想自己調順序，在行程上<b>按住不放</b>就能直接拖曳，拖到上面的日期按鈕就換到那天（也可以按「排序」）。在行程上左右滑，可以換到前一天／下一天。<br>出發後每筆行程右邊會有「記一筆」，付完錢點一下就能記實際花費；零食、交通卡加值這種不在行程裡的，按「記其他花費」。<br>兩個行程之間填了交通時間，如果時間排得比路上要花的還短，會出現紅色的「時間可能不夠」。<br>「貼上文字變行程」可以把 LINE 或網站上的行程整段貼進來，一次變成好幾筆。<br>「行事曆」會把整趟行程做成行事曆檔，打開就能加到 iPhone／Google 行事曆，每個行程開始前 30 分鐘會提醒；出發前一天晚上 8 點也會提醒妳，還列出清單裡還沒準備好的東西。<br>「複製文字」和「存成圖片」會把整趟每一天的行程一起帶出去，可以直接貼到 LINE；圖片下面還會附每個地點的 Google 地圖 QR Code，用手機相機掃了就能導航。<br>出國怕沒網路：出發前在 Google 地圖 App 點右上角頭像 →「離線地圖」→「選擇自己的地圖」，把要去的城市下載下來，沒網路也能導航。')}
@@ -2402,7 +2421,7 @@ function vOv(){
   const W=wxFor(t);loadWx(t);
   const days=Array.from({length:n},(_,i)=>{const xs=dayRows(t,i);const cnt=dayItems(t,i).length;const w=W&&W[dayISO(t,i)];return `<div class="ovday h-${TRIP_HUES[i%8]}" data-gday="${i}"><div class="dl">第 ${i+1} 天<small>${i===ti?'今天・':''}${dayLabel(t,i)||cnt+' 個行程'}</small>${w?`<span class="wx">${wxText(w)}</span>`:''}</div>
     <div class="its">${xs.length?xs.map(x=>x.virt?`<span class="pill h-celadon" style="opacity:.75">${x.virt==='out'?'退房':'續住'} ${esc(x.src.name)}</span>`:`<span class="pill h-${TYPE(x.type).h}">${x.time?esc(x.time)+' ':''}${esc(x.name)}</span>`).join(''):'<span class="none">還沒排行程・點這裡加 ›</span>'}</div></div>`;}).join('');
-  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${modeTxt(t)?'　'+modeTxt(t)+'旅程':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+reviewCard(t)+(t.sample?'':guideCard(t))+`
+  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${modeTxt(t)?'　'+modeTxt(t)+'旅程':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+departCard(t)+reviewCard(t)+(t.sample?'':guideCard(t))+`
   <section class="card h-haze">
     <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}
       <span class="hacts ovacts noprint" ${t.items.length?'':'hidden'}><button class="btn" data-act="allTxt">${svg('copy')}複製文字</button><button class="btn" data-act="shareRO">${svg('share')}分享給家人</button><button class="btn" data-act="book">${svg('book')}旅遊手冊</button><button class="btn pri" data-act="allImg">${svg('image')}一張圖總整理</button></span></div>
@@ -3022,11 +3041,12 @@ function readSpBack(t,docs){const pend=new Set((t.pend||[]).map(p=>p.path));cons
     if(!d){rec.sp='';rec.spWho='';rec.spO=0;rec.spS=null;rec.spGone=1;return;}   // 朋友在分帳小幫手刪掉了：這邊只留在自己的預算
     if((d.p||'')!==(rec.spS.p||'')){rec.spWho=d.p||'';}
     if((String(d.f??'')!==String(rec.spS.f??'')||(d.cy||'')!==(rec.spS.cy||''))&&same){let fv=d.f??'';let oc='',ov='';
-      if(d.cy==='TWD'&&t.evCcy&&t.evCcy!=='TWD'&&t.evRate)fv=Math.round(num(fv)/t.evRate*100)/100;
-      else if(d.cy&&d.cy!=='TWD'&&d.cy!==(t.evCcy||'')&&d.cy===t.evCcy2&&t.evRate2>0){const er=t.evCcy?t.evRate:1;if(er>0){ov=String(fv);oc=d.cy;fv=Math.round(num(fv)*t.evRate2/er*100)/100;}}
+      const xr=Array.isArray(d.xr)&&num(d.xr[0])>0&&num(d.xr[1])>0?d.xr.map(num):null;
+      if(d.cy==='TWD'&&t.evCcy&&t.evCcy!=='TWD'&&(xr||t.evRate))fv=Math.round(num(fv)/(xr?xr[1]:t.evRate)*100)/100;
+      else if(d.cy&&d.cy!=='TWD'&&d.cy!==(t.evCcy||'')&&d.cy===t.evCcy2&&(xr||t.evRate2>0)){const er=xr?xr[1]:t.evCcy?t.evRate:1;if(er>0){ov=String(fv);oc=d.cy;fv=Math.round(num(fv)*(xr?xr[0]:t.evRate2)/er*100)/100;}}
       rec[k]=String(fv);rec.oc=oc;rec.ov=ov;rec.ox=oc?String(fv):'';}   // 分帳那邊用台幣記的（cy:'TWD'），換回活動幣別
     if(k==='amt'&&(d.n||'')!==(rec.spS.n||'')&&d.n)rec.name=d.n;
-    rec.spS={n:d.n||'',p:d.p||'',f:String(d.f??''),r:d.r||'',cy:d.cy||''};});}
+    rec.spS={n:d.n||'',p:d.p||'',f:String(d.f??''),r:d.r||'',cy:d.cy||''};if(Array.isArray(d.xr))rec.spS.xr=d.xr;});}
 function ensureSpCat(t){
   if(t.spCat&&t.spCatE===t.eid)return t.spCat;
   const f=(t.evCats||[]).find(c=>c.name===SPCAT);t.spCatE=t.eid;
@@ -3042,6 +3062,7 @@ const spPath=(t,id)=>`E${t.eid}/items/${id}`;
 function spSet(t,rec,name,amt,day){if(!isShared(t)||t.evClosed)return;const cid=ensureSpCat(t);if(!rec.sp)rec.sp=uid();if(!rec.spO)rec.spO=Math.floor(Date.now()/1000);
   const c2=ocOk(rec)&&t.evCcy2&&rec.oc===t.evCcy2&&(t.evCcy||'')===(t.ccy||'');const v=c2?{v:num(rec.ov),note:''}:spAmt(t,amt);
   const data={n:name||'旅途花費',p:rec.spWho||'',f:String(v.v),r:[dayLabel(t,day)||`第 ${day+1} 天`,v.note,'旅遊小幫手記的'].filter(Boolean).join('・'),cy:c2?rec.oc:''};
+  if(c2){const r2=num(t.rate2),r1=t.ccy?num(t.rate):1;if(r2>0&&r1>0)data.xr=[r2,r1];}
   if(rec.spS){const d=diffKeys(Object.assign({cy:''},rec.spS),data);if(Object.keys(d).length)queue(t,{op:'update',path:spPath(t,rec.sp),data:d});}
   else queue(t,{op:'set',path:spPath(t,rec.sp),data:Object.assign({c:cid,q:'',u:'',s:'',o:rec.spO},data)});
   rec.spS=data;
@@ -3114,7 +3135,7 @@ function rushOf(x,prev){if(!prev||!hasLeg(x)||!num(x.tr.min))return '';const a=m
 /* ---- 貼上文字變行程 ---- */
 const CN={一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
 function cnum(s){if(/^\d+$/.test(s))return +s;if(s.length===1)return CN[s]||0;if(s[0]==='十')return 10+(CN[s[1]]||0);if(s[1]==='十')return (CN[s[0]]||0)*10+(CN[s[2]]||0);return 0;}
-function parsePaste(t,txt,d0){const n=dayCount(t);let day=d0;const out=[];
+function parsePaste(t,txt,d0){const bkx=parseBooking(t,txt,d0);if(bkx)return bkx;const n=dayCount(t);let day=d0;const out=[];
   for(const raw of String(txt||'').split(/\r?\n/)){
     let s=halfW(raw).replace(/[　\t]/g,' ').replace(/：/g,':').trim();if(!s)continue;
     s=s.replace(/^[-–—•・*‧●○◆◇▶►✓✔☐☑🔸🔹]+\s*/u,'').replace(/^\d{1,2}[.)、]\s+/,'').trim();if(!s)continue;
@@ -3136,15 +3157,15 @@ function parsePaste(t,txt,d0){const n=dayCount(t);let day=d0;const out=[];
   return out;}
 function openPaste(){const t=cur();$('#pDay').innerHTML=dayOpts(t);$('#pDay').value=String(S.day||0);$('#pText').value='';$('#pPrev').innerHTML='';$('#pasteModal').hidden=false;setTimeout(()=>$('#pText').focus(),30);}
 function pastePrev(){const t=cur();const xs=parsePaste(t,$('#pText').value,+$('#pDay').value);
-  if(!xs.length){$('#pPrev').innerHTML='';return xs;}
+  if(!xs.length){$('#pPrev').innerHTML=xs.skip?`<div class="pph">訂位上的日期不在這趟旅程裡（${esc(dateRange(t))}）</div>`:'';return xs;}
   const by={};xs.forEach(x=>(by[x.day]=by[x.day]||[]).push(x));
-  $('#pPrev').innerHTML=`<div class="ph">會加入 ${xs.length} 個行程</div>`+Object.keys(by).map(d=>by[d].map(x=>`<div class="pr"><span>第 ${+d+1} 天</span><b>${x.time||'－－'}</b><span class="pill h-${TYPE(x.type).h}">${TYPE(x.type).n}</span><span>${esc(x.name)}${x.place?'・'+esc(x.place):''}</span></div>`).join('')).join('');
+  $('#pPrev').innerHTML=`<div class="pph">${xs.bk?'看起來是訂位確認信，':''}會加入 ${xs.length} 個行程${xs.skip?`（${xs.skip} 個日期不在這趟旅程，先略過）`:''}</div>`+Object.keys(by).map(d=>by[d].map(x=>`<div class="pr"><span>第 ${+d+1} 天</span><b>${x.time||'－－'}</b><span class="pill h-${TYPE(x.type).h}">${TYPE(x.type).n}</span><span>${esc(x.name)}${x.place&&x.type!=='stay'?'・'+esc(x.place):''}${x.nights?`・住 ${x.nights} 晚`:''}${x.fl&&x.fl.arr?`・${x.fl.arr}${x.fl.nx?'（隔天）':''}抵達`:''}${x.bk?`・代號 ${esc(x.bk)}`:''}</span></div>`).join('')).join('');
   return xs;}
 $('#pText').addEventListener('input',pastePrev);$('#pDay').onchange=pastePrev;
 $('#pNo').onclick=()=>$('#pasteModal').hidden=true;
 $('#pasteModal').addEventListener('click',e=>{if(e.target.id==='pasteModal')$('#pasteModal').hidden=true;});
 $('#pYes').onclick=()=>{const t=cur();const xs=pastePrev();if(!xs.length){toast('沒有看到行程，一行寫一個，例如「09:00 清水寺」');$('#pText').focus();return;}
-  const added=xs.map(x=>{const it={id:uid(),day:x.day,time:x.time,type:x.type,name:x.name,place:x.place,note:'',est:'',act:''};t.items.push(it);placeByTime(t,it);shareItem(t,it);return it;});
+  const added=xs.map(x=>{const it={id:uid(),day:x.day,time:x.time,type:x.type,name:x.name,place:x.place,note:'',est:'',act:''};if(x.fl)it.fl=x.fl;if(x.nights)it.nights=x.nights;if(x.bk)it.bk=x.bk;t.items.push(it);placeByTime(t,it);shareItem(t,it);return it;});
   S.day=xs[0].day;SORT=false;$('#pasteModal').hidden=true;touch(t);render();if(isShared(t))schedShared(t);
   undoToast(`已加入 ${added.length} 個行程`,()=>{added.forEach(it=>shareItem(t,it,true));t.items=t.items.filter(i=>!added.includes(i));touch(t);render();if(isShared(t))schedShared(t);});};
 
@@ -3802,7 +3823,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v40';let UPDAT=Date.now();
+const APP_VER='v41';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
@@ -3817,6 +3838,70 @@ $('#gfYes').onclick=()=>saveGift(false);$('#gfMore').onclick=()=>saveGift(true);
 $('#gfDel').onclick=()=>{const t=cur();const i=GIFTS(t).findIndex(x=>x.id===GIFTID);if(i<0)return;const [g]=GIFTS(t).splice(i,1);$('#gfModal').hidden=true;touch(t);render();
   undoToast(`已刪除「${g.what||g.to}」`,()=>{GIFTS(t).splice(Math.min(i,GIFTS(t).length),0,g);touch(t);render();});};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gjump]'))return;const c=$('#giftCard');if(!c)return;c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2300);});
+/* ================= v41：整天路線、訂位確認信、出發倒數 ================= */
+function dayRouteStops(t,i){const out=[];dayRows(t,i).forEach(x=>{const p=String((x.virt?x.src.place:x.place)||'').trim();if(p&&out[out.length-1]!==p)out.push(p);});return out;}
+function dayRouteUrl(st){return 'https://www.google.com/maps/dir/'+st.slice(0,10).map(encodeURIComponent).join('/')+'/';}
+function dayRouteBtn(t,i){const st=dayRouteStops(t,i);if(st.length<2)return '';
+  return `<a class="dayexp dayrt noprint" href="${dayRouteUrl(st)}" target="_blank" rel="noopener">${svg('route')}整天路線・${st.length>10?'前 10':st.length} 個地點<span class="sp"></span>Google 地圖 ›</a>`;}
+/* ---- 訂位確認信 ---- */
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function bkDates(t,s){const out=[];const y0=t.start?+t.start.slice(0,4):new Date().getFullYear();
+  const put=(i,y,m,d)=>{m=+m;d=+d;if(!(m>=1&&m<=12&&d>=1&&d<=31))return;if(!y){y=y0;if(t.start&&diffDays(t.start,iso(y,m,d))<-180)y++;}out.push({i,v:iso(+y,m,d)});};
+  const iso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  let m;const R=[[/(20\d\d)\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})/g,x=>[x[1],x[2],x[3]]],
+    [/(?<![\d\/年.-])(\d{1,2})\s*月\s*(\d{1,2})\s*日/g,x=>['',x[1],x[2]]],
+    [/(?<![\d:\/])(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s*(20\d\d)?/gi,x=>[x[3]||'',MON[x[2].toLowerCase()],x[1]]],
+    [/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?!\d|:)(?:st|nd|rd|th)?,?\s*(20\d\d)?/gi,x=>[x[3]||'',MON[x[1].toLowerCase()],x[2]]],
+    [/(?<![\d\/:.])(\d{1,2})\/(\d{1,2})(?![\d\/])/g,x=>['',x[1],x[2]]]];
+  const used=[];
+  for(const [re,f] of R){re.lastIndex=0;while((m=re.exec(s))){const a=m.index,b=a+m[0].length;if(used.some(([p,q])=>a<q&&b>p))continue;used.push([a,b]);const [y,mo,d]=f(m);put(a,y,mo,d);}}
+  return out.sort((a,b)=>a.i-b.i);}
+function bkCode(s){const m=s.match(/(訂位代號|訂位代碼|確認號碼|確認編號|確認碼|訂單編號|預訂編號|預約編號|訂房代號|訂單號碼|booking\s*(?:number|reference|ref\.?|id|code|no\.?)|confirmation\s*(?:number|code|no\.?|#)|reservation\s*(?:number|code|no\.?)|PNR|電腦代號)\s*[:：#.]?\s*([A-Z0-9][A-Z0-9-]{4,})/i);return m?m[2]:'';}
+function parseBooking(t,txt,d0){const s=halfW(String(txt||'')).replace(/：/g,':');if(s.length<20)return null;
+  const n=dayCount(t);const ds=bkDates(t,s);const code=bkCode(s);const out=[];out.skip=0;out.bk=1;
+  const dayOf=v=>{if(!t.start)return d0;const k=diffDays(t.start,v);return k>=0&&k<n?k:-1;};
+  const before=i=>{let r='';ds.forEach(d=>{if(d.i<i)r=d.v;});return r;};
+  // 航班
+  const fre=/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{2,4})\b/g;const hits=[];let m;
+  while((m=fre.exec(s))){if(/^(NT|US|HK|TW|JP|ID|NO|PH|TEL)$/.test(m[1]))continue;hits.push({i:m.index,no:m[1]+String(+m[2]),e:fre.lastIndex});}
+  const segs=[];hits.forEach((h,k)=>{const seg=s.slice(h.i,k+1<hits.length?hits[k+1].i:Math.min(s.length,h.i+400));
+    const codes=[];const cre=/\(([A-Z]{3})\)|\b([A-Z]{3})\b/g;let c;while((c=cre.exec(seg))){const v=c[1]||c[2];if((c[1]||APT[v])&&codes[codes.length-1]!==v)codes.push(v);}
+    if(codes.length<2)return;if(segs.some(x=>x.no===h.no&&x.from===codes[0]))return;
+    const tm=[...seg.matchAll(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g)].map(x=>x[1].padStart(2,'0')+':'+x[2]);
+    const dIn=ds.find(d=>d.i>=h.i&&d.i<h.i+seg.length);const date=dIn?dIn.v:before(h.i);
+    const p1=/\+\s?1\b|隔天|翌日|next day/i.test(seg)?1:0;
+    segs.push({no:h.no,from:codes[0],to:codes[1],dep:tm[0]||'',arr:tm[1]||'',date,nx:tm[0]&&tm[1]?(p1||tm[1]<tm[0]?1:0):p1,term:(seg.match(/(?:第\s*([一二三1-9])\s*航廈|terminal\s*([0-9A-Z]))/i)||[]).slice(1).find(Boolean)||''});});
+  segs.forEach(f=>{const day=f.date?dayOf(f.date):d0;if(day<0){out.skip++;return;}
+    out.push({day,time:f.dep,type:'move',name:`${f.no} ${f.from}→${f.to}`,place:'',fl:{no:f.no,from:f.from,to:f.to,term:f.term?('第'+f.term+'航廈').replace(/第([A-Z])航廈/,'Terminal $1'):'',arr:f.arr,nx:f.nx},bk:code});});
+  // 住宿
+  const ci=s.search(/入住|check[\s-]?in|チェックイン/i),co=s.search(/退房|check[\s-]?out|チェックアウト/i);
+  if(ci>=0&&!segs.length||ci>=0&&co>=0){const dIn=ds.find(d=>d.i>=ci&&d.i<ci+80)||ds.find(d=>d.i>=Math.max(0,ci-60)&&d.i<ci);
+    const dOut=co>=0?(ds.find(d=>d.i>=co&&d.i<co+80)||ds.find(d=>d.i>=Math.max(0,co-60)&&d.i<co&&(!dIn||d.v!==dIn.v))):null;
+    if(dIn){const lines=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      let nm='';const lab=lines.find(l=>/^(飯店名稱|住宿名稱|飯店|住宿|酒店|旅館|property|hotel name|accommodation)\s*:/i.test(l));
+      if(lab)nm=lab.replace(/^[^:]*:\s*/,'');
+      if(!nm)nm=(lines.find(l=>l.length<=60&&/飯店|酒店|旅館|民宿|旅店|hotel|hostel|\binn\b|resort|suites|apartment|ホテル|旅館/i.test(l)&&!/入住|退房|check|確認|訂單|預訂|booking|confirm|感謝|thank|您的|your/i.test(l))||'');
+      nm=nm.replace(/^[\s*•・-]+/,'').trim();
+      const ln=s.slice(ci,ci+80).split(/\n/)[0]+' '+(s.slice(ci,ci+120).split(/\n/)[1]||'');const tm=ln.match(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)/);
+      const nights=dOut?diffDays(dIn.v,dOut.v):0;const day=dayOf(dIn.v);
+      if(day<0)out.skip++;else out.push({day,time:tm?tm[1].padStart(2,'0')+':'+tm[2]:'',type:'stay',name:'入住 '+(nm||'飯店'),place:nm,nights:nights>1?nights:'',bk:code});}}
+  return out.length||out.skip?out:null;}
+/* ---- 出發倒數 ---- */
+const DEPCAT=['證件','出發前','藥品','電子'];
+function departCard(t){if(t.sample||VIEW)return '';const a=dayDate(t,0);if(!a)return '';const td=new Date();td.setHours(0,0,0,0);
+  const diff=Math.round((a-td)/864e5);if(diff<1||diff>60)return '';
+  const un=t.todos.filter(x=>!x.done).slice().sort((x,y)=>{const p=c=>{const k=DEPCAT.indexOf(c);return k<0?9:k;};return p(x.cat)-p(y.cat);});
+  const fl=t.items.filter(isFlight).sort((x,y)=>x.day-y.day||(x.time||'').localeCompare(y.time||''))[0];
+  return `<section class="card h-rose dep">
+    <div class="depn"><b>${diff}</b><span>天後出發</span></div>
+    <div class="depb"><div class="dept">${diff<=3?'快出發了！':'出發準備'}<span class="pill ${un.length?'':'ok'}">${t.todos.length?(un.length?`還有 ${un.length} 項沒準備`:'清單都準備好了'):'還沒列清單'}</span></div>
+      ${fl?`<div class="depf">${svg('plane')}<span>${esc(fl.fl.no||fl.name)}・${esc(dayLabel(t,fl.day)||'第 '+(fl.day+1)+' 天')} ${esc(fl.time||'')}${fl.time?' 起飛':''}</span></div>`:''}
+      ${un.slice(0,5).map(x=>`<label class="deprow"><input type="checkbox" data-dtd="${x.id}"><span>${esc(x.text)}</span><small>${esc(CAT(x.cat).n)}</small></label>`).join('')}
+      ${un.length>5||!t.todos.length?`<button class="btn add depmore" data-go="list">${t.todos.length?`看全部 ${un.length} 項 ›`:`${svg('plus')} 列出要帶的東西`}</button>`:''}
+    </div></section>`;}
+document.addEventListener('change',e=>{const cb=e.target.closest&&e.target.closest('[data-dtd]');if(!cb)return;const t=cur();const x=t&&t.todos.find(y=>y.id===cb.dataset.dtd);if(!x)return;
+  x.done=cb.checked;touch(t);const row=cb.closest('.deprow');if(row)row.classList.add('gone');
+  setTimeout(()=>{if(S.view==='ov')render();},450);undoToast(`「${x.text}」準備好了`,()=>{x.done=false;touch(t);render();});});
 </script>
 </body>
 </html>
