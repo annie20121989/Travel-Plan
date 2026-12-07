@@ -1869,7 +1869,7 @@ function vBudget(){
       ${tip(`花費照當地幣別填就好，選了幣別、有匯率，上面的數字就會多一行「≈ NT$」幫妳換成台幣。<br>「抓最新匯率」需要網路，抓不到也可以自己填。${t.rateAt?`<br>上次更新：${t.rateAt.slice(0,4)}/${+t.rateAt.slice(4,6)}/${+t.rateAt.slice(6)}`:''}`)}
     </div></div>
     <div class="sec h-moss"><div class="sec-h">二、隨手記帳<span class="sp"></span><span class="pill">${exs.length} 筆・${money(t,expSum(t))}</span></div><div class="sec-b">
-      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?`<small>大家一起分${((t.evMem||[]).find(m=>m.id===e.spWho)||{}).n?'・'+esc((t.evMem.find(m=>m.id===e.spWho)).n)+' 付的':''}${spN(t)>1?'・妳的份 '+money(t,myE(t,e)):''}</small>`:e.spGone&&isShared(t)?'<small class="gone">分帳小幫手那邊刪掉了，這筆只算在妳的預算</small>':''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
+      ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?`<small>大家一起分${e.spWho==='__pool'?'・公費付的':((t.evMem||[]).find(m=>m.id===e.spWho)||{}).n?'・'+esc((t.evMem.find(m=>m.id===e.spWho)).n)+' 付的':''}${spN(t)>1?'・妳的份 '+money(t,myE(t,e)):''}</small>`:e.spGone&&isShared(t)?'<small class="gone">分帳小幫手那邊刪掉了，這筆只算在妳的預算</small>':''}</span><span class="ea">${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}</span></div>`).join('')
       :`<div class="empty h-moss">零食、交通卡加值、伴手禮這種不在行程裡的花費，按下面的按鈕隨手記一筆。</div>`}
       <div class="addmore one noprint"><button class="btn add" data-act="addExp">${svg('plus')} 記一筆花費</button></div>
     </div></div>
@@ -2355,7 +2355,7 @@ function readEv(t,docs){const pre=`E${t.eid}/`;const mem=[],cats=[];let ccy='';
   docs.forEach(d=>{const p=String(d.path);if(!p.startsWith(pre)||!d.data)return;const r=p.slice(pre.length);
     if(r.startsWith('members/'))mem.push({id:r.slice(8),n:d.data.n||'',o:num(d.data.o)});
     else if(r.startsWith('cats/'))cats.push({id:r.slice(5),name:d.data.name||''});
-    else if(r==='meta/main'){ccy=d.data.ccy||'';t.evRate=num(d.data.rate)||0;}});
+    else if(r==='meta/main'){ccy=d.data.ccy||'';t.evRate=num(d.data.rate)||0;t.evPool=!!d.data.kh;}});
   t.evMem=mem.sort((a,b)=>a.o-b.o).map(({id,n})=>({id,n}));t.evCats=cats;t.evCcy=ccy;
   readSpBack(t,docs);
   if(ccy&&!t.ccy&&!t.ccyAuto&&SYM[ccy]){t.ccy=ccy;t.cur=SYM[ccy];if(t.evRate){t.rate=String(t.evRate);t.rateAt=ymd();}else setTimeout(()=>fetchRate(t,true),50);}
@@ -2370,9 +2370,9 @@ function readSpBack(t,docs){const pend=new Set((t.pend||[]).map(p=>p.path));cons
     const d=by[p];
     if(!d){rec.sp='';rec.spWho='';rec.spO=0;rec.spS=null;rec.spGone=1;return;}   // 朋友在分帳小幫手刪掉了：這邊只留在自己的預算
     if((d.p||'')!==(rec.spS.p||'')){rec.spWho=d.p||'';}
-    if(String(d.f??'')!==String(rec.spS.f??'')&&same){rec[k]=String(d.f??'');}
+    if(String(d.f??'')!==String(rec.spS.f??'')&&same){let fv=d.f??'';if(d.cy==='TWD'&&t.evCcy&&t.evCcy!=='TWD'&&t.evRate)fv=Math.round(num(fv)/t.evRate*100)/100;rec[k]=String(fv);}   // 分帳那邊用台幣記的（cy:'TWD'），換回活動幣別
     if(k==='amt'&&(d.n||'')!==(rec.spS.n||'')&&d.n)rec.name=d.n;
-    rec.spS={n:d.n||'',p:d.p||'',f:String(d.f??''),r:d.r||''};});}
+    rec.spS={n:d.n||'',p:d.p||'',f:String(d.f??''),r:d.r||'',cy:d.cy||''};});}
 function ensureSpCat(t){
   if(t.spCat&&t.spCatE===t.eid)return t.spCat;
   const f=(t.evCats||[]).find(c=>c.name===SPCAT);t.spCatE=t.eid;
@@ -2388,7 +2388,7 @@ const spPath=(t,id)=>`E${t.eid}/items/${id}`;
 function spSet(t,rec,name,amt,day){if(!isShared(t)||t.evClosed)return;const cid=ensureSpCat(t);if(!rec.sp)rec.sp=uid();if(!rec.spO)rec.spO=Math.floor(Date.now()/1000);
   const v=spAmt(t,amt);
   const data={n:name||'旅途花費',p:rec.spWho||'',f:String(v.v),r:[dayLabel(t,day)||`第 ${day+1} 天`,v.note,'旅遊小幫手記的'].filter(Boolean).join('・')};
-  if(rec.spS){const d=diffKeys(rec.spS,data);if(Object.keys(d).length)queue(t,{op:'update',path:spPath(t,rec.sp),data:d});}
+  if(rec.spS){const d=diffKeys(rec.spS,data);delete d.cy;if('f' in d&&rec.spS.cy)d.cy='';if(Object.keys(d).length)queue(t,{op:'update',path:spPath(t,rec.sp),data:d});}
   else queue(t,{op:'set',path:spPath(t,rec.sp),data:Object.assign({c:cid,q:'',u:'',s:'',o:rec.spO},data)});
   rec.spS=data;
   schedShared(t);}
@@ -2402,7 +2402,7 @@ function sendSplit(t,rec,on,who,name,amt,day){
 function splitBox(sel,t,rec){const box=$(sel);
   if(!isShared(t)){box.hidden=true;box.innerHTML='';return;}
   if(t.evClosed){box.hidden=false;box.innerHTML=`<div class="note h-ochre">分帳小幫手「${esc(t.evName||'')}」已經結束結算，不能再加花費。這筆只會記在妳自己的預算裡。</div>`;return;}
-  box.classList.remove('needwho');box.hidden=false;const fresh=!rec||(!rec.sp&&!num(rec.act)&&!num(rec.amt));const on=fresh?!!S.set['spOn_'+t.eid]:!!(rec&&rec.sp);const mem=t.evMem||[];
+  box.classList.remove('needwho');box.hidden=false;const fresh=!rec||(!rec.sp&&!num(rec.act)&&!num(rec.amt));const on=fresh?!!S.set['spOn_'+t.eid]:!!(rec&&rec.sp);const mem=(t.evMem||[]).concat(t.evPool||(rec&&rec.spWho==='__pool')?[{id:'__pool',n:'公費'}]:[]);
   const me=(rec&&rec.spWho)||S.set['spMe_'+t.eid]||(mem.find(m=>m.n&&m.n===S.set.splitName)||{}).id||'';
   const cv=spAmt(t,1);
   box.innerHTML=`<label class="swrow h-lilac"><input type="checkbox" class="spOn" ${on?'checked':''}><span><b>大家一起分</b><small>送到分帳小幫手「${esc(t.evName||'分帳活動')}」的「${SPCAT}」，大家照人數分。</small></span></label>
@@ -3137,7 +3137,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v35';let UPDAT=Date.now();
+const APP_VER='v36';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
