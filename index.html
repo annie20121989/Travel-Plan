@@ -796,6 +796,7 @@ html.dark .brand .logo{color:#D9B9C0}
 .it .nt.fl .ico{flex:none;margin-top:2px}
 .offw{color:var(--danger);font-weight:800;font-size:calc(12.5px + var(--fs-bump));background:var(--danger-tt);border:1px solid var(--danger-bd);border-radius:8px;padding:3px 8px;margin-top:6px;display:inline-block}
 .offw[hidden]{display:none}
+.hrsrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.hrsrow>span{color:var(--mute);font-weight:700}
 .qchips.q7{grid-template-columns:repeat(7,minmax(0,1fr))}
 .flf{margin-top:10px}
 .f.flinfo{display:block}
@@ -964,8 +965,9 @@ html.dark .depn{background:var(--rose-tt)}
     <label class="f w6"><span>地點／地址（地址或店名都可以）<button type="button" class="lbtn" id="iUseName">跟名稱一樣</button></span><input id="iPlace" placeholder="選填，也可以貼 Google 地圖連結" autocomplete="off" enterkeyhint="next"><span class="mlink" id="iMl" hidden></span></label>
     <label class="f w6" id="iAddrBox"><span>當地語言地址<small class="fsub">選填，給司機看用</small></span><input id="iAddrL" placeholder="如：東京都台東区浅草2-3-1" autocomplete="off" enterkeyhint="next"></label>
     <div class="f w6" id="iOffBox"><span>公休日<small class="fsub">選了以後，排到那天會提醒</small></span><div class="qchips q7" id="iOff"></div><div class="offw" id="iOffW" hidden></div></div>
+    <div class="f w6" id="iHrsBox"><span>營業時間<small class="fsub">排在開門前或打烊後會提醒</small></span><div class="hrsrow"><input type="time" id="iHo" aria-label="開門時間"><span>到</span><input type="time" id="iHc" aria-label="打烊時間"></div><div class="offw" id="iHrsW" hidden></div></div>
     <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" autocorrect="off" enterkeyhint="next" placeholder="選填，如 A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-    <label class="f w6"><span>備註</span><textarea id="iNote" placeholder="營業時間、要買的東西…"></textarea></label>
+    <label class="f w6"><span>備註</span><textarea id="iNote" placeholder="要買的東西、注意事項…"></textarea></label>
     <div class="f w6"><span>照片<small class="phn" id="iPhN"></small></span><div class="phgrid" id="iPh"></div><input type="file" id="iPhIn" accept="image/*" multiple hidden></div>
     <label class="f w3"><span>預估花費</span><input class="num" id="iEst" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
     <label class="f w3"><span>實際花費</span><input class="num" id="iAct" inputmode="decimal" placeholder="0" data-money enterkeyhint="done"></label>
@@ -1392,6 +1394,9 @@ async function setTzPick(){const t=cur();const g=tzGuess(t);const zs=[...new Set
 $('#aptList').innerHTML=Object.entries(APT).map(([c,[n]])=>`<option value="${c}">${n}</option>`).join('');
 $('#iOff').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}">${'日一二三四五六'[d]}</button>`).join('');
 $$('#iOff [data-wd]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');paintOff();});
+function hrsMsg(time,h){if(!h||!time||!/^\d\d:\d\d$/.test(time)||!h.o||!h.c||h.o===h.c)return '';const o=h.o,c=h.c;const open=c>o?(time>=o&&time<c):(time>=o||time<c);if(open)return '';return time<o?`還沒開門（${o} 開）`:`已經打烊（${c} 關）`;}
+function paintHrs(){const w=$('#iHrsW');const m=hrsMsg($('#iTime').value,{o:$('#iHo').value,c:$('#iHc').value});w.hidden=!m;w.textContent=m?`${$('#iTime').value} ${m}，要不要換個時間？`:'';}
+['#iHo','#iHc','#iTime'].forEach(q=>{$(q).addEventListener('input',paintHrs);$(q).addEventListener('change',paintHrs);});
 function paintOff(){const t=cur();const d=dayDate(t,+$('#iDay').value);const on=$$('#iOff .on').map(b=>+b.dataset.wd);const w=$('#iOffW');
   const hit=d&&+$('#iDay').value>=0&&on.includes(d.getDay());w.hidden=!hit;if(hit)w.textContent=`第 ${+$('#iDay').value+1} 天是星期${WK[d.getDay()]}，剛好公休！要不要換一天？`;}
 function flAuto(){const tm=$('#iTime').value,ar=$('#iFlArr').value,nx=$('#iFlNx');if(nx.dataset.touched)return;if(tm&&ar)nx.value=ar<tm?'1':'0';}
@@ -1412,8 +1417,9 @@ $('#iName').addEventListener('input',()=>{if(editType!=='move'||$('#iFlNo').valu
 function fillItemV37(x){$('#iAddrL').value=x?.addrL||'';const off=(x&&x.off||[]).map(Number);$$('#iOff [data-wd]').forEach(b=>b.classList.toggle('on',off.includes(+b.dataset.wd)));
   const fl=x&&x.fl||{};$('#iFlOn').checked=isFlight(x);$('#iFlNo').value=fl.no||'';$('#iFlFrom').value=fl.from||'';$('#iFlTo').value=fl.to||'';$('#iFlTerm').value=fl.term||'';$('#iFlArr').value=fl.arr||'';$('#iFlNx').value=String(+fl.nx||0);
   if(x&&x.fl)$('#iFlNx').dataset.touched='1';else delete $('#iFlNx').dataset.touched;delete $('#iName').dataset.flauto;
-  paintFl();paintOff();}
-function v37Data(){const ty=editType;return {addrL:ty==='move'?'':$('#iAddrL').value.trim(),off:['spot','food','shop','other'].includes(ty)?$$('#iOff .on').map(b=>+b.dataset.wd):[],
+  const hr=x&&x.hrs||{};$('#iHo').value=hr.o||'';$('#iHc').value=hr.c||'';
+  paintFl();paintOff();paintHrs();}
+function v37Data(){const ty=editType;const ho=$('#iHo').value,hc=$('#iHc').value;return {addrL:ty==='move'?'':$('#iAddrL').value.trim(),off:['spot','food','shop','other'].includes(ty)?$$('#iOff .on').map(b=>+b.dataset.wd):[],hrs:['spot','food','shop','other'].includes(ty)&&ho&&hc?{o:ho,c:hc}:'',
   fl:ty==='move'&&$('#iFlOn').checked?{no:$('#iFlNo').value.trim().toUpperCase().replace(/\s+/g,''),from:aptCode($('#iFlFrom').value)||$('#iFlFrom').value.trim(),to:aptCode($('#iFlTo').value)||$('#iFlTo').value.trim(),term:$('#iFlTerm').value.trim(),arr:$('#iFlArr').value,nx:+$('#iFlNx').value||0}:''};}
 function pocketSave(t,data,again,name){const was=editId;let it=was?PKT(t).find(p=>p.id===was):null;const fromIt=was?t.items.find(i=>i.id===was):null;
   if(data.day===-1){
@@ -2045,7 +2051,7 @@ function vPlan(){
     <div class="it h-${ty.h}${x===nx?' next':''}${SORT?' sorting':''}" data-item="${x.id}" tabindex="0">
       <div class="tm ${x.time?'':'none'}">${x.time||'未定'}</div>
       <div class="bd"><div class="t1"><span class="pill">${ty.n}</span><b>${esc(x.name)}</b>${x===nx?`<span class="pill h-sage">下一個</span>`:''}${sh&&x.priv?`<span class="pill h-plum">${svg('lock')} 只有我</span>`:''}</div>
-        ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}${isFlight(x)?`<div class="nt fl">${svg('plane')}<span>${esc(flightLine(t,x))}</span></div>`:''}${offHit(t,x)?`<div class="offw">星期${WK[dayDate(t,x.day).getDay()]}公休！要不要換一天？</div>`:''}
+        ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}${isFlight(x)?`<div class="nt fl">${svg('plane')}<span>${esc(flightLine(t,x))}</span></div>`:''}${offHit(t,x)?`<div class="offw">星期${WK[dayDate(t,x.day).getDay()]}公休！要不要換一天？</div>`:''}${hrsMsg(x.time,x.hrs)?`<div class="offw">${esc(hrsMsg(x.time,x.hrs))}</div>`:''}
         ${x.place||x.ml||x.addrL?`<div class="plr">${x.place||x.ml?`<a class="pl" href="${placeUrl(x)}" target="_blank" rel="noopener" data-stop>${svg('pin')}${esc(x.place||'Google 地圖')}・看地圖</a>`:''}${x.type!=='move'&&(x.place||x.addrL)?`<button type="button" class="pl drvb" data-drv="${x.id}" data-stop>${svg('car')}給司機看</button>`:''}</div>`:''}
         ${x.note?`<div class="nt">${esc(x.note)}</div>`:''}
         ${phStrip(t,x)}
@@ -2249,7 +2255,7 @@ function openItem(id,keep){
 }
 function drawTypes(){
   $('#iType').innerHTML=TYPES.map(ty=>`<button type="button" class="chip h-${ty.h} ${ty.k===editType?'on':''}" data-ty="${ty.k}">${ty.n}</button>`).join('');
-  $('#itemModal').className='modal h-'+TYPE(editType).h;$('#iNightsBox').hidden=editType!=='stay';$('#iFlBox').hidden=editType!=='move';$('#iOffBox').hidden=!['spot','food','shop','other'].includes(editType);$('#iAddrBox').hidden=editType==='move';if(typeof paintFl==='function'){paintFl();paintOff();}
+  $('#itemModal').className='modal h-'+TYPE(editType).h;$('#iNightsBox').hidden=editType!=='stay';$('#iFlBox').hidden=editType!=='move';$('#iOffBox').hidden=!['spot','food','shop','other'].includes(editType);$('#iHrsBox').hidden=$('#iOffBox').hidden;$('#iAddrBox').hidden=editType==='move';if(typeof paintFl==='function'){paintFl();paintOff();}
   $$('#iType .chip').forEach(c=>c.onclick=()=>{editType=c.dataset.ty;TYPICK=true;drawTypes();});
 }
 function closeItem(){if(!$('#itemModal').hidden&&ENEW.length)phCancelItem();$('#itemModal').hidden=true;editId=null;}
@@ -3824,7 +3830,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v42';let UPDAT=Date.now();
+const APP_VER='v43';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
