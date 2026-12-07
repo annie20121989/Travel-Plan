@@ -882,6 +882,7 @@ span.pkv{cursor:default}
 .deprow span{flex:1;min-width:0}.deprow small{color:var(--mute);font-size:calc(12px + var(--fs-bump))}
 .deprow.gone{opacity:.35;text-decoration:line-through}
 .depmore{align-self:flex-start}
+@media (min-width:900px){.depb{max-width:620px}}
 @media (max-width:520px){.dep{grid-template-columns:68px minmax(0,1fr);gap:12px}.depn b{font-size:28px}}
 html.dark .depn{background:var(--rose-tt)}
 </style>
@@ -970,7 +971,7 @@ html.dark .depn{background:var(--rose-tt)}
     <label class="f w3"><span>實際花費</span><input class="num" id="iAct" inputmode="decimal" placeholder="0" data-money enterkeyhint="done"></label>
     <label class="f w6 swrow h-plum" id="iPrivBox"><input type="checkbox" id="iPriv"><span><b>只有我看得到</b><small>勾了就不會同步到分帳小幫手，朋友看不到這筆。</small></span></label>
   </div>
-  <details class="hint tip" id="iTip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>改「第幾天」再按儲存＝把這筆搬到那天。<br>改「第幾天」再按「複製一份」＝原本的留著，那天多一筆一樣的（例如每天都去的早餐店）。<br>住宿填「住幾晚」，後面幾天會自動出現「續住」，最後一天早上出現「退房」。<br>「照片」可以先放景點、餐廳的樣子當參考，玩的時候拍的也可以放上來當紀錄；一次可以選好幾張，會自動縮小。跟朋友的旅程，照片也會出現在分帳小幫手的行程上（勾「只有我看得到」的不會）。<br>「訂位代號」會顯示在行程上，點一下就複製，到櫃台直接貼給店員看；只有妳看得到，不會傳給朋友，也不會出現在分享給家人的連結裡。</div></details>
+  <details class="hint tip" id="iTip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>改「第幾天」再按儲存＝把這筆搬到那天。<br>改「第幾天」再按「複製一份」＝原本的留著，那天多一筆一樣的（例如每天都去的早餐店）。<br>住宿填「住幾晚」，後面幾天會自動出現「續住」，最後一天早上出現「退房」。<br>「照片」可以先放景點、餐廳的樣子當參考，玩的時候拍的也可以放上來當紀錄；一次可以選好幾張，會自動縮小。<span class="nosolo">跟朋友的旅程，照片也會出現在分帳小幫手的行程上（勾「只有我看得到」的不會）。</span><br>「訂位代號」會顯示在行程上，點一下就複製，到櫃台直接貼給店員看；只有妳看得到，不會傳給朋友，也不會出現在分享給家人的連結裡。</div></details>
   <div class="modal-actions"><button class="btn del" id="iDel">刪除</button><span class="sp"></span><button class="btn" id="iDup">複製一份</button><button class="btn" id="iNo">取消</button><button class="btn" id="iMore">存好再加一筆</button><button class="btn pri" id="iYes">儲存</button></div>
 </div></div>
 
@@ -1000,7 +1001,7 @@ html.dark .depn{background:var(--rose-tt)}
     <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" enterkeyhint="done" placeholder="如：地鐵 4 號線，坐 3 站下車"></label>
   </div>
   <a class="btn soft" id="lgMap" target="_blank" rel="noopener" style="margin-top:12px;width:100%;justify-content:center;height:44px"></a>
-  <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>不知道怎麼去，可以先按上面的按鈕用 Google 地圖查路線，再把時間、車資和要搭的線填回來。<br>交通費會算進「預算」的交通類，也會出現在複製文字和圖片裡。這段交通只有妳看得到，不會傳到分帳小幫手。</div></details>
+  <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>不知道怎麼去，可以先按上面的按鈕用 Google 地圖查路線，再把時間、車資和要搭的線填回來。<br>交通費會算進「預算」的交通類，也會出現在複製文字和圖片裡。這段交通只有妳看得到<span class="nosolo">，不會傳到分帳小幫手</span>。</div></details>
   <div class="modal-actions"><button class="btn del" id="lgDel">清除</button><span class="sp"></span><button class="btn" id="lgNo">取消</button><button class="btn pri" id="lgYes">儲存</button></div>
 </div></div>
 <div class="modal h-moss" id="expModal" hidden><div class="modal-card" style="max-width:480px">
@@ -1106,7 +1107,7 @@ html.dark .depn{background:var(--rose-tt)}
 <div class="modal h-rose" id="sosModal" hidden><div class="modal-card">
   <div class="modal-title" id="sosTitle">緊急資訊</div>
   <div id="sosBody"></div>
-  <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>點號碼就能直接撥打。這些是各國常用的緊急電話，出發前建議到外交部領事事務局網站再確認一次。<br>「我的資料」只存在你的手機（有設雲端的話會同步給另一半），不會傳到分帳小幫手。</div></details>
+  <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>點號碼就能直接撥打。這些是各國常用的緊急電話，出發前建議到外交部領事事務局網站再確認一次。<br>「我的資料」只存在你的手機（有設雲端的話會同步給另一半）<span class="nosolo">，不會傳到分帳小幫手</span>。</div></details>
   <div class="modal-actions"><span class="sp"></span><button class="btn" id="sosNo">關閉</button><button class="btn" id="sosEd">編輯</button></div>
 </div></div>
 <div class="modal h-rose" id="cashModal" hidden><div class="modal-card" style="max-width:440px">
@@ -2418,12 +2419,12 @@ function vOv(){
   const t=cur();const n=dayCount(t);const {est,act,bud}=sums(t);
   const done=t.todos.filter(x=>x.done).length, total=t.todos.length;const ti=todayIndex(t);
   const pct=v=>bud?Math.min(100,Math.round(v/bud*100)):0;
-  const W=wxFor(t);loadWx(t);
+  const W=wxFor(t);loadWx(t);const DC=departCard(t);
   const days=Array.from({length:n},(_,i)=>{const xs=dayRows(t,i);const cnt=dayItems(t,i).length;const w=W&&W[dayISO(t,i)];return `<div class="ovday h-${TRIP_HUES[i%8]}" data-gday="${i}"><div class="dl">第 ${i+1} 天<small>${i===ti?'今天・':''}${dayLabel(t,i)||cnt+' 個行程'}</small>${w?`<span class="wx">${wxText(w)}</span>`:''}</div>
     <div class="its">${xs.length?xs.map(x=>x.virt?`<span class="pill h-celadon" style="opacity:.75">${x.virt==='out'?'退房':'續住'} ${esc(x.src.name)}</span>`:`<span class="pill h-${TYPE(x.type).h}">${x.time?esc(x.time)+' ':''}${esc(x.name)}</span>`).join(''):'<span class="none">還沒排行程・點這裡加 ›</span>'}</div></div>`;}).join('');
-  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${modeTxt(t)?'　'+modeTxt(t)+'旅程':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+departCard(t)+reviewCard(t)+(t.sample?'':guideCard(t))+`
+  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${modeTxt(t)?'　'+modeTxt(t)+'旅程':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+DC+reviewCard(t)+(t.sample?'':guideCard(t))+`
   <section class="card h-haze">
-    <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}
+    <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)&&!DC?`<span class="pill dot">${countdown(t)}</span>`:''}
       <span class="hacts ovacts noprint" ${t.items.length?'':'hidden'}><button class="btn" data-act="allTxt">${svg('copy')}複製文字</button><button class="btn" data-act="shareRO">${svg('share')}分享給家人</button><button class="btn" data-act="book">${svg('book')}旅遊手冊</button><button class="btn pri" data-act="allImg">${svg('image')}一張圖總整理</button></span></div>
     <div class="kpis">
       <div class="kpi h-apricot" data-go="plan" role="button"><span>行程 ›</span><b>${n} 天・${t.items.length} 個</b><div class="bar"><i style="width:${Math.round(Array.from({length:n},(_,i)=>dayItems(t,i).length?1:0).reduce((a,b)=>a+b,0)/n*100)}%"></i></div></div>
@@ -3823,7 +3824,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v41';let UPDAT=Date.now();
+const APP_VER='v42';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
