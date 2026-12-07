@@ -509,6 +509,7 @@ td.overc{color:var(--danger)}td.overc small{font-weight:700}
 .ckpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:14px}
 .ckpis .ck{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px 10px;border-radius:10px;background:var(--c-tt);border:1px solid var(--c-bd);font-size:calc(13.5px + var(--fs-bump))}
 .ckpis .ck span{font-weight:700;color:var(--c-dk)}.ckpis .ck b{font-weight:800;font-variant-numeric:tabular-nums}
+button.ck{font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
 .ckpis .ck i{position:absolute;left:0;bottom:0;height:3px;background:var(--c)}
 .ckpis .ck.all b::after{content:' ✓';color:var(--sage-dk)}
 @media (max-width:680px){
@@ -799,7 +800,7 @@ html.dark .brand .logo{color:#D9B9C0}
 .flinfo{font-size:calc(13px + var(--fs-bump));color:var(--lilac-dk);font-weight:700;line-height:1.5}
 .flinfo .ico{vertical-align:-.15em}
 .plr{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
-.it .drvb{display:inline-flex;flex-direction:row;align-items:center;gap:4px;width:auto;font-family:inherit;background:none;border:none;cursor:pointer;color:var(--plum-dk);padding:5px 0;margin:0}
+.it .drvb{flex:none;white-space:nowrap;display:inline-flex;flex-direction:row;align-items:center;gap:4px;width:auto;font-family:inherit;background:none;border:none;cursor:pointer;color:var(--plum-dk);padding:5px 0;margin:0}
 .drvbot .pri{background:#3F363A;border-color:#3F363A;color:#fff}
 .fsub{font-weight:600;color:var(--mute);margin-left:6px;font-size:calc(12px + var(--fs-bump))}
 /* v38 */
@@ -1374,11 +1375,16 @@ $('#iOff').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-wd="${d}
 $$('#iOff [data-wd]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');paintOff();});
 function paintOff(){const t=cur();const d=dayDate(t,+$('#iDay').value);const on=$$('#iOff .on').map(b=>+b.dataset.wd);const w=$('#iOffW');
   const hit=d&&+$('#iDay').value>=0&&on.includes(d.getDay());w.hidden=!hit;if(hit)w.textContent=`第 ${+$('#iDay').value+1} 天是星期${WK[d.getDay()]}，剛好公休！要不要換一天？`;}
-function paintFl(){const on=$('#iFlOn').checked;$('#iFlF').hidden=!on;if(!on)return;const t=cur();
+function flAuto(){const tm=$('#iTime').value,ar=$('#iFlArr').value,nx=$('#iFlNx');if(nx.dataset.touched)return;if(tm&&ar)nx.value=ar<tm?'1':'0';}
+function flName(){const nm=$('#iName');if(nm.value.trim()&&!nm.dataset.flauto)return;const no=$('#iFlNo').value.trim().toUpperCase().replace(/\s+/g,'');const a=aptCode($('#iFlFrom').value)||$('#iFlFrom').value.trim(),b=aptCode($('#iFlTo').value)||$('#iFlTo').value.trim();const v=[no,a&&b?a+'→'+b:''].filter(Boolean).join(' ');if(!v)return;nm.value=v;nm.dataset.flauto='1';}
+function paintFl(){const on=$('#iFlOn').checked;$('#iFlF').hidden=!on;if(!on)return;const t=cur();flAuto();
   const x={day:+$('#iDay').value,time:$('#iTime').value,fl:{no:$('#iFlNo').value.trim(),from:$('#iFlFrom').value,to:$('#iFlTo').value,term:$('#iFlTerm').value.trim(),arr:$('#iFlArr').value,nx:+$('#iFlNx').value||0}};
   const fi=flightInfo(t,x);const bad=[x.fl.from,x.fl.to].filter(v=>v&&!aptTz(v));
   $('#iFlInfo').innerHTML=!x.time?'起飛時間填在上面的「時間」。':fi&&fi.dur?`${svg('plane')} 飛行大約 ${durTxt(fi.dur)}${fi.tt!=='Asia/Taipei'&&fi.ft!==fi.tt?`，抵達地（${esc(tzName(fi.tt))}）${tzDiffTxt(fi.tt)}`:''}`
     :x.fl.arr?(bad.length?`認不得機場「${esc(bad.join('、'))}」，飛行時間算不出來，其他照常記下。`:'抵達時間比起飛早？檢查一下「抵達日」是不是隔天。'):'填抵達時間，就會幫你算飛多久（會自動算時差）。';}
+['input','change'].forEach(k=>$('#iFlNx').addEventListener(k,e=>{e.target.dataset.touched='1';}));
+$('#iName').addEventListener('input',e=>{if(e.isTrusted)delete e.target.dataset.flauto;});
+['#iFlNo','#iFlFrom','#iFlTo'].forEach(s=>$(s).addEventListener('change',()=>{if($('#iFlOn').checked)flName();}));
 ['#iFlNo','#iFlFrom','#iFlTo','#iFlTerm','#iFlArr','#iFlNx','#iTime','#iDay'].forEach(s=>{$(s).addEventListener('input',()=>{paintFl();paintOff();});$(s).addEventListener('change',()=>{paintFl();paintOff();});});
 ['#iFlFrom','#iFlTo'].forEach(s=>$(s).addEventListener('change',()=>{const c=aptCode($(s).value);if(c)$(s).value=c;paintFl();}));
 $('#iFlOn').onchange=paintFl;
@@ -1386,6 +1392,7 @@ $('#iName').addEventListener('input',()=>{if(editType!=='move'||$('#iFlNo').valu
   if(m&&/航班|班機|飛|FLIGHT|[A-Z]{2}\s?\d{2,4}/i.test($('#iName').value)){$('#iFlOn').checked=true;$('#iFlNo').value=m[1]+m[2];paintFl();}});
 function fillItemV37(x){$('#iAddrL').value=x?.addrL||'';const off=(x&&x.off||[]).map(Number);$$('#iOff [data-wd]').forEach(b=>b.classList.toggle('on',off.includes(+b.dataset.wd)));
   const fl=x&&x.fl||{};$('#iFlOn').checked=isFlight(x);$('#iFlNo').value=fl.no||'';$('#iFlFrom').value=fl.from||'';$('#iFlTo').value=fl.to||'';$('#iFlTerm').value=fl.term||'';$('#iFlArr').value=fl.arr||'';$('#iFlNx').value=String(+fl.nx||0);
+  if(x&&x.fl)$('#iFlNx').dataset.touched='1';else delete $('#iFlNx').dataset.touched;delete $('#iName').dataset.flauto;
   paintFl();paintOff();}
 function v37Data(){const ty=editType;return {addrL:ty==='move'?'':$('#iAddrL').value.trim(),off:['spot','food','shop','other'].includes(ty)?$$('#iOff .on').map(b=>+b.dataset.wd):[],
   fl:ty==='move'&&$('#iFlOn').checked?{no:$('#iFlNo').value.trim().toUpperCase().replace(/\s+/g,''),from:aptCode($('#iFlFrom').value)||$('#iFlFrom').value.trim(),to:aptCode($('#iFlTo').value)||$('#iFlTo').value.trim(),term:$('#iFlTerm').value.trim(),arr:$('#iFlArr').value,nx:+$('#iFlNx').value||0}:''};}
@@ -1469,7 +1476,8 @@ function dateRange(t){
   const a=dayDate(t,0),b=dayDate(t,dayCount(t)-1);
   return `${a.getFullYear()}/${a.getMonth()+1}/${a.getDate()} － ${b.getMonth()+1}/${b.getDate()}・${dayCount(t)} 天`;
 }
-function money(t,v){return (t?.cur||'$')+Math.round(num(v)).toLocaleString('en-US');}
+const ZDEC=['','TWD','JPY','KRW','VND','IDR','HUF','ISK'];
+function money(t,v){const n=num(v);const z=!t||ZDEC.includes(t.ccy||'');return (t?.cur||'$')+(z?Math.round(n).toLocaleString('en-US'):(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}));}
 function countdown(t){
   const a=dayDate(t,0);if(!a)return '';
   const today=new Date();today.setHours(0,0,0,0);
@@ -2346,7 +2354,7 @@ function vList(){
       ${done?`<button class="btn soft h-ochre" data-act="clearDone">${svg('trash')}<span class="bl">清掉已打勾</span></button>`:''}
       ${total?`<button class="btn" data-act="listTxt" title="複製文字">${svg('copy')}<span class="bl">複製文字</span></button><button class="btn" data-act="listImg" title="存成圖片">${svg('image')}<span class="bl">存成圖片</span></button>`:''}</span>
     </div>
-    <div class="ckpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="ck h-${c.h} ${d===xs.length?'all':''}"><span>${c.n}</span><b>${d}／${xs.length}</b><i style="width:${Math.round(d/xs.length*100)}%"></i></div>`;}).join('')}</div>
+    <div class="ckpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="ck h-${c.h} ${d===xs.length?'all':''}"><span>${c.n}</span><b>${d}／${xs.length}</b><i style="width:${Math.round(d/xs.length*100)}%"></i></div>`;}).join('')}${(()=>{const gs=GIFTS(t);if(!gs.length)return '';const d=gs.filter(g=>g.done).length;return `<button type="button" class="ck h-ochre ${d===gs.length?'all':''}" data-gjump><span>伴手禮 ›</span><b>${d}／${gs.length}</b><i style="width:${Math.round(d/gs.length*100)}%"></i></button>`;})()}</div>
     <div class="addrow noprint"><input id="tdText" placeholder="要帶的東西或要做的事，按 Enter 新增" autocomplete="off" enterkeyhint="done"><select id="tdCat">${CATS.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="btn pri" id="tdAdd">${svg('plus')} 新增</button></div>
     <div class="addmore noprint"><button class="btn add" data-act="preset">＋ 常用清單</button><button class="btn add" data-act="copyList">＋ 從別趟複製</button></div>
     ${total>=3?`<button class="btn mylist noprint" data-act="saveMyList">${svg('save')} 把這份存成「我的常用清單」</button>`:''}
@@ -2576,7 +2584,7 @@ function todayBanner(t,withGo){
   const ti=todayIndex(t);if(ti<0)return '';const nx=nextItem(t);
   const L=dayLim(t),a=dayAct(t,ti);const sb=L?`<span class="tdb ${a>L?'over':a>=L*.8?'near':''}"><span>今天已花 ${money(t,a)}／${money(t,L)}${a>L?`・超過 ${money(t,a-L)}`:''}</span><i><em style="width:${Math.min(100,Math.round(a/L*100))}%"></em></i></span>`:'';
   const calc=hasRate(t)&&!VIEW?`<span class="calc"><label class="cf"><span>${esc(t.cur||'')}</span><input data-calc inputmode="decimal" placeholder="當地金額" aria-label="換算台幣" enterkeyhint="done"></label><b data-calco>≈ NT$0</b></span>`:'';
-  return `<div class="today h-sage"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`下一個：${esc(nx.time)} ${esc(nx.name)}`:'今天排好的行程都走完了，好好休息！'}</span>${sb}${VIEW?'':cashLine(t)}${calc}</div>
+  return `<div class="today h-sage"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`下一個：${esc(nx.time)} ${esc(nx.name)}`:dayItems(t,ti).length?'今天排好的行程都走完了，好好休息！':'今天還沒有排行程'}</span>${sb}${VIEW?'':cashLine(t)}${calc}</div>
     <span class="hacts">${withGo?`<button class="btn" data-go="plan">今天行程</button>`:''}${VIEW?'':`<button class="btn" data-act="addExp">${svg('plus')}記花費</button>`}${nx&&(nx.place||nx.name)?`<a class="btn pri" href="${navUrl(nx.place||[nx.name,t.dest].filter(Boolean).join(' '))}" target="_blank" rel="noopener">${svg('nav')}導航過去</a>`:''}</span></div>`;
 }
 
@@ -2923,8 +2931,8 @@ function ctrysOf(t){const d=String(t.dest||'');const out=CTRY.filter(x=>!x.home&
 function tripNT(t){const a=sums(t).act;if(!a)return 0;if(!t.ccy)return a;return hasRate(t)?Math.round(a*num(t.rate)):0;}
 function footprint(){const ts=S.trips.filter(t=>!t.sample&&t.start&&(tripEnded(t)||todayIndex(t)>=0));if(!ts.length)return null;
   const cm=new Map();ts.forEach(t=>ctrysOf(t).forEach(c=>{const k=cm.get(c.c)||{n:c.n,k:0,home:c.home};k.k++;cm.set(c.c,k);}));
-  const days=ts.reduce((s,t)=>s+dayCount(t),0);const nt=ts.reduce((s,t)=>s+tripNT(t),0);
-  const yr=new Map();ts.forEach(t=>{const y=t.start.slice(0,4);const o=yr.get(y)||{n:0,d:0};o.n++;o.d+=dayCount(t);yr.set(y,o);});
+  const dcnt=t=>{const i=todayIndex(t);return i>=0?i+1:dayCount(t);};const days=ts.reduce((s,t)=>s+dcnt(t),0);const nt=ts.reduce((s,t)=>s+tripNT(t),0);
+  const yr=new Map();ts.forEach(t=>{const y=t.start.slice(0,4);const o=yr.get(y)||{n:0,d:0};o.n++;o.d+=dcnt(t);yr.set(y,o);});
   return {ts,cm:[...cm.values()].sort((a,b)=>b.k-a.k),days,nt,yr:[...yr.entries()].sort((a,b)=>b[0].localeCompare(a[0]))};}
 function footCard(){const f=footprint();if(!f)return '';const abroad=f.cm.filter(c=>!c.home).length;
   return `<section class="card h-plum foot" id="footCard"><div class="card-head"><span class="n">${svg('globe')}</span><h2>我的旅行足跡</h2></div>
@@ -3329,7 +3337,7 @@ function vView(){const t=VIEW;$('#tabs').innerHTML='';$('#tabbar').innerHTML='';
       return lg+`<div class="it vit h-${ty.h}"><div class="tm ${x.time?'':'none'}">${x.time||'未定'}</div><div class="bd"><div class="t1"><span class="pill">${ty.n}</span><b>${esc(x.name)}</b></div>
         ${x.type==='stay'&&num(x.nights)>1?`<div class="nt">住 ${Math.round(num(x.nights))} 晚</div>`:''}
         ${x.place?`<a class="pl" href="${mapUrl(x.place)}" target="_blank" rel="noopener">${svg('pin')}${esc(x.place)}・看地圖</a>`:''}${x.note?`<div class="nt">${esc(x.note)}</div>`:''}</div></div>`;}).join(''):'<div class="empty">這天沒有排行程</div>'}</div></section>`;}).join('');
-  const now=ti>=0?(()=>{const nx=nextItem(t);return `<div class="today h-sage vnow"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`接下來：${esc(nx.time)} ${esc(nx.name)}`:'今天排好的行程都走完了'}</span></div></div>`;})():'';
+  const now=ti>=0?(()=>{const nx=nextItem(t);return `<div class="today h-sage vnow"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`接下來：${esc(nx.time)} ${esc(nx.name)}`:dayItems(t,ti).length?'今天排好的行程都走完了':'今天還沒有排行程'}</span></div></div>`;})():'';
   $('#main').innerHTML=head(t.name||'旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}`)+now+`
   <section class="card h-haze"><div class="card-head"><span class="n">${svg('share')}</span><h2>分享給你的行程</h2><span class="pill">只能看</span>
     <span class="hacts ovacts"><button class="btn" data-act="vTxt">${svg('copy')}複製文字</button><button class="btn pri" data-act="vImg">${svg('image')}存成圖片</button></span></div>
@@ -3794,7 +3802,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v39';let UPDAT=Date.now();
+const APP_VER='v40';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
@@ -3808,6 +3816,7 @@ $('#caDel').onclick=()=>{const t=cur();const i=CASH(t).findIndex(x=>x.id===CASHI
 $('#gfYes').onclick=()=>saveGift(false);$('#gfMore').onclick=()=>saveGift(true);$('#gfNo').onclick=()=>$('#gfModal').hidden=true;
 $('#gfDel').onclick=()=>{const t=cur();const i=GIFTS(t).findIndex(x=>x.id===GIFTID);if(i<0)return;const [g]=GIFTS(t).splice(i,1);$('#gfModal').hidden=true;touch(t);render();
   undoToast(`已刪除「${g.what||g.to}」`,()=>{GIFTS(t).splice(Math.min(i,GIFTS(t).length),0,g);touch(t);render();});};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-gjump]'))return;const c=$('#giftCard');if(!c)return;c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2300);});
 </script>
 </body>
 </html>
