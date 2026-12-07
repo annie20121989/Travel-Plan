@@ -829,7 +829,7 @@ html.dark .brand .logo{color:#D9B9C0}
     <label class="f w3"><span>大約幾分鐘</span><input class="num" id="lgMin" inputmode="numeric" placeholder="如 25" enterkeyhint="next"></label>
     <label class="f w3"><span>交通費</span><input class="num" id="lgFee" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
     <div class="f w6"><div class="qchips q4" id="lgMinQ"><button type="button" data-mq="5">5 分</button><button type="button" data-mq="10">10 分</button><button type="button" data-mq="15">15 分</button><button type="button" data-mq="20">20 分</button><button type="button" data-mq="30">30 分</button><button type="button" data-mq="45">45 分</button><button type="button" data-mq="60">60 分</button><button type="button" data-mq="90">90 分</button></div></div>
-    <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" placeholder="如：JR 奈良線，稻荷站下車"></label>
+    <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" placeholder="如：地鐵 4 號線，坐 3 站下車"></label>
   </div>
   <a class="btn soft" id="lgMap" target="_blank" rel="noopener" style="margin-top:12px;width:100%;justify-content:center;height:44px"></a>
   <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>不知道怎麼去，可以先按上面的按鈕用 Google 地圖查路線，再把時間、車資和要搭的線填回來。<br>交通費會算進「預算」的交通類，也會出現在複製文字和圖片裡。這段交通只有妳看得到，不會傳到分帳小幫手。</div></details>
@@ -908,7 +908,7 @@ html.dark .brand .logo{color:#D9B9C0}
 <div class="modal h-rose" id="bulkModal" hidden><div class="modal-card">
   <div class="modal-title">一次放很多照片</div>
   <div id="bkBody"></div>
-  <div class="modal-actions"><span class="sp"></span><button class="btn" id="bkNo">取消</button><button class="btn pri" id="bkYes">放進去</button></div>
+  <div class="modal-actions"><span class="sp"></span><button class="btn" id="buNo">取消</button><button class="btn pri" id="bkYes">放進去</button></div>
 </div></div>
 <input type="file" id="bulkIn" accept="image/*" multiple hidden>
 <div class="modal h-plum" id="menuModal" hidden><div class="modal-card" style="max-width:440px">
@@ -928,12 +928,12 @@ html.dark .brand .logo{color:#D9B9C0}
     <div id="sInvQrBox" class="invqr" hidden></div>
     <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>邀請裡有雲端的同步密碼，只傳給一起規劃的人。<br>只想給家人「看」行程（不能改），請用旅程總覽的「分享給家人」。</div></details>
   </div></div>
-  <div class="sec h-haze" id="sCloudBox"><div class="sec-h" id="sCloudH">一、我的雲端（Google 試算表）</div><div class="sec-b">
+  <div class="sec h-haze" id="sCloudBox"><div class="sec-h" id="sCloudH">我的雲端（Google 試算表）</div><div class="sec-b">
     <label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocomplete="off" placeholder="自己設的密碼"></label>
     <details class="hint tip" style="margin-top:0"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>設好以後，所有旅程（含預算、清單）都會存到妳自己的試算表，換手機或用電腦也看得到。只有知道網址和密碼的人才讀得到。</div></details>
   </div></div>
-  <div class="sec h-lilac nosolo"><div class="sec-h">二、分帳小幫手</div><div class="sec-b">
+  <div class="sec h-lilac nosolo"><div class="sec-h">分帳小幫手</div><div class="sec-b">
     <label class="f"><span>我在分帳小幫手的名字</span><input id="sSplitName" placeholder="如：小美"></label>
     <details class="hint tip"><summary>進階設定</summary>
       <label class="f" style="margin-top:8px"><span>分帳小幫手 Apps Script 網址（通常不用改）</span><input id="sSplitUrl"></label>
@@ -1915,7 +1915,7 @@ function vList(){
   loadWx(t);
   $$('[data-wxs]').forEach(b=>b.onclick=()=>{const g=wxSugg(t).find(x=>x.k===b.dataset.wxs);if(!g)return;t.todos.push({id:uid(),text:g.text,cat:g.cat,done:false});touch(t);vList();toast(`已加入「${g.text}」`);});
   if($('[data-wxall]'))$('[data-wxall]').onclick=()=>{const gs=wxSugg(t);gs.forEach(g=>t.todos.push({id:uid(),text:g.text,cat:g.cat,done:false}));touch(t);vList();toast(`已加入 ${gs.length} 項`);};
-  const add=()=>{const v=$('#tdText').value.trim();if(!v)return;t.todos.push({id:uid(),text:v,cat:$('#tdCat').value,done:false});S.lastCat=$('#tdCat').value;touch(t);vList();$('#tdText').focus();};
+  const add=()=>{const v=$('#tdText').value.trim();if(!v){toast('先在左邊打要帶的東西或要做的事');$('#tdText').focus();return;}t.todos.push({id:uid(),text:v,cat:$('#tdCat').value,done:false});S.lastCat=$('#tdCat').value;touch(t);vList();$('#tdText').focus();};
   if(S.lastCat)$('#tdCat').value=S.lastCat;
   $('#tdAdd').onclick=add;
   $('#tdText').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add();}};
@@ -3009,7 +3009,7 @@ function paintBulk(){const {t,ph}=BULK;if(!ph.length){$('#bkBody').innerHTML='<d
     tip('照片的拍攝時間在哪個行程之後，就放到那個行程（同一天、時間最接近的前一個）。分錯了可以到那個行程裡刪掉，或在行程裡再加。');
   $('#bkYes').hidden=false;}
 function bulkCancel(){if(BULK)BULK.ph.forEach(p=>phRm(p.id));BULK=null;$('#bulkModal').hidden=true;}
-$('#bkNo').onclick=bulkCancel;
+$('#buNo').onclick=bulkCancel;
 $('#bkYes').onclick=()=>{if(!BULK)return;const {t,ph}=BULK;const lostTo=$('#bkLost')?$('#bkLost').value:'';let n=0;const touched=new Set();
   ph.forEach(p=>{const id=p.it||lostTo;const it=id&&t.items.find(x=>x.id===id);const o=PH.get(p.id);if(!it||!o){phRm(p.id);return;}
     it.ph=(it.ph||[]).concat(p.id);o.item=it.id;o.trip=t.id;o.u=Date.now();phPut(o);touched.add(it);n++;});
@@ -3102,7 +3102,7 @@ $('#importInput').onchange=async e=>{
 };
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();backup();}
-  if(e.key==='Escape'){if(!$('#itemModal').hidden)closeItem();$('#tripModal').hidden=true;$('#setModal').hidden=true;if(!$('#pickModal').hidden)$('#pkNo').click();$('#costModal').hidden=true;$('#legModal').hidden=true;['expModal','pasteModal','dupModal','shareModal','phModal','srchModal'].forEach(k=>$('#'+k).hidden=true);if(!$('#bulkModal').hidden)bulkCancel();if(!$('#bookModal').hidden)closeBook();}
+  if(e.key==='Escape'){const id=[...MSTACK].reverse().find(k=>!$('#'+k).hidden);if(id){e.preventDefault();(MODAL_CLOSE[id]||(()=>{$('#'+id).hidden=true;}))();}}
 });
 window.addEventListener('pagehide',saveNow);
 window.addEventListener('online',()=>{schedCloud(300);const t=cur();if(isShared(t))syncShared(t,true);});
@@ -3123,7 +3123,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v33';let UPDAT=Date.now();
+const APP_VER='v34';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
