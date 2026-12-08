@@ -1574,7 +1574,7 @@ async function splitEvents(){
 }
 const planPath=(t,fz)=>`E${t.eid}/plans/${fz}`;
 function maxO(t){return t.items.reduce((a,x)=>Math.max(a,num(x.o)),0)+1;}
-function planData(t,it){const nt=it.type==='stay'&&num(it.nights)>1?Math.round(num(it.nights)):'';return {d:dayISO(t,it.day),t:it.time||'',n:it.name||'',loc:it.place||'',r:it.note||'',o:it.o||maxO(t),nt,fl:isFlight(it)?Object.assign({},it.fl):'',off:(it.off||[]).length?it.off.slice().sort((a,b)=>a-b):'',al:it.addrL||''};}
+function planData(t,it){const nt=it.type==='stay'&&num(it.nights)>1?Math.round(num(it.nights)):'';return {d:dayISO(t,it.day),t:it.time||'',n:it.name||'',loc:it.place||'',r:it.note||'',o:it.o||maxO(t),nt,fl:isFlight(it)?Object.assign({},it.fl):'',off:(it.off||[]).length?it.off.slice().sort((a,b)=>a-b):'',al:it.addrL||'',g:it.grp||''};}
 function queue(t,op){t.pend=t.pend||[];const old=t.pend.find(p=>p.path===op.path);
   if(old&&op.op==='update'&&(old.op==='set'||old.op==='update')){Object.assign(old.data=old.data||{},op.data);return;}
   t.pend=t.pend.filter(p=>p.path!==op.path);t.pend.push(op);}
@@ -1643,7 +1643,8 @@ function mergePlans(t,docs){
     if('fl' in p){if(p.fl&&typeof p.fl==='object'&&(p.fl.no||p.fl.from||p.fl.to)){it.fl=p.fl;it.type='move';}else if(it.fl)delete it.fl;}
     if('off' in p)it.off=Array.isArray(p.off)?p.off.map(Number):[];
     if('al' in p)it.addrL=p.al||'';
-    it.fzS={d:p.d||'',t:p.t||'',n:p.n||'',loc:p.loc||'',r:p.r||'',o:p.o,nt:'nt' in p?nt:(it.type==='stay'&&num(it.nights)>1?Math.round(num(it.nights)):''),fl:'fl' in p?(p.fl||''):'',off:'off' in p?(Array.isArray(p.off)&&p.off.length?p.off.map(Number).sort((a,b)=>a-b):''):'',al:p.al||''};
+    if('g' in p){const g=String(p.g||'').replace(/^(全員|大家|所有人)$/,'');if(g)it.grp=g;else delete it.grp;}
+    it.fzS={d:p.d||'',t:p.t||'',n:p.n||'',loc:p.loc||'',r:p.r||'',o:p.o,nt:'nt' in p?nt:(it.type==='stay'&&num(it.nights)>1?Math.round(num(it.nights)):''),fl:'fl' in p?(p.fl||''):'',off:'off' in p?(Array.isArray(p.off)&&p.off.length?p.off.map(Number).sort((a,b)=>a-b):''):'',al:p.al||'',g:'g' in p?String(p.g||'').replace(/^(全員|大家|所有人)$/,''):''};
   }
   t.items=t.items.filter(x=>!x.fz||seen.has(x.fz)||pending.has(planPath(t,x.fz)));
 }
@@ -3895,7 +3896,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v45';let UPDAT=Date.now();
+const APP_VER='v46';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
