@@ -2338,7 +2338,9 @@ $('#itemModal').addEventListener('click',e=>{if(e.target.id==='itemModal')closeI
 $('#iYes').onclick=()=>saveItem(false);
 $('#iMore').onclick=()=>saveItem(true);
 let ISNAP=null;
-async function saveItem(again){
+let SAVING=false;
+async function saveItem(again){if(SAVING)return;SAVING=true;try{await saveItem0(again);}finally{SAVING=false;}}
+async function saveItem0(again){
   const t=cur();const name=$('#iName').value.trim();
   if(!name){$('#iName').focus();toast('請先填行程名稱');return;}
   const data=formData(t,name);
@@ -2367,7 +2369,8 @@ function formData(t,name){
   const nt=Math.max(1,Math.min(30,parseInt($('#iNights').value)||1));
   return {day:+$('#iDay').value,time:$('#iTime').value,type:editType,name,place:$('#iPlace').value.trim(),ml:EML,note:$('#iNote').value.trim(),bk:$('#iBk').value.trim(),est:$('#iEst').value.trim(),act:$('#iAct').value.trim(),nights:editType==='stay'&&nt>1?nt:'',priv:isShared(t)&&$('#iPriv').checked,grp:$('#iGrp').value.trim().replace(/^(全員|大家|所有人)$/,''),...v37Data()};
 }
-$('#iDup').onclick=async()=>{
+$('#iDup').onclick=async()=>{if(SAVING)return;SAVING=true;try{await dupItem();}finally{SAVING=false;}};
+async function dupItem(){
   const t=cur();const name=$('#iName').value.trim();
   if(!name){$('#iName').focus();toast('請先填行程名稱');return;}
   const it={id:uid(),...formData(t,name)};const lkpw=it.day===-1?null:lkWanted();if(lkpw===false)return;if(lkpw)await lockItem(t,it,lkpw);if(it.day===-1){PKT(t).push(it);phSaveItem(t,it,true);touch(t);closeItem();render();toast('已複製一份到口袋名單');return;}t.items.push(it);placeByTime(t,it);phSaveItem(t,it,true);shareItem(t,it);
@@ -2690,7 +2693,7 @@ function todayBanner(t,withGo){
   const L=dayLim(t),a=dayAct(t,ti);const sb=L?`<span class="tdb ${a>L?'over':a>=L*.8?'near':''}"><span>今天已花 ${money(t,a)}／${money(t,L)}${a>L?`・超過 ${money(t,a-L)}`:''}</span><i><em style="width:${Math.min(100,Math.round(a/L*100))}%"></em></i></span>`:'';
   const calc=hasRate(t)&&!VIEW?`<span class="calc"><label class="cf"><span>${esc(t.cur||'')}</span><input data-calc inputmode="decimal" placeholder="當地金額" aria-label="換算台幣" enterkeyhint="done"></label><b data-calco>≈ NT$0</b></span>`:'';
   return `<div class="today h-sage"><div class="tx"><b>今天是第 ${ti+1} 天</b><span>${nx?`下一個：${esc(nx.time)} ${esc(nx.name)}`:dayItems(t,ti).length?'今天排好的行程都走完了，好好休息！':'今天還沒有排行程'}</span>${sb}${VIEW?'':cashLine(t)}${calc}</div>
-    <span class="hacts">${withGo?`<button class="btn" data-go="plan">今天行程</button>`:''}${VIEW?'':`<button class="btn" data-act="addExp">${svg('plus')}記花費</button>`}${nx&&(nx.place||nx.name)?`<a class="btn pri" href="${navUrl(nx.place||[nx.name,t.dest].filter(Boolean).join(' '))}" target="_blank" rel="noopener">${svg('nav')}導航過去</a>`:''}</span></div>`;
+    <span class="hacts">${withGo?`<button class="btn" data-go="plan">今天行程</button>`:''}${VIEW?'':`<button class="btn" data-act="addExp">${svg('plus')}記花費</button>`}${nx&&!nx.lk&&(nx.place||nx.name)?`<a class="btn pri" href="${navUrl(nx.place||[nx.name,t.dest].filter(Boolean).join(' '))}" target="_blank" rel="noopener">${svg('nav')}導航過去</a>`:''}</span></div>`;
 }
 
 /* ---- 加到行事曆（.ics） ---- */
@@ -3928,7 +3931,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v47';let UPDAT=Date.now();
+const APP_VER='v48';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
