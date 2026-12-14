@@ -1,6 +1,8 @@
 # 旅遊小幫手 更新紀錄
 
-最新的放在最上面。
+最新的放在最上面。每一版下面的「給開發者」是給 AI／工程師接手用的技術說明。
+
+> 專案結構：單一檔 `index.html`（HTML＋CSS＋JS 全在裡面）、`sw.js`（離線快取，名稱 `travel-helper-vN`）、`config.js`。每次發版要同時改 `index.html` 裡的 `APP_VER` 和 `sw.js` 的快取名稱。共用程式在分帳小幫手的 repo：`../Sharing-Plan/shared/akit-v1.js`（地圖、QR Code）、`lock-v1.js`（私密行程加密）、`tinfo-v1.js`，v1 不能改格式。資料存在 localStorage `travel-helper-v1`，一趟旅程是 `S.trips[]` 裡的一個物件 `t`，行程是 `t.items[]`（`day` 從 0 起算、`time` HH:MM、`o` 排序）。改了東西要 `touch(t)`，跟朋友的旅程要 `shareItem(t,it)`。
 
 ## v49（2026/12/14）
 
@@ -31,17 +33,50 @@
 **獨立版**
 - 安裝包重建，使用手冊加上這次的新功能。
 
+**給開發者**
+- 時間軸只用 CSS：`.tl` 有 `--tw`（時間欄寬），`.tl::before` 是虛線，`.it::before` 是圓點，`.it::after` 是卡片底（不要再用 `.it` 自己的 background/border）。交通段 `.leg::before` 是小圓點。
+- 每天標題：`t.dayT={天的索引: 標題}`，`setDayTitle()`；分帳把出發日往前移時用 `shiftDayT()` 一起位移。小總覽 `dayHero(t,i)`，今晚住哪 `stayOn(t,i)`。
+- 行程重點：`catCard(t)`、`CATS2`、`catItems(t,k)`，清單視窗 `#catModal`，點一筆 `data-catgo` 跳過去。
+- 還剩多久：今天卡片的 `[data-cd]` 每 30 秒更新（`cdText/cdCls`），`lateItem()` 找 30 分鐘內開始的行程。
+- 延後：`openDelay(id)` → `#dlModal`，`delayPlan(t,x,分鐘,後面一起)` 算出新時間和提醒（航班、住宿不動，只動同一組）。確定後 `placeByTime`＋`shareItem`，可復原。行程視窗有 `#iDelay`。
+- 建立旅程：`#tmExtra`，`tmExtraApply()` 存 `t.ppl/who/budget/pref`，`tmExtraItems()` 建航班、住宿，已確定的景點逐行用 `parsePaste()`，沒寫第幾天的放 `PKT(t)`。
+- 家人分享連結多帶 `dt`（每天標題）。
+- 測試：`t91.py`（24 項：建立旅程、時間軸、延後、行程重點、深色、電腦版），完整回歸 `full41.sh`。
+
 ## v48（2026/12/08）
 - 修正：上鎖的行程連按好幾下「儲存」會多出好幾筆。
 - 修正：下一個行程是私密行程時，「導航過去」會去搜尋「私密行程」這幾個字。
 
+**給開發者**
+- `saveItem()`／複製一份外面包一層 `SAVING` 旗標（上鎖要 await 加密，連點會重複執行）。
+- `todayBanner()` 的導航按鈕排除 `nx.lk`。
+- 測試：`t90.py`（兩支手機共用私人雲端、上鎖）。
+
 ## v47（2026/12/08）
 - 新增私密行程：勾「用密碼上鎖」，別人只看到那個時間有「私密行程」。內容加密後才存，跟分帳小幫手互通。
 
+**給開發者**
+- 上鎖的行程：`it.lk={v,s,i,c}`（PBKDF2-SHA256 150000 次＋AES-GCM，`TLock.seal/open`），明文欄位換成 `LKBLANK`（名稱「私密行程」、type other）。時間、日期、`grp`、花費、照片留在外面。
+- 加密內容用分帳的欄位名 `{n,loc,r,nt,fl,off,al}`，旅遊另外加 `ty,ml,bk,hrs`。
+- 密碼只放記憶體（`LKPW`、`LASTPW`），不存檔。
+- 傳給分帳的 plan：`n:'私密行程'`＋`lk`，其他欄位空白。
+- `phOf()` 不回傳上鎖行程的照片（編輯畫面用 `phRaw()`），`mapStops()` 跳過上鎖行程。
+- 畫面：行程視窗 `#iLkBox/#iLkPw`、輸入密碼 `#lkModal`。`saveItem` 改成 async。
+- 測試：`t89.py`（19 項）、`t81.py`（跟分帳互通，26 項）。
+
 ## v46（2026/12/08）
 - 「誰去」跟分帳小幫手的分組互相同步。
+
+**給開發者**
+- `planData()` 送 `g: it.grp`，讀回時 `p.g` → `it.grp`（空字串＝全員）。
 
 ## v45（2026/12/08）
 - 「每天行程一覽」的時間改成獨立一欄，比較好讀。
 - 新增分頭行動：行程可以填「誰去」，行程頁有分組按鈕，交通和「太趕」提醒照各組自己的順序算。
 - 時間寫在名稱裡的行程，可以一鍵整理到時間欄。
+
+**給開發者**
+- 行程欄位 `it.grp`（誰去）。`sameChain()`／`prevIn()` 讓交通段和太趕只接同一組；`GRPF` 是目前篩選的組。
+- `splitGrp()` 解析貼上文字的「A組 …」；`nameTime()` 從名稱抓時間，`fixNameTimes()` 一鍵整理。
+- 總覽每天一覽改成 `.ovr` 三欄格線（時間 `.ot`）。
+- 測試：`t88.py`、`t88b.py`。
