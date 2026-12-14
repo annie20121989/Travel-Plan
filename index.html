@@ -1783,8 +1783,9 @@ const spLS=k=>{try{return localStorage.getItem('split-gas-v3'+k)||'';}catch(e){r
 const splitNick=()=>S.set.splitName||spLS('-nick');
 const splitMe=eid=>spLS('-me-'+eid);
 const splitInfo=eid=>{let u='';try{u=localStorage.getItem('split-uid')||'';}catch(e){}return {name:splitNick()||'旅遊小幫手',at:null,ev:eid||'',uid:u||S.uid};};
+const splitKnown=()=>{let k=[];try{k=JSON.parse(localStorage.getItem('split-gas-v3-known')||'[]');}catch(e){}if(!Array.isArray(k))k=[];(S.trips||[]).forEach(t=>{if(t.eid)k.push(t.eid);});return [...new Set(k.map(String))];};
 async function splitEvents(){
-  const r=await post(splitApi(),'sync',[0,splitInfo(''),'']);
+  const r=await post(splitApi(),'sync',[0,splitInfo(''),'',splitKnown()]);
   return (r.docs||[]).filter(d=>String(d.path).startsWith('events/')&&d.data)
     .map(d=>({id:String(d.path).split('/')[1],...d.data}))
     .sort((a,b)=>num(b.o)-num(a.o));
@@ -1837,7 +1838,7 @@ async function syncShared(t,quiet){
   if(st.busy){st.again=1;return;}st.busy=true;st.err='';paintSync(t);
   try{
     await flushShared(t);
-    const r=await post(splitApi(),'sync',[0,splitInfo(t.eid),t.eid]);
+    const r=await post(splitApi(),'sync',[0,splitInfo(t.eid),t.eid,splitKnown()]);
     const docs=r.docs||[];const snap=JSON.stringify([t.items,t.exp,t.start,t.days,t.evName,t.mode,t.eid,t.pend,t.pocket,t.tix,t.ccy2,t.rate2]);
     const ev=docs.find(d=>d.path==='events/'+t.eid);
     if(ev&&ev.data&&ev.data.name)t.evName=ev.data.name;
@@ -2230,7 +2231,7 @@ function paintTM(){
   paintEvInfo();
 }
 /* 讀分帳活動的內容（成員、行程日期、幣別），幫忙把表單填好 */
-async function evDetail(eid){const r=await post(splitApi(),'sync',[0,splitInfo(eid),eid]);return evSum(eid,r.docs||[]);}
+async function evDetail(eid){const r=await post(splitApi(),'sync',[0,splitInfo(eid),eid,splitKnown()]);return evSum(eid,r.docs||[]);}
 function evSum(eid,docs){const pre=`E${eid}/`;const o={mem:[],dates:[],np:0,ccy:'',rate:0};
   docs.forEach(d=>{const p=String(d.path);if(!p.startsWith(pre)||!d.data)return;const r=p.slice(pre.length);
     if(r.startsWith('members/'))o.mem.push(d.data.n||'');
@@ -4280,7 +4281,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v51';let UPDAT=Date.now();
+const APP_VER='v52';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
