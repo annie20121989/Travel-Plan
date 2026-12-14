@@ -1090,6 +1090,72 @@ details.ixtra>.fgrid{padding:0 0 12px}
 .dayhero .dtitle:placeholder-shown{border-style:dashed;background:color-mix(in srgb,var(--c-tt) 50%,var(--card))}
 .dayhero .dtitle:focus{border-color:var(--c);border-style:solid;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
 .dayhero .dtitle::placeholder{font-size:calc(15px + var(--fs-bump));font-weight:700}
+
+/* v53 範圍日曆 */
+#rgModal{z-index:170}
+.rgcard{max-width:400px}
+.rghd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rghd b{font-size:calc(17px + var(--fs-bump));font-weight:800}
+.rgsum{font-weight:800;color:var(--c-dk);font-size:calc(14px + var(--fs-bump));font-variant-numeric:tabular-nums}
+.rgnav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:4px 0 6px}
+.rgnav b{font-size:calc(16px + var(--fs-bump));font-weight:800}
+.rgnav .btn{height:40px;justify-content:center;font-size:22px;padding:0}
+.rgwk,.rggrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.rgwk span{text-align:center;font-size:calc(12px + var(--fs-bump));font-weight:700;color:var(--mute);padding:4px 0}
+.rgwk span:first-child,.rgwk span:last-child{color:var(--c-dk)}
+.rggrid button{font:inherit;font-size:calc(15px + var(--fs-bump));font-weight:700;height:44px;border:0;background:none;color:var(--ink);cursor:pointer;position:relative;padding:0;font-variant-numeric:tabular-nums}
+.rggrid button span{position:relative;z-index:1;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%}
+.rggrid button.in{background:var(--c-tt)}
+.rggrid button.s{background:linear-gradient(90deg,transparent 50%,var(--c-tt) 50%)}
+.rggrid button.e{background:linear-gradient(90deg,var(--c-tt) 50%,transparent 50%)}
+.rggrid button.s.e{background:none}
+.rggrid button.s span,.rggrid button.e span{background:var(--c);color:#fff}
+.rggrid button.td span{box-shadow:inset 0 0 0 1.5px var(--c-bd)}
+.rggrid button:disabled{color:var(--line);cursor:default}
+.rggrid i{display:block}
+#rgModal .modal-actions .sp{flex:1}
+.dbtn{font:inherit;font-size:16px;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--input);border-radius:11px;background:var(--input-bg);color:var(--ink);cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
+.dbtn .dtx{flex:1;min-width:0;font-weight:700}
+.dbtn .ico{color:var(--c-dk)}
+.dbtn.empty .dtx{color:var(--mute);font-weight:500}
+html.dark .rggrid button:disabled{color:#5A5055}
+
+/* v53 小螢幕不截字 */
+.nw{white-space:nowrap}
+.sec-h{word-break:keep-all;flex-wrap:wrap;row-gap:4px}
+.sosr b{overflow-wrap:normal;white-space:nowrap}
+.dsec>summary{word-break:keep-all}
+@media (max-width:400px){
+  .modal-actions{flex-wrap:nowrap;gap:6px}
+  .modal-actions .btn{padding:8px 10px;min-width:0;font-size:calc(13.5px + var(--fs-bump))}
+  .stepper{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}
+  .tinfo>.n{display:none}
+  .tinfo{grid-template-columns:minmax(0,1fr) auto}
+  .phd h2{font-size:16px}
+  .sosr b{font-size:calc(18px + var(--fs-bump))}
+  .tcard{gap:12px}
+  .tcard .step{width:40px;height:40px}
+}
+@media (max-width:360px){
+  .qchips button{padding:0;font-size:12.5px;letter-spacing:-.2px}
+  .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool{flex-direction:row;align-items:center;text-align:left;min-height:0;padding:10px;gap:8px}
+  .tool .ic{margin:0;width:32px;height:32px}
+  .tool b{font-size:13.5px}
+  .tool small{display:none}
+  .phd h2{font-size:15px}
+  .ixtra summary small{display:none}
+}
+
+/* v53b */
+.rghd{flex-direction:column;align-items:flex-start;gap:2px}
+.rgsum{white-space:nowrap}
+.dlq button{white-space:nowrap}
+@media (max-width:400px){
+  .f:has(>.stepper),#tmMore .f.w3,.f:has(>.dbtn){grid-column:1/-1}
+  .dbtn{font-size:15px}
+}
+@media (max-width:360px){.sosr b{font-size:16px}.dlq button{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1111,10 +1177,14 @@ details.ixtra>.fgrid{padding:0 0 12px}
 
 <!-- 確認 Modal -->
 <div class="modal h-plum" id="lkModal" hidden><div class="modal-card"><div class="modal-title">私密行程</div><p class="modal-text" id="lkText">輸入密碼才能打開</p><input type="password" id="lkPw" placeholder="密碼" autocomplete="current-password" enterkeyhint="done"><div class="lkerr" id="lkErr" hidden>密碼不對</div><div class="modal-actions"><button class="btn" id="lkNo">取消</button><button class="btn pri" id="lkYes">打開</button></div></div></div>
+<div class="modal h-rose" id="rgModal" hidden><div class="modal-card rgcard"><div class="rghd"><b id="rgTitle">選日期</b><span id="rgSum" class="rgsum"></span></div>
+  <div class="rgnav"><button type="button" class="btn ic" id="rgPrev" aria-label="上個月">‹</button><b id="rgMon"></b><button type="button" class="btn ic" id="rgNext" aria-label="下個月">›</button></div>
+  <div class="rgwk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="rggrid" id="rgGrid"></div>
+  <div class="modal-actions"><button class="btn" id="rgClr">清除</button><span class="sp"></span><button class="btn" id="rgNo">取消</button><button class="btn pri" id="rgYes">確定</button></div></div></div>
 <div class="modal h-haze" id="shtModal" hidden><div class="modal-card"><div class="modal-title" id="shtTitle"></div><div id="shtList"></div><div class="modal-actions"><button class="btn" id="shtNo">取消</button></div></div></div>
 <div class="modal h-lilac" id="catModal" hidden><div class="modal-card"><div class="modal-title" id="catTitle"></div><div id="catList"></div><div class="modal-actions"><button class="btn" id="catNo">關閉</button></div></div></div>
 <div class="modal h-ochre" id="dlModal" hidden><div class="modal-card"><div class="modal-title">延後行程</div><p class="modal-text" id="dlText"></p>
-  <div class="dlq" id="dlQ"><button type="button" data-dl="15">15 分</button><button type="button" data-dl="30">30 分</button><button type="button" data-dl="45">45 分</button><button type="button" data-dl="60">1 小時</button><button type="button" data-dl="90">1.5 小時</button></div>
+  <div class="dlq" id="dlQ"><button type="button" data-dl="15">15 分</button><button type="button" data-dl="30">30 分</button><button type="button" data-dl="45">45 分</button><button type="button" data-dl="60">60 分</button><button type="button" data-dl="90">90 分</button></div>
   <label class="f w6" style="margin-top:10px"><span>或自己填（分鐘）</span><input id="dlMin" inputmode="numeric" placeholder="例如 20" enterkeyhint="done"></label>
   <label class="f w6 swrow h-ochre" style="margin-top:10px"><input type="checkbox" id="dlAll" checked><span><b>後面的行程也一起延後</b></span></label>
   <div id="dlPrev"></div><div class="dlw" id="dlWarn"></div>
@@ -1142,11 +1212,10 @@ details.ixtra>.fgrid{padding:0 0 12px}
     <label class="f w6 req" id="tmNameBox" style="margin-bottom:10px"><span>旅程名稱</span><input id="tmName" placeholder="如：京都賞楓五日" autocomplete="off" enterkeyhint="next"></label>
     <div class="fgrid" id="tmMore" style="margin-bottom:6px">
       <label class="f w6"><span>目的地</span><input id="tmDest" placeholder="選填，如：日本京都" autocomplete="off" enterkeyhint="next"></label>
-      <label class="f w3"><span>出發日</span><input type="date" id="tmStart"></label>
-      <label class="f w3"><span>回程日</span><input type="date" id="tmEnd"></label>
+      <div class="f w6"><span>出發日 → 回程日</span><button type="button" class="dbtn" id="tmDates"><span class="dtx" id="tmDatesTx">選日期</span></button><input type="hidden" id="tmStart"><input type="hidden" id="tmEnd"></div>
       <label class="f w3"><span>天數</span><input type="number" id="tmDays" min="1" max="60" inputmode="numeric" value="3" data-step></label>
       <label class="f w3"><span>當地幣別</span><select id="tmCcy"></select></label>
-      <div class="f w6 rangeline" id="tmRange"></div>
+      <div class="f w6 rangeline" id="tmRange" hidden></div>
     </div>
     <details id="tmExtra"><summary>更多資料（選填）</summary>
     <div class="fgrid">
@@ -1192,10 +1261,10 @@ details.ixtra>.fgrid{padding:0 0 12px}
       </div>
     </div>
     <label class="f w3" id="iNightsBox" hidden><span>住幾晚</span><input type="number" id="iNights" min="1" max="30" inputmode="numeric" placeholder="1" data-step></label>
-    <label class="f w6 req"><span>名稱</span><input id="iName" placeholder="如：清水寺、搭新幹線到大阪、入住飯店" autocomplete="off" enterkeyhint="next"></label>
-    <label class="f w6"><span>地點／地址（地址或店名都可以）<button type="button" class="lbtn" id="iUseName">跟名稱一樣</button></span><input id="iPlace" placeholder="選填，也可以貼 Google 地圖連結" autocomplete="off" enterkeyhint="next"><span class="mlink" id="iMl" hidden></span></label>
-    <details class="f w6 ixtra" id="iXtra"><summary>更多資料<small>當地地址、公休、營業時間、訂位代號</small></summary><div class="fgrid">
-      <label class="f w6" id="iAddrBox"><span>當地語言地址<small class="fsub">選填，給司機看用</small></span><input id="iAddrL" placeholder="如：東京都台東区浅草2-3-1" autocomplete="off" enterkeyhint="next"></label>
+    <label class="f w6 req"><span>名稱</span><input id="iName" placeholder="如：清水寺、新幹線到大阪" autocomplete="off" enterkeyhint="next"></label>
+    <label class="f w6"><span>地點／地址（地址或店名都可以）<button type="button" class="lbtn" id="iUseName">跟名稱一樣</button></span><input id="iPlace" placeholder="可貼 Google 地圖連結" autocomplete="off" enterkeyhint="next"><span class="mlink" id="iMl" hidden></span></label>
+    <details class="f w6 ixtra" id="iXtra"><summary>更多資料<small>地址、營業時間、訂位代號</small></summary><div class="fgrid">
+      <label class="f w6" id="iAddrBox"><span>當地語言地址<small class="fsub">選填，給司機看用</small></span><input id="iAddrL" placeholder="如：台東区浅草2-3-1" autocomplete="off" enterkeyhint="next"></label>
       <div class="f w6" id="iOffBox"><span>公休日<small class="fsub">選了以後，排到那天會提醒</small></span><div class="qchips q7" id="iOff"></div><div class="offw" id="iOffW" hidden></div></div>
       <div class="f w6" id="iHrsBox"><span>營業時間<small class="fsub">排在開門前或打烊後會提醒</small></span><div class="hrsrow"><input type="time" id="iHo" aria-label="開門時間"><span>到</span><input type="time" id="iHc" aria-label="打烊時間"></div><div class="offw" id="iHrsW" hidden></div></div>
       <label class="f w6"><span>訂位代號／確認號碼</span><input id="iBk" autocorrect="off" enterkeyhint="next" placeholder="選填，如 A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
@@ -1234,7 +1303,7 @@ details.ixtra>.fgrid{padding:0 0 12px}
     <label class="f w3"><span>大約幾分鐘</span><input class="num" id="lgMin" inputmode="numeric" placeholder="如 25" enterkeyhint="next"></label>
     <label class="f w3"><span>交通費</span><input class="num" id="lgFee" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
     <div class="f w6"><div class="qchips q4" id="lgMinQ"><button type="button" data-mq="5">5 分</button><button type="button" data-mq="10">10 分</button><button type="button" data-mq="15">15 分</button><button type="button" data-mq="20">20 分</button><button type="button" data-mq="30">30 分</button><button type="button" data-mq="45">45 分</button><button type="button" data-mq="60">60 分</button><button type="button" data-mq="90">90 分</button></div></div>
-    <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" enterkeyhint="done" placeholder="如：地鐵 4 號線，坐 3 站下車"></label>
+    <label class="f w6"><span>搭哪條線／怎麼走</span><input id="lgNote" enterkeyhint="done" placeholder="如：地鐵 4 號線"></label>
   </div>
   <a class="btn soft" id="lgMap" target="_blank" rel="noopener" style="margin-top:12px;width:100%;justify-content:center;height:44px"></a>
   <div class="modal-actions"><button class="btn del" id="lgDel">清除</button><span class="sp"></span><button class="btn" id="lgNo">取消</button><button class="btn pri" id="lgYes">儲存</button></div>
@@ -1246,7 +1315,7 @@ details.ixtra>.fgrid{padding:0 0 12px}
     <label class="f w3"><span>金額（<span id="eCur">$</span>）<small class="cvt" id="eCvt"></small></span><input class="num" id="eAmt" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
     <div class="f w6 paybar" id="ePay"></div>
     <div class="f w6"><span>類型</span><div class="chips g3" id="eType"></div></div>
-    <label class="f w6"><span>買了什麼</span><input id="eName" placeholder="如：便利商店飲料、交通卡加值、伴手禮" autocomplete="off" enterkeyhint="done"><div class="sugg" id="eSugg"></div></label>
+    <label class="f w6"><span>買了什麼</span><input id="eName" placeholder="如：飲料、交通卡加值" autocomplete="off" enterkeyhint="done"><div class="sugg" id="eSugg"></div></label>
   </div>
   <div id="eSplit" style="margin-top:12px" hidden></div>
   <div class="modal-actions"><button class="btn del" id="eDel">刪除</button><span class="sp"></span><button class="btn" id="eNo">取消</button><button class="btn" id="eMore">存好再記一筆</button><button class="btn pri" id="eYes">記下來</button></div>
@@ -1302,7 +1371,7 @@ details.ixtra>.fgrid{padding:0 0 12px}
 </div></div>
 <div class="modal h-haze" id="srchModal" hidden><div class="modal-card srcard">
   <div class="modal-title">搜尋</div>
-  <div class="srbox"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="srIn" type="search" placeholder="景點、餐廳、地址、備註、清單、花費…" enterkeyhint="search" autocomplete="off"></div>
+  <div class="srbox"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="srIn" type="search" placeholder="景點、地址、清單、花費…" enterkeyhint="search" autocomplete="off"></div>
   <div class="seg srscope" id="srScope"><button type="button" data-sc="cur">這趟旅程</button><button type="button" data-sc="all">全部旅程</button></div>
   <div class="srres" id="srRes"></div>
   <div class="modal-actions"><span class="sp"></span><button class="btn" id="srNo">關閉</button></div>
@@ -1321,10 +1390,10 @@ details.ixtra>.fgrid{padding:0 0 12px}
 <div class="modal h-plum" id="tixModal" hidden><div class="modal-card">
   <div class="modal-title" id="tkTitle">新增票券</div>
   <div class="fgrid">
-    <label class="f w6 req"><span>名稱</span><input id="tkName" placeholder="如：長榮 BR61 電子機票、美泉宮門票" autocomplete="off" enterkeyhint="next"></label>
+    <label class="f w6 req"><span>名稱</span><input id="tkName" placeholder="如：BR61 機票、門票" autocomplete="off" enterkeyhint="next"></label>
     <label class="f w3"><span>哪一天用</span><select id="tkDay"></select></label>
     <label class="f w3"><span>號碼／代號</span><input id="tkCode" placeholder="選填" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
-    <label class="f w6"><span>備註</span><input id="tkNote" placeholder="選填，如：第 3 車廂 12A、從東門進場" autocomplete="off" enterkeyhint="done"></label>
+    <label class="f w6"><span>備註</span><input id="tkNote" placeholder="如：12A 座位、東門進場" autocomplete="off" enterkeyhint="done"></label>
     <label class="f w6 tkpriv" id="tkPrivBox" hidden><span class="ckl"><input type="checkbox" id="tkPriv"> 只有我看得到（不分享給一起去的朋友）</span></label>
     <div class="f w6"><span>截圖（電子票、QR Code）</span><div class="phgrid" id="tkPh"></div><input type="file" id="tkPhIn" accept="image/*" multiple hidden></div>
   </div>
@@ -1346,7 +1415,7 @@ details.ixtra>.fgrid{padding:0 0 12px}
     <div class="f w6" id="caCyBox"><span>幣別</span><div class="pyseg" id="caCy"></div></div>
     <label class="f w3"><span>換到多少</span><input class="num" id="caAmt" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
     <label class="f w3"><span>哪一天</span><select id="caDay"></select></label>
-    <label class="f w6"><span>備註</span><input id="caNote" placeholder="如：台灣銀行換匯、機場 ATM 提款" autocomplete="off" enterkeyhint="done"></label>
+    <label class="f w6"><span>備註</span><input id="caNote" placeholder="如：機場 ATM 提款" autocomplete="off" enterkeyhint="done"></label>
   </div>
   <div class="modal-actions"><button class="btn del" id="caDel">刪除</button><span class="sp"></span><button class="btn" id="caNo">取消</button><button class="btn pri" id="caYes">儲存</button></div>
 </div></div>
@@ -1357,7 +1426,7 @@ details.ixtra>.fgrid{padding:0 0 12px}
     <div class="f w6" id="gfToQ" hidden></div>
     <label class="f w6"><span>買什麼</span><input id="gfWhat" placeholder="如：莫札特巧克力" autocomplete="off" enterkeyhint="next"></label>
     <label class="f w3"><span>預算</span><input class="num" id="gfBud" inputmode="decimal" placeholder="0" data-money enterkeyhint="next"></label>
-    <label class="f w3"><span>備註</span><input id="gfNote" placeholder="如：機場買" autocomplete="off" enterkeyhint="done"></label>
+    <label class="f w3"><span>備註</span><input id="gfNote" placeholder="選填" autocomplete="off" enterkeyhint="done"></label>
   </div>
   <div class="modal-actions"><button class="btn del" id="gfDel">刪除</button><span class="sp"></span><button class="btn" id="gfNo">取消</button><button class="btn" id="gfMore">存好再加一個</button><button class="btn pri" id="gfYes">儲存</button></div>
 </div></div>
@@ -1565,7 +1634,7 @@ function paintWallet(){const t=cur();const es=walletEntries(t);const ti=todayInd
 let TK=null;
 function openTix(id){const t=cur();const k=id?TIX(t).find(x=>x.id===id):null;TK={id:k?k.id:uid(),ex:!!k,ph:(k&&k.ph||[]).filter(i=>PH.has(i)),nw:[]};
   $('#tkTitle').textContent=k?'修改票券':'新增票券';$('#tkName').value=k?k.name:'';$('#tkCode').value=k?k.code||'':'';$('#tkNote').value=k?k.note||'':'';
-  $('#tkDay').innerHTML=`<option value="-1">整趟都會用到</option>`+Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第 ${i+1} 天${dayDate(t,i)?'・'+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
+  $('#tkDay').innerHTML=`<option value="-1">整趟都用</option>`+Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?' '+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
   $('#tkDay').value=String(k?(k.day==null?-1:k.day):(todayIndex(t)>=0?todayIndex(t):-1));$('#tkPrivBox').hidden=!isShared(t);$('#tkPriv').checked=!!(k&&k.priv);$('#tkDel').hidden=!k;drawTkPh();$('#tixModal').hidden=false;if(!k)setTimeout(()=>$('#tkName').focus(),30);}
 function drawTkPh(){TK.ph=TK.ph.filter(id=>PH.has(id));$('#tkPh').innerHTML=TK.ph.map((id,i)=>`<div class="ph"><img src="${PH.get(id).d}" alt="" data-tkpv="${i}"><button type="button" class="rm" data-tkrm="${id}" title="刪掉這張">×</button></div>`).join('')+`<button type="button" class="ph add" id="tkPhAdd">${svg('plus')}<span>加截圖</span></button>`;
   $('#tkPhAdd').onclick=()=>$('#tkPhIn').click();$$('#tkPh [data-tkrm]').forEach(b=>b.onclick=()=>{TK.ph=TK.ph.filter(x=>x!==b.dataset.tkrm);drawTkPh();});
@@ -2128,7 +2197,7 @@ function paintMenu(){const row=(id,h,ic,t,sub)=>`<button class="mrow h-${h}" dat
     row('sample','rose','map','看範例旅程','一趟排好的京都行程，可以隨便點、隨便改')+
     `<div class="mrow h-plum mth"><span class="n">${svg('moon')}</span><span class="tx"><b>外觀</b><small>${THN[themeMode()]}${themeMode()==='auto'?'・現在是'+(isDark()?'深色':'淺色'):''}</small>
       <span class="seg thseg">${['auto','light','dark'].map(k=>`<button type="button" data-th="${k}" class="${themeMode()===k?'on':''}">${THN[k]}</button>`).join('')}</span></span></div>`;}
-const THN={auto:'跟著手機',light:'淺色',dark:'深色'};
+const THN={auto:'自動',light:'淺色',dark:'深色'};
 function themeMode(){try{return localStorage.getItem('travel-helper-theme')||'auto';}catch(e){return 'auto';}}
 function isDark(){const m=themeMode();return m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);}
 function applyTheme(){const d=isDark();document.documentElement.classList.toggle('dark',d);const mt=$('meta[name=theme-color]');if(mt)mt.setAttribute('content',d?'#141012':'#3F363A');}
@@ -2173,7 +2242,7 @@ function vTrips(){
       <span class="step">${svg(isShared(t)?'users':'plane')}</span>
       <span class="txt"><span class="ttl">${esc(t.name||'未命名旅程')}</span>
       <span class="st"><span>${esc(t.dest?t.dest+'・':'')}${esc(dateRange(t)).replace(/ － /,'<span class="nw"> － ').replace(/・(\d+ 天)$/,'</span><span class="nw">・$1</span>')}</span></span>
-      <span class="st">${modeTxt(t)?modeTxt(t)+'・':''}${t.items.length} 個行程・清單 ${done}／${t.todos.length}</span></span>
+      <span class="st"><span>${modeTxt(t)?'<span class="nw">'+modeTxt(t)+'・</span>':''}<span class="nw">${t.items.length} 個行程・</span><span class="nw">清單 ${done}／${t.todos.length}</span></span></span></span>
       <span class="go">›</span></button>`;
   };
   const st=t=>todayIndex(t)>=0?'now':(tripEnded(t)?'past':'soon');
@@ -2475,7 +2544,7 @@ function vPlan(){
     <div class="fgrid">
       <label class="f w4 req"><span>旅程名稱</span><input data-t="name" value="${esc(t.name)}" placeholder="如：京都賞楓五日"></label>
       <label class="f w2"><span>目的地</span><input data-t="dest" value="${esc(t.dest)}" placeholder="如：日本京都"></label>
-      <label class="f w2"><span>出發日</span><input type="date" data-t="start" value="${esc(t.start)}"></label>
+      <div class="f w4"><span>出發日 → 回程日</span><button type="button" class="dbtn" data-act="infoDates"><span class="dtx">${t.start?esc(rgText(t.start,isoAdd(t.start,dayCount(t)-1))):'選日期'}</span>${svg('cal')}</button></div>
       <label class="f w2"><span>天數</span><input type="number" min="1" max="60" inputmode="numeric" data-t="days" value="${esc(t.days)}" data-step></label>
       <label class="f w2"><span>當地幣別</span><select class="ccysel">${ccyOpts(t)}</select></label>
       <label class="f w2"><span>人數</span><input type="number" min="1" max="99" inputmode="numeric" data-t="ppl" value="${esc(t.ppl||'')}" placeholder="1" data-step></label>
@@ -2647,7 +2716,7 @@ function openItem(id,keep,plain){
   if(x&&plain)x=Object.assign({},x,plain);
   editId=id;editType=x?.type||(keep&&keep.type)||'spot';
   $('#iTitle').textContent=x?(inPk?'口袋名單':'修改行程'):(keep&&keep.day===-1?'加進口袋名單':'新增行程');
-  $('#iDay').innerHTML=`<option value="-1">口袋名單（還沒決定哪天）</option>`+Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?'・'+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
+  $('#iDay').innerHTML=`<option value="-1">口袋名單（還沒決定哪天）</option>`+Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?' '+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
   $('#iDay').value=String(inPk?-1:x?x.day:(keep&&keep.day!=null?keep.day:S.day));
   $('#iTime').value=x?.time||'';$('#iName').value=x?.name||'';$('#iPlace').value=x?.place||'';EML=x?.ml||'';paintMl();$('#iNote').value=x?.note||'';$('#iBk').value=x?.bk||'';
   $('#iEst').value=x&&num(x.est)?x.est:'';$('#iAct').value=x&&num(x.act)?x.act:'';$('#iNights').value=x&&num(x.nights)>1?Math.round(num(x.nights)):'';
@@ -2753,7 +2822,7 @@ function vBudget(){
       :`<div class="empty h-apricot">還沒有花費。</div>`}
     </div></div>
     <div class="sec h-lilac"><div class="sec-h">四、依天數${DL?`<span class="sp"></span><span class="pill">每天 ${money(t,DL)}</span>`:''}</div><div class="sec-b">
-      <label class="f dbrow"><span>每天預算</span><input class="num" id="dayBudIn" inputmode="decimal" value="${esc(t.dayBud||'')}" placeholder="${bud&&byDay.length?'自動 '+Math.round(bud/byDay.length).toLocaleString('en-US'):'0'}" data-money enterkeyhint="done"></label>
+      <label class="f dbrow"><span>每天預算</span><input class="num" id="dayBudIn" inputmode="decimal" value="${esc(t.dayBud||'')}" placeholder="${bud&&byDay.length?Math.round(bud/byDay.length).toLocaleString('en-US'):'0'}" data-money enterkeyhint="done"></label>
       ${tip(`不填的話，就用「總預算 ÷ 天數」${bud&&byDay.length?`（${money(t,Math.round(bud/byDay.length))}）`:''}。<br>某一天的實際花費（行程的實際花費＋隨手記帳）快到或超過每天預算時，記帳後會提醒妳，旅行中「今天」那條也會顯示今天花了多少。`)}
       ${overDays.length?`<div class="note h-ochre" style="margin-top:10px">${overDays.map(r=>`第 ${r.i+1} 天超過 ${money(t,r.act-DL)}`).join('、')}。</div>`:''}
       <div class="tbl" style="margin-top:10px"><table><thead><tr><th>天數</th><th class="r">筆數</th><th class="r">預估</th><th class="r">實際</th></tr></thead><tbody>
@@ -2795,7 +2864,7 @@ function vList(){
       ${total?moreBtn('list'):''}</span>
     </div>
     <div class="ckpis">${CATS.map(c=>{const xs=t.todos.filter(x=>CAT(x.cat).n===c.n);if(!xs.length)return '';const d=xs.filter(x=>x.done).length;return `<div class="ck h-${c.h} ${d===xs.length?'all':''}"><span>${c.n}</span><b>${d}／${xs.length}</b><i style="width:${Math.round(d/xs.length*100)}%"></i></div>`;}).join('')}${(()=>{const gs=GIFTS(t);if(!gs.length)return '';const d=gs.filter(g=>g.done).length;return `<button type="button" class="ck h-ochre ${d===gs.length?'all':''}" data-gjump><span>伴手禮 ›</span><b>${d}／${gs.length}</b><i style="width:${Math.round(d/gs.length*100)}%"></i></button>`;})()}</div>
-    <div class="addrow noprint"><input id="tdText" placeholder="要帶的東西或要做的事，按 Enter 新增" autocomplete="off" enterkeyhint="done"><select id="tdCat">${CATS.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="btn pri" id="tdAdd">${svg('plus')} 新增</button></div>
+    <div class="addrow noprint"><input id="tdText" placeholder="新增要帶的東西或待辦" autocomplete="off" enterkeyhint="done"><select id="tdCat">${CATS.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="btn pri" id="tdAdd">${svg('plus')} 新增</button></div>
     <div class="addmore noprint"><button class="btn add" data-act="preset">＋ 常用清單</button><button class="btn add" data-act="copyList">＋ 從別趟複製</button></div>
     ${total>=3?`<button class="btn mylist noprint" data-act="saveMyList">${svg('save')} 把這份存成「我的常用清單」</button>`:''}
     ${wxSuggHTML(t)}
@@ -3435,7 +3504,7 @@ const spN=t=>isShared(t)?(t.evMem||[]).length:0;
 const myPart=(t,rec,v)=>{v=num(v);const n=spN(t);return rec&&rec.sp&&n>1?Math.round(v/n*100)/100:v;};
 const myA=(t,x)=>myPart(t,x,x.act), myE=(t,e)=>myPart(t,e,e.amt);
 const expSum=(t,f)=>EXP(t).filter(f||(()=>true)).reduce((s,x)=>s+myE(t,x),0);
-const dayOpts=t=>Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?'・'+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
+const dayOpts=t=>Array.from({length:dayCount(t)},(_,i)=>`<option value="${i}">第${i+1}天${dayDate(t,i)?' '+(dayDate(t,i).getMonth()+1)+'/'+dayDate(t,i).getDate():''}</option>`).join('');
 const defDay=t=>{const ti=todayIndex(t);return ti>=0?ti:Math.min(S.day||0,dayCount(t)-1);};
 async function copyRaw(s,msg){
   try{await navigator.clipboard.writeText(s);toast(msg);}
@@ -4020,7 +4089,7 @@ document.addEventListener('keydown',e=>{
   const pri=[...card.querySelectorAll('.modal-actions .btn.pri')].find(b=>b.offsetParent);if(pri)pri.click();});
 /* 出發日＋天數 → 顯示日期範圍 */
 function rangeText(start,days){if(!start)return '選了出發日，就會顯示到哪天回來';const t={start,days};return '旅程：'+dateRange(t);}
-function paintTmRange(){$('#tmRange').textContent=rangeText($('#tmStart').value,$('#tmDays').value);}
+function paintTmRange(){$('#tmRange').textContent=rangeText($('#tmStart').value,$('#tmDays').value);if($('#tmDates'))paintTmDates();}
 function isoAdd(iso,n){const [y,m,d]=iso.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 function syncTmEnd(){const s0=$('#tmStart').value;const n=Math.max(1,parseInt($('#tmDays').value)||1);$('#tmEnd').value=s0?isoAdd(s0,n-1):'';if(s0)$('#tmEnd').min=s0;}
 ['input','change'].forEach(ev=>{$('#tmStart').addEventListener(ev,()=>{syncTmEnd();paintTmRange();});$('#tmDays').addEventListener(ev,()=>{syncTmEnd();paintTmRange();});});
@@ -4046,6 +4115,30 @@ function paintDRange(){const t=cur();$('#dRange').textContent=$('#dStart').value
 
 /* 手機返回手勢＝關掉最上面的彈出視窗 */
 const MODAL_CLOSE={tixModal:()=>tixCancel(),bulkModal:()=>bulkCancel(),bookModal:()=>closeBook(),itemModal:()=>closeItem(),modal:()=>$('#mNo').click(),shtModal:()=>$('#shtNo').click(),catModal:()=>$('#catNo').click(),dlModal:()=>$('#dlNo').click(),lkModal:()=>$('#lkNo').click(),pickModal:()=>$('#pkNo').click()};
+/* v53 範圍日曆：點出發日，再點回程日 */
+function rgText(a,b){if(!a)return '';const f=x=>{const [y,m,d]=x.split('-').map(Number);return `${m}/${d}（${WK[new Date(y,m-1,d).getDay()]}）`;};const n=b?Math.round((new Date(b)-new Date(a))/864e5)+1:1;return b&&b!==a?`${f(a)} → ${f(b)}・${n} 天`:`${f(a)}・1 天`;}
+const RG={s:'',e:'',y:0,m:0,cb:null,max:60};
+function openRange(a,b,cb){RG.s=a||'';RG.e=b||'';RG.cb=cb;const d=a?new Date(a):new Date();RG.y=d.getFullYear();RG.m=d.getMonth();if(a){const [y,m]=a.split('-').map(Number);RG.y=y;RG.m=m-1;}paintRange();$('#rgModal').hidden=false;}
+function rgIso(y,m,d){const x=new Date(y,m,d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function paintRange(){const y=RG.y,m=RG.m;$('#rgMon').textContent=`${y} 年 ${m+1} 月`;
+  const first=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate(),td=rgIso(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+  const lim=RG.s&&!RG.e?isoAdd(RG.s,RG.max-1):'';let h='';for(let i=0;i<first;i++)h+='<i></i>';
+  for(let d=1;d<=nd;d++){const k=rgIso(y,m,d);const c=[];if(RG.s&&k===RG.s)c.push('s');if(RG.e&&k===RG.e)c.push('e');if(RG.s&&!RG.e&&k===RG.s)c.push('e');if(RG.s&&RG.e&&k>RG.s&&k<RG.e)c.push('in');if(k===td)c.push('td');
+    h+=`<button type="button" data-rg="${k}" class="${c.join(' ')}"${lim&&k>lim?' disabled':''}><span>${d}</span></button>`;}
+  $('#rgGrid').innerHTML=h;$('#rgSum').textContent=RG.s?rgText(RG.s,RG.e||RG.s):'點出發日';$('#rgYes').disabled=!RG.s;}
+function rgDone(){$('#rgModal').hidden=true;const cb=RG.cb;RG.cb=null;if(cb)cb(RG.s,RG.e||RG.s);}
+$('#rgGrid').addEventListener('click',e=>{const b=e.target.closest('[data-rg]');if(!b||b.disabled)return;const k=b.dataset.rg;
+  if(!RG.s||RG.e||k<RG.s){RG.s=k;RG.e='';paintRange();$('#rgSum').textContent=rgText(k,k)+'　再點回程日';return;}
+  RG.e=k;paintRange();setTimeout(rgDone,320);});
+$('#rgPrev').onclick=()=>{RG.m--;if(RG.m<0){RG.m=11;RG.y--;}paintRange();};
+$('#rgNext').onclick=()=>{RG.m++;if(RG.m>11){RG.m=0;RG.y++;}paintRange();};
+$('#rgClr').onclick=()=>{RG.s='';RG.e='';paintRange();};
+$('#rgNo').onclick=()=>{RG.cb=null;$('#rgModal').hidden=true;};
+$('#rgYes').onclick=()=>{if(RG.s)rgDone();};
+{let sx=0;$('#rgGrid').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});$('#rgGrid').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)(dx<0?$('#rgNext'):$('#rgPrev')).click();});}
+$('#tmDates').insertAdjacentHTML('beforeend',svg('cal'));
+function paintTmDates(){const a=$('#tmStart').value,b=$('#tmEnd').value;$('#tmDatesTx').textContent=a?rgText(a,b||a):'選日期';$('#tmDates').classList.toggle('empty',!a);}
+$('#tmDates').addEventListener('click',()=>openRange($('#tmStart').value,$('#tmStart').value?$('#tmEnd').value:'',(a,b)=>{$('#tmStart').value=a;$('#tmEnd').value=b;$('#tmDays').value=Math.min(60,Math.round((new Date(b)-new Date(a))/864e5)+1);TM.autoDate=0;paintTmRange();paintTmDates();}));
 let MSTACK=[],MPOP=0;
 new MutationObserver(()=>{$$('.modal').forEach(m=>{const open=!m.hidden,i=MSTACK.indexOf(m.id);
   if(open&&i<0){MSTACK.push(m.id);try{history.pushState({tm:m.id},'');}catch(e){}}
@@ -4085,6 +4178,8 @@ const ACT={
   clearDone:()=>{const t=cur();const old=t.todos.slice();const d=old.filter(x=>x.done).length;
     t.todos=t.todos.filter(x=>!x.done);touch(t);vList();
     undoToast(`已清掉 ${d} 項`,()=>{t.todos=old;touch(t);if(S.view==='list')vList();});},
+  infoDates:()=>{const t=cur();openRange(t.start,t.start?isoAdd(t.start,dayCount(t)-1):'',(a,b)=>{const ch=a!==t.start;t.start=a;t.days=Math.min(60,Math.round((new Date(b)-new Date(a))/864e5)+1);
+    if(ch&&isShared(t))t.items.forEach(it=>{if(it.fz)shareItem(t,it);});touch(t);render();if(ch)schedShared(t);loadWx(t,true);});},
   infoEdit:()=>{INFO=cur().id;vPlan();},infoDone:()=>{const t=cur();if(!t.name){toast('請先填旅程名稱');return;}INFO=null;vPlan();},
   guideOff:()=>{const t=cur();t.guideOff=1;touch(t);vOv();},
   addExp:()=>openExp(null),fixTimes:()=>fixNameTimes(cur(),S.day),instOff:()=>{S.set.instOff=1;save();vTrips();},paste:()=>openPaste(),dupTrip:()=>openDup(),shareRO:()=>openShare(),sample:()=>openSample(),joinCloud:()=>openSettings(true),bkNow:()=>backup(),bkLater:()=>{S.bkNext=Date.now()+7*864e5;save();render();toast('好，下週再提醒妳');},
@@ -4223,7 +4318,7 @@ function searchAll(raw){const q=srNorm(raw).trim().split(' ').filter(Boolean);if
 function paintSearch(){const raw=$('#srIn').value;const multi=S.trips.length>1&&cur();
   $('#srScope').hidden=!multi;$$('#srScope [data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===SRSC));
   const q=srNorm(raw).trim().split(' ').filter(Boolean);
-  if(!q.length){$('#srRes').innerHTML=`<div class="srhint">打幾個字就會找出${SRSC==='cur'&&cur()?'這趟旅程':'所有旅程'}裡的行程、地點、備註、訂位代號、清單和花費。<br>可以用空白隔開多個字，例如「拉麵 晚餐」。</div>`;return;}
+  if(!q.length){$('#srRes').innerHTML=`<div class="srhint">可以找${SRSC==='cur'&&cur()?'這趟':'所有旅程'}的行程、地址、訂位代號、清單和花費。</div>`;return;}
   const rs=searchAll(raw);
   if(!rs.length){$('#srRes').innerHTML=`<div class="srhint">找不到「${esc(raw.trim())}」。${SRSC==='cur'&&S.trips.length>1?'可以切到「全部旅程」再找找看。':''}</div>`;return;}
   let last=null;
@@ -4281,7 +4376,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v52';let UPDAT=Date.now();
+const APP_VER='v53';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
@@ -4300,7 +4395,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-gjump]'))retur
 function dayRouteStops(t,i){const out=[];dayRows(t,i).forEach(x=>{const p=String((x.virt?x.src.place:x.place)||'').trim();if(p&&out[out.length-1]!==p)out.push(p);});return out;}
 function dayRouteUrl(st){return 'https://www.google.com/maps/dir/'+st.slice(0,10).map(encodeURIComponent).join('/')+'/';}
 function dayRouteBtn(t,i){const st=dayRouteStops(t,i);if(st.length<2)return '';
-  return `<a class="dayexp dayrt noprint" href="${dayRouteUrl(st)}" target="_blank" rel="noopener">${svg('route')}整天路線・${st.length>10?'前 10':st.length} 個地點<span class="sp"></span>Google 地圖 ›</a>`;}
+  return `<a class="dayexp dayrt noprint" href="${dayRouteUrl(st)}" target="_blank" rel="noopener">${svg('route')}<span class="nw">整天路線・${st.length>10?'前 10':st.length} 站</span><span class="sp"></span><span class="nw">Google 地圖 ›</span></a>`;}
 /* ---- 訂位確認信 ---- */
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function bkDates(t,s){const out=[];const y0=t.start?+t.start.slice(0,4):new Date().getFullYear();
