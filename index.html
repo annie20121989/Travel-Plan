@@ -1156,6 +1156,18 @@ html.dark .rggrid button:disabled{color:#5A5055}
   .dbtn{font-size:15px}
 }
 @media (max-width:360px){.sosr b{font-size:16px}.dlq button{font-size:13px}}
+
+/* v54 總覽膠囊 */
+.ovnav{position:sticky;top:var(--tbh,52px);z-index:40;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 2px 10px;margin:-6px -2px 10px;background:var(--bg)}
+.ovnav::-webkit-scrollbar{display:none}
+.ovp{flex:none;font:inherit;font-size:calc(14px + var(--fs-bump));font-weight:800;height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--c-bd);background:var(--card);color:var(--c-dk);cursor:pointer;white-space:nowrap;position:relative}
+.ovp::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.ovp.on{background:var(--c);border-color:var(--c);color:#fff}
+.ovsec{scroll-margin-top:calc(var(--tbh,52px) + 60px)}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:400px){.ovnav{gap:6px}.ovp{padding:0 12px;font-size:13.5px}}
+@media print{.ovnav{display:none}}
+@media (max-width:400px){#ovs-sum .card-head>.n{display:none}}
 </style>
 </head>
 <body>
@@ -2224,8 +2236,18 @@ function render(){
   if(!S.ordV)migrateOrder();
   if(S.view!=='trips'&&!cur())S.view='trips';
   renderNav();
-  ({trips:vTrips,ov:vOv,plan:vPlan,budget:vBudget,list:vList})[S.view]();
+  try{({trips:vTrips,ov:vOv,plan:vPlan,budget:vBudget,list:vList})[S.view]();RERR=0;}
+  catch(e){console.error(e);try{localStorage.setItem('travel-helper-err',JSON.stringify({at:Date.now(),v:S.view,m:String(e&&e.stack||e).slice(0,600)}));}catch(_){}
+    if(!RERR++&&S.view!=='trips'){setTimeout(render,300);return;}
+    $('#main').innerHTML=`<section class="card h-ochre"><div class="card-head"><span class="n">${svg('info')}</span><h2>這頁暫時打不開</h2></div><div class="rbtns"><button class="btn" data-go="trips">回旅程列表</button><button class="btn pri" onclick="location.reload()">重新整理</button></div></section>`;}
+  if(S.view==='ov')ovNavInit();
 }
+let RERR=0;
+function wakeFix(){const ae=document.activeElement;if(ae&&ae!==document.body&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&!ae.closest('.modal:not([hidden])'))ae.blur();
+  if(!$('#main').children.length)render();
+  const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);if(scrollY>mx)window.scrollTo(0,mx);else window.scrollTo(scrollX,scrollY);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(wakeFix,60);});
+window.addEventListener('pageshow',()=>setTimeout(wakeFix,60));
 function head(title,lead){
   return `<div class="head"><h1 class="title"><span class="logo">◆</span>${esc(title)}</h1><p class="lead">${lead}</p>
   <div class="dots"><i class="h-rose"></i><i class="h-apricot"></i><i class="h-ochre"></i><i class="h-moss"></i><i class="h-celadon"></i><i class="h-haze"></i><i class="h-lilac"></i></div></div>`;
@@ -2908,12 +2930,12 @@ function vOv(){
   const t=cur();const n=dayCount(t);const {est,act,bud}=sums(t);
   const done=t.todos.filter(x=>x.done).length, total=t.todos.length;const ti=todayIndex(t);
   const pct=v=>bud?Math.min(100,Math.round(v/bud*100)):0;
-  const W=wxFor(t);loadWx(t);const DC=departCard(t);
+  const W=wxFor(t);loadWx(t);
   const days=Array.from({length:n},(_,i)=>{const xs=dayRows(t,i);const cnt=dayItems(t,i).length;const w=W&&W[dayISO(t,i)];return `<div class="ovday h-${TRIP_HUES[i%8]}" data-gday="${i}"><div class="dl">第 ${i+1} 天<small>${i===ti?'今天・':''}${dayLabel(t,i)||cnt+' 個行程'}</small>${dayTitle(t,i)?`<small class="dtt">${esc(dayTitle(t,i))}</small>`:''}${w?`<span class="wx">${wxText(w)}</span>`:''}</div>
     <div class="its">${xs.length?xs.map(x=>x.virt?`<div class="ovr h-celadon v"><b class="ot">${x.virt==='out'?'早上':'晚上'}</b><i class="od"></i><span>${x.virt==='out'?'退房':'續住'}｜${esc(x.src.name)}</span></div>`:(()=>{const nt=x.time?'':nameTime(x.name);return `<div class="ovr h-${TYPE(x.type).h}"><b class="ot ${x.time?'':nt?'tg':'tn'}">${x.time?esc(x.time):nt?esc(nt):'－'}</b><i class="od"></i><span>${grpPill(x)}${esc(x.name)}</span></div>`;})()).join(''):'<span class="none">還沒排行程・點這裡加 ›</span>'}</div></div>`;}).join('');
-  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${modeTxt(t)?'　'+modeTxt(t)+'旅程':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+DC+catCard(t)+reviewCard(t)+(t.sample?'':guideCard(t))+`
-  <section class="card h-haze">
-    <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)&&!DC?`<span class="pill dot">${countdown(t)}</span>`:''}
+  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t)}${modeTxt(t)?'　<span class="nw">'+modeTxt(t)+'旅程</span>':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+reviewCard(t)+ovNav(t)+`
+  <section class="card h-haze ovsec" id="ovs-sum">
+    <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}
       <span class="hacts one noprint" ${t.items.length?'':'hidden'}>${moreBtn('ov')}</span></div>
     <div class="kpis">
       <div class="kpi h-apricot" data-go="plan" role="button"><span>行程 ›</span><b>${n} 天・${t.items.length} 個</b><div class="bar"><i style="width:${Math.round(Array.from({length:n},(_,i)=>dayItems(t,i).length?1:0).reduce((a,b)=>a+b,0)/n*100)}%"></i></div></div>
@@ -2922,20 +2944,22 @@ function vOv(){
       <div class="kpi h-lilac" data-go="list" role="button"><span>清單準備 ›</span><b>${done}／${total}</b><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
     </div>
   </section>
-  ${toolsCard(t)}
-  <section class="card h-apricot">
+  ${t.sample?'':guideCard(t)}
+  <section class="card h-apricot ovsec" id="ovs-day">
     <div class="card-head"><span class="n">${svg('plan')}</span><h2>每天行程一覽</h2>
       ${t.items.length?`<span class="hacts one noprint">${moreBtn('ovday')}</span>`:''}</div>
     ${days}
     ${tip('點某一天就會跳到那天的行程。「分享給家人」會做一個只能看的連結（含 QR Code），家人不用裝 App 就能看行程和地圖，看不到花費和清單。「旅遊手冊」會把每天的行程、交通、訂位代號、照片、地點 QR Code、預算和清單排成一本，可以列印或存成 PDF 帶著走（按「存成 PDF」再選「儲存到檔案」就能放進 iCloud）。「一張圖總整理」會把行程、每個地點的 Google 地圖 QR Code、預算和還沒準備的清單放在同一張圖，方便傳給自己或朋友。「行事曆」會把整趟行程加到手機行事曆，出發前一天晚上 8 點還會提醒妳檢查行李。')}
   </section>
-  ${mapStops(t).length?`<section class="card h-moss">
+  ${catCard(t).replace('<section class="','<section class="ovsec ')}
+  ${mapStops(t).length?`<section class="card h-moss ovsec" id="ovs-map">
     <div class="card-head"><span class="n">${svg('map')}</span><h2>路線插畫地圖</h2>
       <span class="hacts noprint">${albumIds(t).length?`<button class="btn soft" data-act="mapImg">${svg('image')}存成旅遊札記</button>`:`<button class="btn ic" data-act="mapImg" title="存成圖片" aria-label="存成圖片">${svg('image')}</button>`}</span></div>
     <img class="mapimg" src="${mapImg(t)}" alt="路線插畫地圖">
     ${tip('照每天的順序，把行程畫成一張手繪風的路線圖，圈圈裡的數字是當天第幾站。行程有放照片的，會變成一張小拍立得貼在那一站旁邊，像旅遊札記一樣。按「存成圖片」可以傳給朋友，或當成手機桌布。')}
   </section>`:''}
-  ${albumCard(t)}`;
+  ${toolsCard(t).replace('<section class="','<section id="ovs-tool" class="ovsec ')}
+  ${albumCard(t).replace('<section class="','<section id="ovs-alb" class="ovsec ')}`;
   $$('[data-gday]').forEach(el=>el.onclick=()=>{S.day=+el.dataset.gday;go('plan');});
 }
 
@@ -4115,6 +4139,26 @@ function paintDRange(){const t=cur();$('#dRange').textContent=$('#dStart').value
 
 /* 手機返回手勢＝關掉最上面的彈出視窗 */
 const MODAL_CLOSE={tixModal:()=>tixCancel(),bulkModal:()=>bulkCancel(),bookModal:()=>closeBook(),itemModal:()=>closeItem(),modal:()=>$('#mNo').click(),shtModal:()=>$('#shtNo').click(),catModal:()=>$('#catNo').click(),dlModal:()=>$('#dlNo').click(),lkModal:()=>$('#lkNo').click(),pickModal:()=>$('#pkNo').click()};
+
+/* v54 總覽膠囊導覽 */
+const ovSec=k=>k==='cat'?$('#catCard'):$('#ovs-'+k);
+const OVN=[['sum','總覽','haze'],['day','每天','apricot'],['cat','重點','lilac'],['map','地圖','moss'],['tool','小工具','plum'],['alb','相簿','rose']];
+function ovNav(t){return `<nav class="ovnav noprint" id="ovNav" aria-label="總覽區塊">${OVN.map(([k,n,h])=>`<button type="button" class="ovp h-${h}" data-ovs="${k}">${n}</button>`).join('')}</nav>`;}
+function ovNavInit(){const nav=$('#ovNav');if(!nav)return;
+  nav.querySelectorAll('[data-ovs]').forEach(b=>{if(!ovSec(b.dataset.ovs))b.remove();});
+  const tb=document.querySelector('.topbar');document.documentElement.style.setProperty('--tbh',(tb?tb.getBoundingClientRect().height:0)+'px');ovNavMark();}
+function ovNavMark(){const nav=$('#ovNav');if(!nav||S.view!=='ov')return;const y=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||0)+nav.offsetHeight+20;
+  let on=null;nav.querySelectorAll('[data-ovs]').forEach(b=>{const sec=ovSec(b.dataset.ovs);if(sec&&sec.getBoundingClientRect().top<=y)on=b;});
+  if(!on)on=nav.querySelector('[data-ovs]');
+  if((innerHeight+scrollY)>=document.documentElement.scrollHeight-4){const l=[...nav.querySelectorAll('[data-ovs]')].pop();if(l)on=l;}
+  nav.querySelectorAll('[data-ovs]').forEach(b=>b.classList.toggle('on',b===on));
+  if(on&&!OVJ){const r=on.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(r.left<nr.left||r.right>nr.right)nav.scrollTo({left:on.offsetLeft-12,behavior:'smooth'});}}
+let OVJ=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ovs]');if(!b)return;const sec=ovSec(b.dataset.ovs);if(!sec)return;
+  const nav=$('#ovNav');const off=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||0)+(nav?nav.offsetHeight:0)+8;
+  OVJ=1;nav.querySelectorAll('[data-ovs]').forEach(x=>x.classList.toggle('on',x===b));
+  window.scrollTo({top:Math.max(0,scrollY+sec.getBoundingClientRect().top-off),behavior:'smooth'});setTimeout(()=>{OVJ=0;},700);});
+window.addEventListener('scroll',()=>{if(!OVJ)ovNavMark();},{passive:true});
 /* v53 範圍日曆：點出發日，再點回程日 */
 function rgText(a,b){if(!a)return '';const f=x=>{const [y,m,d]=x.split('-').map(Number);return `${m}/${d}（${WK[new Date(y,m-1,d).getDay()]}）`;};const n=b?Math.round((new Date(b)-new Date(a))/864e5)+1:1;return b&&b!==a?`${f(a)} → ${f(b)}・${n} 天`:`${f(a)}・1 天`;}
 const RG={s:'',e:'',y:0,m:0,cb:null,max:60};
@@ -4376,7 +4420,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v53';let UPDAT=Date.now();
+const APP_VER='v54';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
