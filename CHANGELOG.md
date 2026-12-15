@@ -10,6 +10,7 @@
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v55 | 2026-12-15 | （上線後補） | 全盤檢查 6 個排版問題＋10 個新功能 |
 | v54 | 2026-12-15 | bbb5bff | 總覽膠囊導覽、整趟總覽放最上面、修空白畫面 |
 | v53 | 2026-12-15 | 03590f7 | 小螢幕不截字、出發回程範圍日曆 |
 | v52 | 2026-12-15 | 1b60244 | 配合分帳 v63：只列出自己的分帳活動 |
@@ -33,6 +34,41 @@
 | v34 | 2026-12-07 | `ed18d80` | 修旅遊手冊「關閉」沒反應 |
 | v33 | 2026-12-07 | `e797b87` | 住宿晚數同步到分帳小幫手 |
 | v32 | 2026-12-07 | `b60465c` | 跟朋友旅程與分帳小幫手同步更穩 |
+
+## v55（2026/12/15）全盤檢查：6 個排版問題＋10 個新功能
+
+**排版修好**
+- 總覽最上面的日期不會斷成奇怪的兩行。
+- 行程卡片的地點圖示不會跑到字中間。
+- 「這天的主題」輸入框會跟著字長高，長主題整句都看得到。
+- 每天行程一覽：主題改放在右邊，跟行程同一欄，不會擠成很窄一條。
+- iPhone SE 這種小螢幕：時間欄再縮窄，金額換到下一行，名稱有更多空間。
+- 小螢幕上「旅程總覽」的圖示回來了，倒數改成短字（倒數 N 天／旅行中・第 N 天）。
+
+**新功能**
+1. 行程頁往下滑，上面的「第 1 天、第 2 天…」會固定住，隨時可以換天。
+2. 複製整趟旅程也改用日曆：點出發日，回程日自動照天數算好。
+3. 不再跳出「記得備份」的提醒框，改成右上角「設定」有紅點，設定裡的備份那一行會寫「好久沒備份了」。有開雲端同步就不會出現。
+4. 旅行中打開 App 直接到「行程」的今天，並捲到下一個行程；離開超過 3 小時再回來也一樣。
+5. 預算頁多了圖表：各類型花費比例條，和每天花費長條圖（有虛線標每天預算）。
+6. 匯出 Excel：總覽和預算的「⋯」裡有「匯出 Excel」，一個檔三張表：行程、花費、清單。
+7. 出發超過兩週的旅程，天氣先顯示「去年」同一天的天氣，讓你知道大概要帶什麼衣服；兩週內就換成真的預報。
+8. 清單出發前提醒：每一項右邊可以設「前 7 天／前 3 天／前 1 天／當天」，換外幣、網卡、保險、線上報到等會自動猜好。時間到了總覽會出現「該準備了」，下載的行事曆檔也會有提醒。
+9. 行程可以標「必去」或「備案」：備案的卡片是虛線框，一眼分得出來。
+10. 離我最近：旅行中在今天的卡片按「附近」（或行程頁「⋯」→ 離我最近），用手機定位把今天還沒去的地點和口袋名單照距離排好，一鍵導航。第一次會問能不能用定位。
+- 配合分帳小幫手後端 V26：在分帳輸入過擁有者碼的手機，旅遊小幫手挑分帳活動時也看得到全部活動；朋友照舊只看到自己參加的。
+
+**給開發者**
+- 排版：ov lead 日期用 `.nw` 分段；`.tl .it .mt .pl` inline-flex；day title 改 `<textarea class="dtitle" rows="1" data-dtitle>`，`dtFit(el)` 自動高度（render 後、resize、fonts.ready 都會重算，換行字元會被拿掉，Enter = blur）；ovday 主題 `<b class="odt">` 放右欄；≤360 `--tw:42px`、`.cost` 換到第 3 欄下一列；`cdShort(t)`。
+- U1 `.card>.daybar` sticky（top = `--tbh`，render 一定會設）。U2 #dupModal 用 #dDates 按鈕 + 隱藏 #dStart，`RG.fix = 天數`（點一下 s、e = isoAdd(s,fix-1)、自動關閉），`paintDRange()`；rgDone／rgNo／tmDates／infoDates 都會把 RG.fix 清 0。
+- U3 `needBk()`（≥8 行程＋清單、沒開雲端、超過 7 天沒備份）；`bkNote()` 回傳 ''；#cdot 加 `err`；設定選單備份列 `.bkw`。U4 `toToday()`（開機沒有 hash／?trip 時先跑），`HIDAT` 隱藏超過 3 小時回來就 go('plan')。
+- U5 `typeChart(t,rows)`（.bchart .stack .blg）、`dayChart(t,rows,DL)`（.dbars .db，虛線 = 每天預算）。U6 `xlsxSheets(t)` → `xlsxBlob()`（自製 zip store + crc32，inlineStr）→ `exportXlsx(t)`（手機走分享、電腦下載），ACT.xlsx，sheet 項目在 ov／bud。
+- U7 `wxWindow(t)`：開始日 >15 天且 ≤330 天回傳 `[start,end,1]` → `loadWx` 打 archive-api.open-meteo.com 去年同日期（2/29 → 2/28），快取帶 `clim:1`，`wxText` 加「去年 」。
+- U8 todo `x.due`（出發前幾天，-1 = 不提醒，沒設就用 `DUEK` 關鍵字猜）；`dueOf/dueDate/isDue/dueTxt`；清單列 `[data-due]` 依 7→3→1→0→-1 循環；`dueLine(t)` 放在 #ovs-sum；`icsText` 為到期 todo 加 09:00 VEVENT。
+- U9 item `tag`：'must'｜'alt'｜''，modal #iTag（`ITAG`、`paintTag()`，openItem 在 ISNAP 前設好，formData 帶 tag）；卡片 `tagPill`，`.it.alt` 虛線；Excel 行程表有「標籤」欄。tag 是私人欄位，不同步到分帳。
+- U10 #nearModal：`nearPool(t)`（今天還沒過時間、非住宿、有地點的行程＋口袋名單）、`geoPlace`（先用 `llFromUrl(it.ml)`，再 Nominatim，每次間隔 1.1 秒，結果存 localStorage `travel-helper-geo`）、`kmBetween`、`paintNear`（Google Maps dir 連結，<1.5km 走路）。今天橫幅 `[data-act=near]`。
+- 分帳 V26：`splitInfo()` 有 localStorage `split-gas-v3-ok` 時帶 `info.ok`（分帳擁有者碼），sync 會回全部 events 與 `r.owner`。旅遊沒有呼叫 deleteEvent，不受「只有建立者能刪」影響。
+- 測試：t102（60 項，393/320：該準備了、提醒循環、ICS、標籤、sticky、主題長高、圖表、Excel 用 openpyxl 開、複製日曆、去年天氣、開到今天、紅點、離我最近），已加進 full41.sh。t97 的 qchips `ycut` 是按鈕放大點擊區（::after）造成的誤報，v54 就有，字沒有被切。
 
 ## v54（2026/12/15）總覽改版
 
