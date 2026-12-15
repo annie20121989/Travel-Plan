@@ -1843,7 +1843,7 @@ function toolsCard(t){if(VIEW)return '';const tz=tripTz(t);const home=tz==='Asia
       <button type="button" class="tool h-haze" data-act="drv"><span class="ic">${svg('car')}</span><b>給司機看</b><small>大字地址</small></button>
       <button type="button" class="tool h-rose" data-act="sos"><span class="ic">${svg('phone')}</span><b>緊急資訊</b><small>報警救護</small></button>
       <button type="button" class="tool h-lilac" data-act="goPocket"><span class="ic">${svg('bag')}</span><b>口袋名單</b><small>${np?np+' 個':'想去的'}</small></button>
-      ${NATV?`<button type="button" class="tool h-apricot" data-act="split"><span class="ic">${svg('split')}</span><b>分帳</b><small>${isShared(t)?esc(t.evName||'分帳活動'):NATV&&SM(t).length?sxTile(t):'誰付誰還'}</small></button>`:''}
+      
     </div>${hasRate(t)?`<div class="tcalc today h-sage" style="margin:10px 0 0;border-left-width:1px"><span class="calc"><label class="cf"><span>${esc(t.cur||'')}</span><input data-calc inputmode="decimal" placeholder="當地金額" aria-label="換算台幣" enterkeyhint="done"></label><b data-calco>≈ NT$0</b></span></div>`:''}</section>`;}
 setInterval(()=>{$$('[data-tzc]').forEach(el=>{el.textContent=tzClock(el.dataset.tzc);});},20000);
 async function setTzPick(){const t=cur();const g=tzGuess(t);const zs=[...new Set([g,...Object.keys(TZ_NAMES)].filter(Boolean))];
@@ -4810,7 +4810,7 @@ document.addEventListener('click',e=>{
   const dl=e.target.closest('[data-del]');if(dl){delTripUndo(dl.dataset.del);return;}
   const sw=e.target.closest('.swp.open');if(sw&&e.target.closest('[data-open]')){swClose();return;}
   if(Date.now()-SWT<350&&e.target.closest('[data-open]'))return;
-  const o=e.target.closest('[data-open]');if(o){S.cur=o.dataset.open;const t=cur();const ti=todayIndex(t);S.day=ti>=0?ti:0;SORT=false;go(ti>=0?'plan':'ov');if(isShared(t))syncShared(t,true);}
+  const o=e.target.closest('[data-open]');if(o){S.cur=o.dataset.open;const t=cur();const ti=todayIndex(t);S.day=ti>=0?ti:0;SORT=false;go('ov');if(isShared(t))syncShared(t,true);}
 });
 $('#brand').onclick=()=>go('trips');
 $('#menuBtn').onclick=()=>openMenu();
@@ -4991,7 +4991,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v59';let UPDAT=Date.now();
+const APP_VER='v60';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
