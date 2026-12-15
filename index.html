@@ -542,6 +542,7 @@ button.ck{font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
 .chips.g3 .chip,.whogrid .chip{min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;height:calc(40px + var(--fs-bump))}
 .whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .joinrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.joinrow .btn.x{flex:0 1 auto;min-width:0;white-space:normal;text-align:left;line-height:1.35}.joinrow .btn.pri{flex:none}
 #setModal.joinonly #sCloudBox,#setModal.joinonly #sYes,#setModal.joinonly #sStatus{display:none}
 #setModal:not(.joinonly) #sOwn{visibility:hidden}
 #sJoin{min-height:84px;resize:vertical}
@@ -1036,8 +1037,11 @@ details.tip>div{background:color-mix(in srgb,var(--c-tt) 55%,var(--card));border
 /* 今天卡片精簡 */
 .today{padding:12px 14px;gap:8px 10px}
 .today .tx b{font-size:calc(15px + var(--fs-bump))}
-.today .tact{display:flex;gap:8px;flex-wrap:wrap;width:100%}
-.today .tact .btn{flex:1 1 0;justify-content:center;height:40px;min-width:0}
+.today .tact{display:grid;gap:8px;width:100%;grid-template-columns:repeat(var(--tn,4),minmax(0,1fr))}
+.today .tact .btn{justify-content:center;height:42px;min-width:0;padding:0 6px;white-space:nowrap;gap:4px}
+.today .tact .btn.pri{grid-column:1/-1}
+@media (max-width:440px){.today .tact[style*="--tn:4"] .btn:not(.pri) .ico{display:none}}
+@media (max-width:380px){.today .tact[style*="--tn:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}.today .tact[style*="--tn:4"] .btn:not(.pri) .ico{display:inline-block}}
 .today .lateln{font-size:calc(13px + var(--fs-bump));color:var(--mute)}
 /* 行程重點：一排小格 */
 .kgrid,.kgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
@@ -3301,7 +3305,7 @@ function todayBanner(t,withGo){
   const L=dayLim(t),a=dayAct(t,ti);const sb=L?`<span class="tdb ${a>L?'over':a>=L*.8?'near':''}"><span>今天已花 ${money(t,a)}／${money(t,L)}${a>L?`・超過 ${money(t,a-L)}`:''}</span><i><em style="width:${Math.min(100,Math.round(a/L*100))}%"></em></i></span>`:'';
   const calc0=hasRate(t)&&!VIEW?`<span class="calc"><label class="cf"><span>${esc(t.cur||'')}</span><input data-calc inputmode="decimal" placeholder="當地金額" aria-label="換算台幣" enterkeyhint="done"></label><b data-calco>≈ NT$0</b></span>`:'';
   return `<div class="today h-sage"><div class="tx"><b>今天・第 ${ti+1} 天</b><span>${nx?`下一個 ${esc(nx.time)} ${esc(nx.name)}・<b class="cd ${cdCls(nx.time)}" data-cd="${esc(nx.time)}">${cdText(nx.time)}</b>`:dayItems(t,ti).length?'今天排好的行程都走完了，好好休息！':'今天還沒有排行程'}</span>${(()=>{if(VIEW)return '';const lt=lateItem(t);return lt?`<span class="lateln">「${esc(lt.name)}」${cdText(lt.time)}</span>`:'';})()}${sb}${VIEW?'':cashLine(t)}</div>
-    <div class="tact">${withGo?`<button class="btn" data-go="plan">今天行程</button>`:''}${(()=>{if(VIEW)return '';const tg=lateItem(t)||nx;return tg?`<button class="btn soft h-ochre" data-delay="${tg.id}">${svg('clock')}延後</button>`:'';})()}${VIEW?'':`<button class="btn" data-act="near">${svg('pin')}附近</button>`}${VIEW?'':`<button class="btn" data-act="addExp">${svg('plus')}記花費</button>`}${nx&&!nx.lk&&(nx.place||nx.name)?`<a class="btn pri" href="${navUrl(nx.place||[nx.name,t.dest].filter(Boolean).join(' '))}" target="_blank" rel="noopener">${svg('nav')}導航</a>`:''}</div></div>`;
+    ${(()=>{const bs=[(withGo?`<button class="btn" data-go="plan">今天行程</button>`:''),((()=>{if(VIEW)return '';const tg=lateItem(t)||nx;return tg?`<button class="btn soft h-ochre" data-delay="${tg.id}">${svg('clock')}延後</button>`:'';})()),(VIEW?'':`<button class="btn" data-act="near">${svg('pin')}附近</button>`),(VIEW?'':`<button class="btn" data-act="addExp">${svg('plus')}記花費</button>`),(nx&&!nx.lk&&(nx.place||nx.name)?`<a class="btn pri" href="${navUrl(nx.place||[nx.name,t.dest].filter(Boolean).join(' '))}" target="_blank" rel="noopener">${svg('nav')}導航</a>`:'')].filter(Boolean);const n=bs.filter(x=>!/class="btn pri"/.test(x)).length;return `<div class="tact" style="--tn:${Math.max(1,n)}">${bs.join('')}</div>`;})()}</div>`;
 }
 
 /* ---- 加到行事曆（.ics） ---- */
@@ -4991,7 +4995,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v60';let UPDAT=Date.now();
+const APP_VER='v61';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
