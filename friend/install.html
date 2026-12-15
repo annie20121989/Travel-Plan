@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="UTF-8"><title>旅遊小幫手 怎麼開始用</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#3A3236;font-size:11.5pt;line-height:1.75;margin:0}
+h1{font-size:22pt;margin:0 0 4px;letter-spacing:.03em}h1 .d{color:#B0868E;font-size:.7em;margin-right:8px}
+.lead{color:#7D7176;margin:0 0 6px}
+.stripe{height:4px;background:linear-gradient(90deg,#B0868E 0 12.5%,#D09A80 0 25%,#C9A063 0 37.5%,#9AA77E 0 50%,#86A08C 0 62.5%,#7FA5A3 0 75%,#8C9DB4 0 87.5%,#A497BC 0);border-radius:4px;margin:10px 0 16px}
+h2{font-size:14.5pt;margin:22px 0 8px;padding:6px 12px;border-radius:10px;background:var(--tt);color:var(--dk);border-left:5px solid var(--c);break-after:avoid}
+.s1{--c:#B0868E;--dk:#8C6870;--tt:#F6ECEE}.s2{--c:#D09A80;--dk:#9A6450;--tt:#FBF0EA}.s3{--c:#A497BC;--dk:#6A5A86;--tt:#F4F1F8}.s4{--c:#7FA5A3;--dk:#456E6B;--tt:#ECF4F3}.s5{--c:#9AA77E;--dk:#5E6B45;--tt:#F2F5EB}.s6{--c:#8C9DB4;--dk:#4D5D72;--tt:#EEF2F7}
+ol,ul{margin:4px 0 8px;padding-left:22px}li{margin:3px 0}
+code{background:#F3EDEE;border-radius:5px;padding:1px 6px;font-size:.92em}
+.note{border:1px solid #EADBBF;background:#FBF5EA;border-left:4px solid #C9A063;border-radius:10px;padding:8px 12px;margin:8px 0;color:#7A5A25;break-inside:avoid}
+.ok{border-color:#CDDFD2;background:#EEF4F0;border-left-color:#86A08C;color:#4F6A57}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:10.5pt}td,th{border:1px solid #E4DCDD;padding:5px 8px;text-align:left;vertical-align:top}th{background:#FAF7F8}
+.k{font-weight:800}
+.man{border-color:#DDD5E8;background:#F4F1F8;border-left-color:#A497BC;color:#6A5A86}.man a{color:#6A5A86;font-weight:800}
+.k{break-after:avoid;page-break-after:avoid}h2{break-after:avoid}
+</style></head><body>
+<h1><span class="d">◆</span>旅遊小幫手 怎麼開始用</h1>
+<p class="lead">排每天行程、記花費、準備行李清單的 App。手機、電腦都能用，沒網路也能看。</p>
+<div class="stripe"></div>
+<h2 class="s1">一、打開網址</h2>
+<p>用手機打開朋友傳給你的網址（就是這一頁網址去掉最後的 <code>install.html</code>）。<b>不用註冊、不用安裝、不用架網站。</b></p>
+<div class="note ok">你的旅程只存在你自己的手機裡，別人看不到；分享這個網址的人也看不到。</div>
+<h2 class="s2">二、手機加到主畫面</h2>
+<ul><li><b>iPhone</b>：用 <b>Safari</b> 打開網址 → 下面的「分享」按鈕 →「加入主畫面」→「加入」。</li>
+<li><b>Android</b>：用 Chrome 打開網址 → 右上角「⋮」→「加到主畫面」或「安裝應用程式」。</li></ul>
+<p>之後從主畫面的圖示打開，就像一般 App 一樣，沒網路也能看行程和清單。</p>
+<div class="note">iPhone 一定要用 Safari 加。用 LINE 裡的瀏覽器打開的不能加到主畫面：先按右下角「⋯」→「用預設瀏覽器開啟」。</div>
+<h2 class="s3">三、會自動更新</h2>
+<p>有新版本時，打開 App 上面會出現「有新版本了，點這裡更新」，點一下就好，資料不會不見。</p>
+<p><b>以前用安裝包、自己架網站的人</b>：在舊的 App「設定」→「備份到檔案」，再到新網址的 App「設定」→「從備份還原」，選剛剛的檔案，資料就搬過來了。有設雲端的話更簡單：新 App「設定」→「雲端同步」填一樣的網址和密碼就好。</p>
+<h2 class="s4">四、跟一起去的人共用（雲端同步）</h2>
+<p>想讓一起去的人（另一半、家人、朋友，幾個人都可以）看到同一份旅程、都能改，就要設定「雲端」：用你們自己的 Google 試算表當作存放的地方，一個人設好以後，按「傳邀請」給大家，點一下就加入，每支手機都會互相同步。只有一個人用的話，這步可以跳過（但建議還是設，換手機時資料不會不見）。</p>
+<p class="k">A. 建立雲端（只要一個人做一次）</p>
+<ol>
+<li>到 Google 雲端硬碟新增一個 Google 試算表，取名「旅遊小幫手雲端」。</li>
+<li>上面選單「擴充功能」→「Apps Script」。</li>
+<li>把編輯器裡原本的字全部刪掉，打開 <a href="Code.gs.txt">雲端程式碼</a>（點了會打開一頁文字），全部複製貼上。</li>
+<li>找到第 3 行 <code>const SYNC_KEY = '改成你自己的密碼';</code>，把引號裡面改成你們自己想的密碼（例如 <code>'tokyo2027trip'</code>）。<b>不要用銀行或信箱的密碼。</b>按上面的磁碟圖示存檔。</li>
+<li>右上角「部署」→「新增部署作業」→ 左邊齒輪選「網頁應用程式」：
+  <ul><li>執行身分：<b>我</b></li><li>誰可以存取：<b>所有人</b></li></ul>
+  按「部署」。</li>
+<li>第一次會要求授權：按「授予存取權」→ 選你的 Google 帳號 → 如果出現「Google 尚未驗證這個應用程式」，按「進階」→「前往 旅遊小幫手雲端（不安全）」→「允許」。這是因為這是你自己寫的程式，沒有送 Google 審查，放心按。</li>
+<li>複製「網頁應用程式」的網址（結尾是 <code>/exec</code>）。</li>
+</ol>
+<p class="k">B. 第一支手機：填網址和密碼</p>
+<ol>
+<li>打開旅遊小幫手 → 右上角「設定」→「雲端同步」。</li>
+<li>在「或是：自己設定雲端」貼上剛剛的網址，密碼填第 4 步設的密碼 → 按「儲存並同步」。</li>
+</ol>
+<p class="k">C. 邀請一起去的人（不用再打網址和密碼）</p>
+<ol>
+<li>第一支手機設好以後，同一個畫面會出現「邀請一起去的人」→ 按「傳邀請」，用 LINE 傳給對方（或按「顯示 QR Code」讓對方用相機掃）。</li>
+<li>對方點連結 → 跳出「加入一起用的雲端？」→ 按「加入」，旅程就會出現在他的手機。</li>
+<li>如果對方的 App 已經加到主畫面：從主畫面打開 App → 首頁「加入對方的旅程」（或「設定」→「雲端同步」）→ 把整段邀請訊息貼上 → 按「加入」。</li>
+</ol>
+<div class="note">iPhone 小提醒：在 Safari 加入以後，如果再「加入主畫面」，主畫面的 App 是另一個空間，要在主畫面的 App 裡再貼一次邀請。建議先加到主畫面，再從主畫面的 App 貼邀請。<br>邀請裡有你們的同步密碼，只傳給一起規劃的人。</div>
+<div class="note ok">設好之後：打開 App 時會同步，改完 2、3 秒就會傳上去；對方打開 App 時、或開著的時候大約每 1 分鐘會收到。行程、預算、清單、照片都會同步。右上角「設定」按鈕旁的小圓點是綠色就表示同步正常。</div>
+<div class="note">好幾個人同時改也沒關係：一個改時間、一個改備註，兩個都會留下；一個加行程、一個勾清單，也都會合在一起。只有兩個人同時改<b>同一筆的同一個欄位</b>（例如都改了美泉宮的時間），才會留下比較晚存的那一個。<br><b>注意</b>：同一個雲端裡的旅程、預算、清單，加入的人都看得到、都能改。自己私人的旅程請用另一個雲端。</div>
+
+
+<h2 class="s5">五、開始用</h2>
+<div class="note man">每個畫面怎麼用、有截圖的完整說明：<a href="manual.html">旅遊小幫手 使用手冊</a></div>
+<ul><li><b>新增旅程</b>：首頁「新增旅程」，填名稱、目的地、出發日。也可以先點「看範例旅程」看看長什麼樣子。</li>
+<li><b>排行程</b>：「行程」頁按「新增行程」，填時間、名稱、地點。</li>
+<li><b>預算</b>：設總預算和每天預算，旅行中記花費。</li>
+<li><b>清單</b>：「＋ 常用清單」一次加入常帶的東西，每一項可以設出發前幾天提醒。</li></ul>
+<h2 class="s6">六、常見問題</h2>
+<p class="k">資料存在哪裡？</p><p>存在你的手機（或電腦）的瀏覽器裡；設了雲端的話，也會存一份在你自己的 Google 試算表。網址上只有程式，沒有任何人的資料。</p>
+<p class="k">換手機怎麼辦？</p><p>有設雲端：舊手機「設定」→「雲端同步」→「傳邀請」傳給自己，新手機點連結加入。沒設雲端：舊手機「備份到檔案」，新手機「從備份還原」。</p>
+<p class="k">很久沒備份會怎樣？</p><p>沒設雲端又很久沒備份時，右上角「設定」會出現紅點，提醒你備份。</p>
+<p class="k">雲端顯示「同步密碼不對」？</p><p>App 裡填的密碼要跟雲端程式第 3 行引號裡的一模一樣（大小寫也要一樣）。</p>
+<p style="color:#7D7176;font-size:9.5pt;margin-top:18px">版本 v56</p>
+</body></html>

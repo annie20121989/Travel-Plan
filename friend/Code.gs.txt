@@ -1,0 +1,118 @@
+// ===== 旅遊小幫手 雲端（Google 試算表）=====
+// 1. 把下面的密碼改成你自己想的（不要用銀行密碼），App 的「雲端」設定要填一樣的。
+const SYNC_KEY = '改成你自己的密碼';
+
+const SHEET_NAME = 'trips';
+const CHUNK = 45000; // 試算表一格最多 5 萬字，長的旅程拆成好幾格
+
+function doPost(e) {
+  try {
+    const req = JSON.parse(e.postData.contents);
+    if (!SYNC_KEY || SYNC_KEY === '改成你自己的密碼') return out({ ok: false, error: 'Code.gs 裡還沒設定密碼' });
+    if (req.key !== SYNC_KEY) return out({ ok: false, error: '同步密碼不對' });
+    if (req.fn === 'sync') return out({ ok: true, data: sync_(req.args[0] || 0, req.args[1] || []) });
+    if (req.fn === 'share') return out({ ok: true, data: share_(String(req.args[0] || ''), String(req.args[1] || '')) });
+    return out({ ok: false, error: '不認得的指令' });
+  } catch (err) {
+    return out({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function doGet(e) {
+  const tok = e && e.parameter && e.parameter.s;
+  if (tok) {
+    // 家人分享連結：只回傳這一趟「只能看」的行程，不需要密碼
+    const row = shareFind_(String(tok));
+    if (!row) return out({ ok: false, error: 'gone' });
+    return out({ ok: true, data: { u: row.u, json: row.json } });
+  }
+  return out({ ok: true, data: '旅遊小幫手雲端正常運作中' });
+}
+
+// ===== 家人分享連結（自動更新）=====
+const SHARE_SHEET = 'share';
+function shareSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHARE_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(SHARE_SHEET);
+    sh.getRange(1, 1, 1, 4).setValues([['分享代碼', '更新時間戳', '最後更新', '行程（JSON）']]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function shareFind_(tok) {
+  if (!/^[A-Za-z0-9_-]{12,40}$/.test(tok)) return null;
+  const all = shareSheet_().getDataRange().getValues();
+  for (let r = 1; r < all.length; r++) if (String(all[r][0]) === tok) return { r: r + 1, u: Number(all[r][1]), json: all[r].slice(3).join('') };
+  return null;
+}
+function share_(tok, json) {
+  if (!/^[A-Za-z0-9_-]{12,40}$/.test(tok)) throw new Error('分享代碼不對');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = shareSheet_();
+    const row = shareFind_(tok);
+    if (!json) { if (row) sh.deleteRow(row.r); return { gone: true }; }
+    const u = Date.now();
+    const parts = [];
+    for (let i = 0; i < json.length; i += CHUNK) parts.push(json.slice(i, i + CHUNK));
+    const line = [tok, u, new Date()].concat(parts);
+    const target = row ? row.r : sh.getLastRow() + 1;
+    sh.getRange(target, 1, 1, Math.max(sh.getLastColumn(), line.length)).clearContent();
+    sh.getRange(target, 1, 1, line.length).setNumberFormat('@').setValues([line.map(String)]);
+    return { u: u };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sync_(since, rows) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_();
+    const data = sh.getDataRange().getValues();
+    const index = {};
+    for (let r = 1; r < data.length; r++) if (data[r][0]) index[data[r][0]] = r + 1;
+
+    rows.forEach(function (row) {
+      const at = index[row.id];
+      if (at && Number(sh.getRange(at, 2).getValue()) >= row.u) return; // 雲端比較新，不覆蓋
+      const parts = [];
+      for (let i = 0; i < row.json.length; i += CHUNK) parts.push(row.json.slice(i, i + CHUNK));
+      const line = [row.id, row.u, new Date()].concat(parts);
+      const target = at || sh.getLastRow() + 1;
+      sh.getRange(target, 1, 1, Math.max(sh.getLastColumn(), line.length)).clearContent();
+      sh.getRange(target, 1, 1, line.length).setNumberFormat('@').setValues([line.map(String)]);
+      index[row.id] = target;
+    });
+
+    const all = sh.getDataRange().getValues();
+    const res = [];
+    for (let r = 1; r < all.length; r++) {
+      const u = Number(all[r][1]);
+      if (!all[r][0] || u <= since) continue;
+      res.push({ id: String(all[r][0]), u: u, json: all[r].slice(3).join('') });
+    }
+    return { rows: res };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.getRange(1, 1, 1, 4).setValues([['旅程ID', '更新時間戳', '最後同步', '資料（JSON）']]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

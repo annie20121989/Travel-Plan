@@ -10,6 +10,7 @@
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v56 | 2026-12-15 | （上線後補） | 朋友版自動更新網址 |
 | v55 | 2026-12-15 | a03dbfe | 全盤檢查 6 個排版問題＋10 個新功能 |
 | v54 | 2026-12-15 | bbb5bff | 總覽膠囊導覽、整趟總覽放最上面、修空白畫面 |
 | v53 | 2026-12-15 | 03590f7 | 小螢幕不截字、出發回程範圍日曆 |
@@ -34,6 +35,20 @@
 | v34 | 2026-12-07 | `ed18d80` | 修旅遊手冊「關閉」沒反應 |
 | v33 | 2026-12-07 | `e797b87` | 住宿晚數同步到分帳小幫手 |
 | v32 | 2026-12-07 | `b60465c` | 跟朋友旅程與分帳小幫手同步更穩 |
+
+## v56（2026/12/15）朋友版改成會自動更新的網址
+
+- 朋友版不用再下載安裝包、自己架網站了：打開 https://annie20121989.github.io/Travel-Plan/friend/ 就能用，加到主畫面就像 App。
+- 以後每次發新版，朋友版會一起更新；朋友打開 App 看到「有新版本了」點一下就好。
+- 每個朋友的資料只存在自己的手機（或他自己設的雲端），互相看不到，也跟妳的版本完全分開。
+- 朋友版的說明：https://annie20121989.github.io/Travel-Plan/friend/install.html（怎麼開始用、雲端設定、從舊安裝包搬資料），使用手冊在 friend/manual.html。
+- 朋友版跟主版本用同一個版本號，在同一個提交、同一個標籤裡。
+
+**給開發者**
+- repo 多了 `friend/`：由 `travel-app/test/build_friend_web.py <repo>` 從 index.html 產生，每次發版都要重跑再一起提交。內容：SOLO config（CLOUD_API_URL 空）、akit-v1.js／lock-v1.js 本地檔、`install.html`（/tmp/w/guide_head.html + cloud_part.html 組成）、`manual.html`（build_manual.py 產物）、`Code.gs.txt`、manifest 加 `"id":"./"`。
+- 跟主版同網域（annie20121989.github.io），所以 friend/index.html 把所有 `travel-helper-` 換成 `travel-friend-`（localStorage、IndexedDB 照片、天氣、座標快取都分開）；快取名稱 `travel-friend-vN`。
+- 主版 sw.js activate 只刪 `travel-helper-v` 開頭的舊快取（以前會刪掉同網域所有快取，包括朋友版的）；朋友版 sw 只刪 `travel-friend-v` 開頭的。
+- 測試：t103（同一個瀏覽器開主版和朋友版：資料分開、兩個快取都在、friend/sw.js 控制朋友頁、更新檢查讀 friend/index.html、說明頁沒有個人資料，13 項）；朋友版另跑 f_txt、t101、t102。
 
 ## v55（2026/12/15）全盤檢查：6 個排版問題＋10 個新功能
 
