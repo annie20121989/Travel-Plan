@@ -1169,6 +1169,10 @@ html.dark .rggrid button:disabled{color:#5A5055}
 @media print{.ovnav{display:none}}
 
 
+/* v57 */
+#setModal.joinonly #sFcBox,#setModal.fcmode #sCloudBox,#setModal:not(.fcmode) #sFcOwn{display:none}
+.btn.fcown{display:block;margin:8px auto 0;font-size:13px}
+.btn.wide{width:100%;justify-content:center;min-height:44px}
 /* v55 */
 .tl .it .mt .pl{display:inline-flex;align-items:flex-start;min-width:0;max-width:100%}.tl .it .mt .pl .ico{flex:none;margin-top:.2em}.tl .it .mt .pl>span{min-width:0;overflow-wrap:anywhere}
 .dayhero textarea.dtitle,.dayhero textarea.dtitle:placeholder-shown{display:block;width:100%;resize:none;overflow:hidden;height:44px;min-height:44px;line-height:1.35;padding:10px 38px 9px 12px;font-family:inherit;color:var(--ink)}.dayhero .dtw .ico{top:22px}
@@ -1489,6 +1493,15 @@ html.dark .rggrid button:disabled{color:#5A5055}
 </div></div>
 <div class="modal h-haze" id="setModal" hidden><div class="modal-card">
   <div class="modal-title" id="sTitle">雲端同步設定</div>
+  <div class="sec h-sage" id="sFcBox" hidden><div class="sec-h">開啟雲端</div><div class="sec-b">
+    <p class="hint" style="margin:0 0 10px">按一下就好，不用設定。旅程會加密存起來，換手機不會不見，也能邀請一起去的人。</p>
+    <button class="btn pri h-sage wide" id="sFcGo" type="button">開啟雲端</button>
+    <button class="btn x fcown" id="sFcOwn" type="button">改用自己的 Google 試算表</button>
+  </div></div>
+  <div class="sec h-sage" id="sFcOn" hidden><div class="sec-h">雲端已開啟</div><div class="sec-b">
+    <p class="hint" style="margin:0 0 10px">旅程、預算、清單會加密同步（照片只存在這支手機）。</p>
+    <button class="btn x" id="sFcStop" type="button">不用雲端了</button>
+  </div></div>
   <div class="sec h-lilac" id="sJoinBox"><div class="sec-h">對方已經設好雲端了？</div><div class="sec-b">
     <label class="f"><span>貼上對方傳來的邀請</span><textarea id="sJoin" rows="3" placeholder="把整段邀請訊息貼在這裡就好"></textarea></label>
     <div class="joinrow"><button class="btn x" id="sOwn" type="button">我要自己設定雲端</button><button class="btn pri h-lilac" id="sJoinGo" type="button">加入</button></div>
@@ -2030,6 +2043,23 @@ function syncHTML(t){
 /* ================= 我的雲端（自己的 Google 試算表） ================= */
 const cloudUrl=()=>S.set.cloudUrl||CFG.CLOUD_API_URL||'';
 const cloudOn=()=>!!(cloudUrl()&&S.set.cloudKey);
+/* v57 朋友共用雲端：cloudKey = FC1.空間.通行碼.加密鑰匙；只把 FC1.空間.通行碼 傳給伺服器，資料在手機上 AES-GCM 加密 */
+const isFC=()=>/^FC1\./.test(S.set.cloudKey||'');
+const cKey=()=>{const k=S.set.cloudKey||'';if(!isFC())return k;const a=k.split('.');return a.slice(0,3).join('.');};
+const ub64=t=>{let b=String(t).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return Uint8Array.from(atob(b),c=>c.charCodeAt(0));};
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+let FCK=null,FCKS='';
+async function fcKey(){const k=(S.set.cloudKey||'').split('.')[3]||'';if(FCK&&FCKS===k)return FCK;FCK=await crypto.subtle.importKey('raw',ub64(k),'AES-GCM',false,['encrypt','decrypt']);FCKS=k;return FCK;}
+async function fcSeal(txt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await fcKey(),new TextEncoder().encode(txt)));return 'E1.'+b64u(iv)+'.'+b64u(ct);}
+async function fcOpen(t){const m=String(t).match(/^E1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m)throw new Error('雲端資料看不懂');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(m[1])},await fcKey(),ub64(m[2])));}
+function fcNew(){return 'FC1.'+rnd(16)+'.'+rnd(24)+'.'+rnd(32);}
+async function fcStart(){if(!CFG.FRIEND_CLOUD_URL)return;const b=$('#sFcGo');b.disabled=true;b.textContent='開啟中…';
+  S.set.cloudUrl=CFG.FRIEND_CLOUD_URL;S.set.cloudKey=fcNew();S.cloudAt=0;saveNow();await cloudSync();
+  b.disabled=false;b.textContent='開啟雲端';
+  if(CL.err){S.set.cloudUrl='';S.set.cloudKey='';saveNow();paintSetBoxes();paintCloud();toast('開不起來：'+CL.err+'\n等一下再試一次',3500);return;}
+  openSettings();toast('雲端開好了！要跟一起去的人共用，按「傳邀請」',3500);setTimeout(()=>$('#sInvBox').scrollIntoView({block:'start',behavior:'smooth'}),50);}
+async function fcStop(){if(!await ask('不用雲端了？','這支手機的旅程會留著，只是不會再跟其他手機同步。之後想用，再按「開啟雲端」或請對方重新傳邀請。','不用了'))return;
+  S.set.cloudUrl='';S.set.cloudKey='';S.cloudAt=0;saveNow();openSettings();paintCloud();toast('已經停止同步');}
 const CL={busy:false,err:'',at:0};
 let cloudT;
 function schedCloud(ms=2500){if(!cloudOn())return;clearTimeout(cloudT);cloudT=setTimeout(cloudSync,ms);}
@@ -2093,10 +2123,12 @@ async function cloudSync(){
   try{
     const since=S.cloudAt||0;let maxU=since;let changed=false;
     // 1) 先把雲端比較新的拿下來，跟這台的修改合併
-    const r1=await post(cloudUrl(),'sync',[since,[]],S.set.cloudKey);
+    const r1=await post(cloudUrl(),'sync',[since,[]],cKey());
+    const fc=isFC();
     for(const row of r1.rows||[]){
       maxU=Math.max(maxU,row.u);
-      if(String(row.id).startsWith('ph_')){if(phCloudRow(row))changed=true;continue;}
+      if(String(row.id).startsWith('ph_')){if(!fc&&phCloudRow(row))changed=true;continue;}
+      if(fc){try{row.json=await fcOpen(row.json);}catch(e){throw new Error('雲端鑰匙不對，請對方重新傳一次邀請');}}
       const local=S.trips.find(t=>t.id===row.id);
       const data=JSON.parse(row.json);const anc=Array.isArray(data.anc)?data.anc:[];delete data.anc;const rj=JSON.stringify(data);
       const LIN=S.lin||(S.lin={});const Lr=linU([row.u],anc);
@@ -2121,10 +2153,11 @@ async function cloudSync(){
     {const now=Date.now();S.trips.forEach(t=>{if((t.u||0)>since&&BASE[t.id])stampLocal(t,JSON.parse(BASE[t.id]),now);});}
     const up=S.trips.filter(t=>(t.u||0)>since).map(t=>({id:t.id,u:t.u||0,json:JSON.stringify(Object.assign({},t,{anc:LIN[t.id]||[]})),plain:JSON.stringify(t)}))
       .concat(S.dead.filter(d=>d.u>since).map(d=>({id:d.id,u:d.u,json:'{"deleted":true}'})))
-      .concat(phCloudUp(since));
+      .concat(fc?[]:phCloudUp(since));
+    if(fc)for(const x of up)x.json=await fcSeal(x.json);
     if(up.length){
       const m0=maxU,ask0=Math.min(maxU,...up.map(x=>x.u-1));
-      const r2=await post(cloudUrl(),'sync',[ask0,up.map(({id,u,json})=>({id,u,json}))],S.set.cloudKey);
+      const r2=await post(cloudUrl(),'sync',[ask0,up.map(({id,u,json})=>({id,u,json}))],cKey());
       const mine=new Set(up.map(x=>x.id));
       up.forEach(x=>{maxU=Math.max(maxU,x.u);if(x.id.startsWith('ph_'))return;if(x.json==='{"deleted":true}')delete BASE[x.id];
         else if(x.plain){BASE[x.id]=x.plain;bhPut(x.id,x.u,x.plain);LIN[x.id]=linU([x.u],LIN[x.id]||[]);}});
@@ -2146,6 +2179,8 @@ function paintCloud(){
   const s=$('#sStatus');if(s)s.innerHTML=!cloudOn()?'<span class="pill h-haze">還沒設定雲端</span>':CL.busy?'<span class="pill h-haze">同步中…</span>':CL.err?`<span class="pill err">${esc(CL.err)}</span>`:CL.at?`<span class="pill ok">已同步 ${hhmm(CL.at)}</span>`:'';
 }
 function paintSetBoxes(){const on=cloudOn();$('#sJoinBox').hidden=on;$('#sInvBox').hidden=!on;$('#sInvQrBox').hidden=true;
+  const fc=on&&isFC();$('#sFcBox').hidden=on||!CFG.FRIEND_CLOUD_URL;$('#setModal').classList.toggle('fcmode',!on&&!!CFG.FRIEND_CLOUD_URL&&!S.set.fcOwn);$('#sFcOn').hidden=!fc;$('#sCloudBox').hidden=fc;
+  $('#sOwn').textContent=CFG.FRIEND_CLOUD_URL?'我要用自己的 Google 試算表':'我要自己設定雲端';
   $('#sCloudH').textContent=on?'我們的雲端（Google 試算表）':'或是：自己設定雲端（Google 試算表）';}
 function openSettings(join){$('#sJoin').value='';paintSetBoxes();$('#setModal').classList.toggle('joinonly',!!join&&!cloudOn());$('#sTitle').textContent=$('#setModal').classList.contains('joinonly')?'加入對方的旅程':'雲端同步設定';
   $('#sCloudUrl').value=S.set.cloudUrl||CFG.CLOUD_API_URL||'';$('#sCloudKey').value=S.set.cloudKey||'';
@@ -2166,6 +2201,7 @@ async function doJoin(o){const had=cloudOn();S.set.cloudUrl=o.u;S.set.cloudKey=o
   if(CL.err){toast('加入失敗：'+CL.err+'\n請對方重新傳一次邀請');return false;}
   $('#setModal').hidden=true;S.cur=null;go('trips');
   toast(`加入好了！${S.trips.filter(t=>!t.sample).length} 趟旅程已經同步到這支手機`,3500);return true;}
+$('#sFcGo').onclick=fcStart;$('#sFcOwn').onclick=()=>{$('#setModal').classList.remove('fcmode');$('#sCloudUrl').focus();};$('#sFcStop').onclick=fcStop;
 $('#sOwn').onclick=()=>{$('#setModal').classList.remove('joinonly');$('#sTitle').textContent='雲端同步設定';$('#sCloudUrl').focus();};
 $('#sJoinGo').onclick=async()=>{const o=parseJoin($('#sJoin').value);
   if(!o){$('#sJoin').focus();toast($('#sJoin').value.trim()?'這段不是邀請，請把對方傳來的整段訊息貼上':'請先貼上對方傳來的邀請');return;}
@@ -3904,7 +3940,7 @@ let SHP={};try{SHP=JSON.parse(localStorage.getItem(KEY+'-shp')||'{}');}catch(e){
 let shPT;function schedSharePush(t){if(!t||!t.shTok||!cloudOn())return;clearTimeout(shPT);shPT=setTimeout(()=>pushShare(t).catch(()=>{}),2500);}
 async function pushShare(t,force){if(!t.shTok||!cloudOn())return false;
   const js=JSON.stringify(shareObj(t));if(!force&&SHP[t.shTok]===js)return true;
-  await post(cloudUrl(),'share',[t.shTok,js],S.set.cloudKey);SHP[t.shTok]=js;localStorage.setItem(KEY+'-shp',JSON.stringify(SHP));return true;}
+  await post(cloudUrl(),'share',[t.shTok,js],cKey());SHP[t.shTok]=js;localStorage.setItem(KEY+'-shp',JSON.stringify(SHP));return true;}
 function flushShares(){if(!cloudOn())return;S.trips.forEach(t=>{if(t.shTok&&SHP[t.shTok]!==JSON.stringify(shareObj(t)))pushShare(t).catch(()=>{});});}
 addEventListener('online',()=>setTimeout(flushShares,1500));
 function paintShLive(t,state){const b=$('#shLive');
@@ -3912,7 +3948,7 @@ function paintShLive(t,state){const b=$('#shLive');
   if(state==='err'){b.innerHTML=`<div class="note h-ochre" style="margin-bottom:10px">現在連不上雲端，先給你<b>不會自動更新</b>的連結。等有網路再打開這裡一次，就會變成自動更新的連結。</div>`;return;}
   b.innerHTML=`<div class="note h-sage shlive" style="margin-bottom:10px"><span>${svg('sync')}<b>會自動更新</b>：你之後改行程，家人重新打開連結就看得到。</span><button class="btn x" id="shStop">停止更新</button></div>`;
   $('#shStop').onclick=async()=>{if(!await ask('停止更新這個連結？','停止後，家人打開舊連結只會看到停止前的最後一版，之後再按「分享給家人」會產生新的連結。','停止更新'))return;
-    const tok=t.shTok;try{await post(cloudUrl(),'share',[tok,''],S.set.cloudKey);}catch(e){toast('連不上雲端，等有網路再試一次');return;}
+    const tok=t.shTok;try{await post(cloudUrl(),'share',[tok,''],cKey());}catch(e){toast('連不上雲端，等有網路再試一次');return;}
     delete t.shTok;delete SHP[tok];localStorage.setItem(KEY+'-shp',JSON.stringify(SHP));touch(t);$('#shareModal').hidden=true;toast('已停止更新，家人那邊停在最後一版');};}
 async function openShare(){const t=cur();if(!t.items.length){toast('先排一些行程再分享');return;}
   let live='';
@@ -4561,7 +4597,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v56';let UPDAT=Date.now();
+const APP_VER='v57';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
