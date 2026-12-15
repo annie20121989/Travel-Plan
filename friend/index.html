@@ -1169,6 +1169,16 @@ html.dark .rggrid button:disabled{color:#5A5055}
 @media print{.ovnav{display:none}}
 
 
+/* v58 分帳嵌入 */
+#splitView.modal.splitv{padding:0!important;margin:0;inset:0;align-items:stretch;justify-content:stretch;flex-direction:column;background:var(--bg);z-index:150}
+.splitv .spbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--bar);color:#fff;min-height:48px}
+.splitv .spbar .sp{flex:1}
+.splitv .spbar b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.splitv .spbar .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.splitv .spbar .btn.ic{width:40px;height:36px;justify-content:center;font-size:22px;padding:0}
+.splitv .spbar .btn.x{color:#F3EBED;font-size:13px}
+.splitv iframe{flex:1;width:100%;border:0;background:var(--bg);display:block}
+body.spopen{overflow:hidden}
 /* v57 */
 #setModal.joinonly #sFcBox,#setModal.fcmode #sCloudBox,#setModal:not(.fcmode) #sFcOwn{display:none}
 .btn.fcown{display:block;margin:8px auto 0;font-size:13px}
@@ -1235,6 +1245,7 @@ html.dark .rggrid button:disabled{color:#5A5055}
   <div class="rgwk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="rggrid" id="rgGrid"></div>
   <div class="modal-actions"><button class="btn" id="rgClr">清除</button><span class="sp"></span><button class="btn" id="rgNo">取消</button><button class="btn pri" id="rgYes">確定</button></div></div></div>
 <div class="modal h-celadon" id="nearModal" hidden><div class="modal-card"><div class="modal-title">離我最近</div><p class="modal-text" id="nearMsg"></p><div id="nearList"></div><div class="modal-actions"><button class="btn" id="nearNo">關閉</button></div></div></div>
+<div class="modal splitv" id="splitView" hidden><div class="spbar"><button type="button" class="btn ic" id="spBack" aria-label="回旅程">‹</button><b id="spTitle">分帳</b><span class="sp"></span><button type="button" class="btn x" id="spClose">回旅程</button></div><iframe id="spFrame" title="分帳小幫手" allow="clipboard-write; web-share"></iframe></div>
 <div class="modal h-haze" id="shtModal" hidden><div class="modal-card"><div class="modal-title" id="shtTitle"></div><div id="shtList"></div><div class="modal-actions"><button class="btn" id="shtNo">取消</button></div></div></div>
 <div class="modal h-lilac" id="catModal" hidden><div class="modal-card"><div class="modal-title" id="catTitle"></div><div id="catList"></div><div class="modal-actions"><button class="btn" id="catNo">關閉</button></div></div></div>
 <div class="modal h-ochre" id="dlModal" hidden><div class="modal-card"><div class="modal-title">延後行程</div><p class="modal-text" id="dlText"></p>
@@ -1749,6 +1760,7 @@ function toolsCard(t){if(VIEW)return '';const tz=tripTz(t);const home=tz==='Asia
       <button type="button" class="tool h-haze" data-act="drv"><span class="ic">${svg('car')}</span><b>給司機看</b><small>大字地址</small></button>
       <button type="button" class="tool h-rose" data-act="sos"><span class="ic">${svg('phone')}</span><b>緊急資訊</b><small>報警救護</small></button>
       <button type="button" class="tool h-lilac" data-act="goPocket"><span class="ic">${svg('bag')}</span><b>口袋名單</b><small>${np?np+' 個':'想去的'}</small></button>
+      ${EMB()?`<button type="button" class="tool h-apricot" data-act="split"><span class="ic">${svg('users')}</span><b>分帳</b><small>${isShared(t)?esc(t.evName||'分帳活動'):'誰付誰還'}</small></button>`:''}
     </div>${hasRate(t)?`<div class="tcalc today h-sage" style="margin:10px 0 0;border-left-width:1px"><span class="calc"><label class="cf"><span>${esc(t.cur||'')}</span><input data-calc inputmode="decimal" placeholder="當地金額" aria-label="換算台幣" enterkeyhint="done"></label><b data-calco>≈ NT$0</b></span></div>`:''}</section>`;}
 setInterval(()=>{$$('[data-tzc]').forEach(el=>{el.textContent=tzClock(el.dataset.tzc);});},20000);
 async function setTzPick(){const t=cur();const g=tzGuess(t);const zs=[...new Set([g,...Object.keys(TZ_NAMES)].filter(Boolean))];
@@ -2037,7 +2049,7 @@ function syncHTML(t){
   else if(n)s=`<span class="pill todo">有 ${n} 筆還沒傳給朋友</span>`;
   else if(st.at)s=`<span class="pill ok">已同步 ${hhmm(st.at)}</span>`;
   else s='<span class="pill h-haze">尚未同步</span>';
-  return `${s}<button class="btn" data-act="syncNow">${svg('sync')} 同步</button><a class="btn soft h-lilac" href="${esc(splitLink(t))}" target="_blank" rel="noopener">${svg('ext')} 分帳小幫手</a>`;
+  return `${s}<button class="btn" data-act="syncNow">${svg('sync')} 同步</button>${EMB()?`<button type="button" class="btn soft h-lilac" data-act="split">${svg('users')} 分帳</button>`:`<a class="btn soft h-lilac" href="${esc(splitLink(t))}" target="_blank" rel="noopener">${svg('ext')} 分帳小幫手</a>`}`;
 }
 
 /* ================= 我的雲端（自己的 Google 試算表） ================= */
@@ -2288,7 +2300,7 @@ const THN={auto:'自動',light:'淺色',dark:'深色'};
 function themeMode(){try{return localStorage.getItem('travel-friend-theme')||'auto';}catch(e){return 'auto';}}
 function isDark(){const m=themeMode();return m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);}
 function applyTheme(){const d=isDark();document.documentElement.classList.toggle('dark',d);const mt=$('meta[name=theme-color]');if(mt)mt.setAttribute('content',d?'#141012':'#3F363A');}
-function setTheme(k){try{localStorage.setItem('travel-friend-theme',k);}catch(e){}applyTheme();if(!$('#menuModal').hidden)paintMenu();if(cur()&&['ov'].includes(S.view))render();}
+function setTheme(k){try{localStorage.setItem('travel-friend-theme',k);}catch(e){}applyTheme();if(!$('#splitView').hidden)spPost({type:'theme',v:k});if(!$('#menuModal').hidden)paintMenu();if(cur()&&['ov'].includes(S.view))render();}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themeMode()==='auto'){applyTheme();if(!$('#menuModal').hidden)paintMenu();}});}catch(e){}
 function openMenu(){paintMenu();$('#menuModal').hidden=false;}
 $('#mnNo').onclick=()=>$('#menuModal').hidden=true;
@@ -4314,6 +4326,33 @@ async function openNear(){const t=cur();if(!t)return;const run=++NEARRUN;const p
   if(run!==NEARRUN)return;$('#nearMsg').textContent=out.length?`照距離排好了（直線距離）。`:'找不到這些地點的位置，可以在行程裡貼 Google 地圖連結。';paintNear(t,out,me);}
 function paintNear(t,out,me){out.sort((a,b)=>a.km-b.km);$('#nearList').innerHTML=out.map(o=>`<div class="nr"><span class="tx"><b>${esc(o.x.name)}</b><small>${esc(o.src)}・${kmTxt(o.km)}</small></span><a class="btn soft" href="https://www.google.com/maps/dir/?api=1&origin=${me[0]},${me[1]}&destination=${o.ll[0]},${o.ll[1]}&travelmode=${o.km<1.5?'walking':'transit'}" target="_blank" rel="noopener">${svg('nav')}導航</a></div>`).join('');}
 $('#nearNo').onclick=()=>{NEARRUN++;$('#nearModal').hidden=true;};
+/* v58 分帳放進旅遊小幫手（嵌入模式，CFG.SPLIT_EMBED）：iframe 載入分帳 ?embed=1，跟分帳同網域，用 postMessage 溝通 */
+const EMB=()=>!!CFG.SPLIT_EMBED&&!SOLO&&!!splitApp();
+let SPV={n:0,tid:'',ready:false};
+function splitEmbUrl(t){const e=t&&(t.eid||t.spEid)||'';return splitApp()+'?embed=1'+(e?'&e='+encodeURIComponent(e):'')+'&theme='+themeMode();}
+function openSplit(t){t=t||cur();SPV={n:0,tid:t?t.id:'',ready:false};$('#spTitle').textContent=t&&t.evName?'分帳・'+t.evName:'分帳';
+  const f=$('#spFrame');const u=splitEmbUrl(t);if(f.dataset.u!==u){f.dataset.u=u;f.src=u;}else spPost({type:'open',eid:t&&(t.eid||t.spEid)||''});$('#splitView').hidden=false;document.body.classList.add('spopen');}
+function closeSplit(){$('#splitView').hidden=true;document.body.classList.remove('spopen');if(cur()&&!VIEW)render();}
+function spPost(m){try{$('#spFrame').contentWindow.postMessage(Object.assign({dst:'split'},m),location.origin);}catch(e){}}
+function spBack(){if(SPV.n>0){spPost({type:'back'});return;}closeSplit();}
+$('#spBack').onclick=spBack;$('#spClose').onclick=closeSplit;
+window.addEventListener('message',async e=>{if(e.origin!==location.origin||!e.data||e.data.src!=='split')return;const d=e.data;
+  if(d.type==='ready'){SPV.ready=true;spPost({type:'theme',v:themeMode()});return;}
+  if(d.type==='ov'){SPV.n=+d.n||0;return;}
+  if(d.type==='back'){if(!d.ok)closeSplit();return;}
+  const t=S.trips.find(x=>x.id===SPV.tid);
+  if(d.type==='gone'){if(t&&t.spEid===d.eid){t.spEid='';touch(t);}return;}
+  if(d.type==='eid'&&t&&d.eid){
+    if(d.name)$('#spTitle').textContent='分帳・'+d.name;
+    if(t.eid===d.eid){if(d.name&&t.evName!==d.name){t.evName=d.name;touch(t);}return;}
+    if(t.spEid===d.eid||t.spAsk===d.eid)return;
+    if(isShared(t))return;   // 已經連到別的活動，不自動換
+    t.spAsk=d.eid;t.spEid=d.eid;touch(t);
+    const n=t.items.filter(x=>!x.priv&&!x.lk).length;
+    if(await ask('把這趟旅程連到這個分帳活動？',`連好以後，「${d.name||'分帳活動'}」的朋友會看到這趟的${n?` ${n} 筆`:''}行程，誰改了大家都看得到；記花費時也可以直接「大家一起分」。預算和清單不會傳出去。`,'連起來')){
+      t.mode='shared';t.eid=d.eid;t.evName=d.name||'';t.items.forEach(it=>{it.fz='';shareItem(t,it);});touch(t);syncShared(t);toast('連好了，行程會跟分帳活動同步');}
+  }});
+MODAL_CLOSE.splitView=()=>{if(SPV.n>0){spPost({type:'back'});MSTACK.push('splitView');try{history.pushState({tm:'splitView'},'');}catch(e){}return;}closeSplit();};
 /* v54 總覽膠囊導覽 */
 const ovSec=k=>k==='cat'?$('#catCard'):$('#ovs-'+k);
 const OVN=[['sum','總覽','haze'],['day','每天','apricot'],['cat','重點','lilac'],['map','地圖','moss'],['tool','小工具','plum'],['alb','相簿','rose']];
@@ -4382,6 +4421,7 @@ const ACT={
   copyList:()=>copyListFrom(),mapImg:()=>showMap(),
   syncNow:()=>syncShared(cur()),
   link:()=>openTripModal(cur()),
+  split:()=>openSplit(cur()),
   unlink:async()=>{const t=cur();
     if(!await ask('取消跟分帳小幫手的連結？','這裡的行程會保留，變成私人旅程，之後的修改不會再同步。分帳小幫手那邊已經有的行程也會留著。','取消連結'))return;
     try{await flushShared(t);}catch(e){}
@@ -4597,7 +4637,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v57';let UPDAT=Date.now();
+const APP_VER='v58';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}

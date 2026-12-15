@@ -10,6 +10,7 @@
 
 | 版本 | 日期 | 提交 | 重點 |
 |---|---|---|---|
+| v58 | 2026-12-15 | （上線後補） | 朋友版放進分帳 |
 | v57 | 2026-12-15 | 6792ee1 | 朋友版一鍵開啟雲端（加密） |
 | v56 | 2026-12-15 | 29731ba | 朋友版自動更新網址 |
 | v55 | 2026-12-15 | a03dbfe | 全盤檢查 6 個排版問題＋10 個新功能 |
@@ -36,6 +37,21 @@
 | v34 | 2026-12-07 | `ed18d80` | 修旅遊手冊「關閉」沒反應 |
 | v33 | 2026-12-07 | `e797b87` | 住宿晚數同步到分帳小幫手 |
 | v32 | 2026-12-07 | `b60465c` | 跟朋友旅程與分帳小幫手同步更穩 |
+
+## v58（2026/12/15）朋友版放進分帳
+
+- 朋友版現在也有分帳了：總覽的「旅途小工具」多了「分帳」，跟朋友的旅程在行程頁上面也有「分帳」按鈕。分帳畫面直接在旅遊小幫手裡打開，不用另外開網址，加到主畫面也是同一個 App。
+- 第一次打開會看到建立活動的畫面。建好以後會問「把這趟旅程連到這個分帳活動？」，按「連起來」，行程就會同步給一起去的朋友（預算和清單不會傳出去）。
+- 返回手勢會先關分帳裡開著的視窗，再回到旅程；深色模式會跟著旅遊小幫手。
+- 用的是妳的分帳雲端，每個朋友只看得到自己參加的活動。
+- 朋友版也打開了「跟朋友」旅程（新增旅程時可以選「跟朋友」，挑一個分帳活動）。
+- 妳自己的版本沒有變（分帳一樣是開新分頁）。想要的話，主版也可以改成這樣。
+
+**給開發者**
+- `CFG.SPLIT_EMBED`（朋友版 config 為 true，且 SOLO 關閉、`SPLIT_API_URL` = 分帳 /exec、`SPLIT_APP_URL: '/Sharing-Plan/'` 同網域）。`EMB()` 為 true 時：shared 標頭的分帳連結改成 `[data-act=split]`，toolsCard 加「分帳」tile。
+- `#splitView`（.modal.splitv，全螢幕，z-index 150，在 MSTACK 裡）＋ `#spFrame` iframe 載入 `splitEmbUrl(t)` = `/Sharing-Plan/?embed=1&e=<t.eid||t.spEid>&theme=<themeMode()>`。`openSplit/closeSplit/spPost/spBack`；`SPV {n,tid,ready}`。
+- postMessage（origin 檢查 location.origin）：收 ready（回 theme）、ov（SPV.n）、back（ok:false → 關）、gone（清 t.spEid）、eid（沒連過的私人旅程 → 存 t.spEid／t.spAsk，問要不要連；確定 → mode shared、eid、evName、shareItem 全部、syncShared）。送 back（返回手勢且 n>0，MODAL_CLOSE.splitView 會把自己放回 MSTACK）、theme（setTheme 時）、open。
+- 測試：t105（朋友版＋本地 Sharing-Plan v69＋分帳 Code.gs 模擬：嵌入、建立活動、問連結、plans 寫進分帳、返回兩層、主題、重開同一活動、393/320，34 項）；t103 改成檢查 SPLIT_EMBED；朋友版再跑 t101、t102、t104。
 
 ## v57（2026/12/15）朋友版一鍵開啟雲端
 
