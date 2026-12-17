@@ -253,6 +253,7 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
   .it .cost .amt small{display:inline}
   .addrow{grid-template-columns:1fr 1fr}
   .addrow input{grid-column:1/-1}
+  .addrow.smadd .btn{grid-column:1/-1}
   .brand .sub{display:none}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .kpi b{font-size:18px}
@@ -542,6 +543,7 @@ button.ck{font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
 .chips.g3 .chip,.whogrid .chip{min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;height:calc(40px + var(--fs-bump))}
 .whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .joinrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.sxlinked .sxlk{margin:0 0 12px;color:var(--mute);font-size:calc(14px + var(--fs-bump))}.sxlinked .btn.wide{width:100%;justify-content:center;height:44px}
 .joinrow .btn.x{flex:0 1 auto;min-width:0;white-space:normal;text-align:left;line-height:1.35}.joinrow .btn.pri{flex:none}
 #setModal.joinonly #sCloudBox,#setModal.joinonly #sYes,#setModal.joinonly #sStatus{display:none}
 #setModal:not(.joinonly) #sOwn{visibility:hidden}
@@ -4497,14 +4499,14 @@ function sxPlan(t,C){const Z=ZDEC.includes(t.ccy||'')?1:100;const base={};C.rows
 const smLong=n=>[...String(n||'')].reduce((a,c)=>a+(c.charCodeAt(0)>255?2:1.15),0)>9;
 function smChips(t,attr,sel,withMe){const me=smMe(t);return SM(t).map(m=>`<button type="button" class="chip h-lilac ${sel(m)?'on':''} ${smLong(m.n)?'w2':''}" ${attr}="${esc(m.id)}">${esc(m.n||'（沒名字）')}${withMe&&m.id===me?'<small class="metag">我</small>':''}</button>`).join('');}
 function meRow(t){const me=smMe(t);
-  if(!me)return `<div class="merow need h-ochre"><b>你是哪一位？</b><small>點自己的名字，才知道你要轉給誰、預算算你的份（每支手機選一次）</small><div class="whogrid">${smChips(t,'data-sme',()=>false)}</div></div>`;
+  if(!me)return `<div class="merow need h-ochre"><b>妳是哪一位？</b><small>點自己的名字，才知道你要轉給誰、預算算你的份（每支手機選一次）</small><div class="whogrid">${smChips(t,'data-sme',()=>false)}</div></div>`;
   return `<div class="merow"><span class="av h-${smHue(t,me)}">${esc((smN(t,me)||'?').slice(0,1))}</span><span class="mt">這支手機是 <b>${esc(smN(t,me))}</b></span><button type="button" class="btn x" data-sxa="meChange">換人</button></div>`;}
 function smCard(t,setup){const ms=SM(t);const me=smMe(t);
   const sug=String(t.who||'').split(/[、,，;；\/\s]+/).map(s=>s.trim()).filter(s=>s&&s.length<=12&&!ms.some(m=>m.n===s));
   const st=t.tk?(TS.err[t.id]?`<span class="pill err">同步失敗：${esc(TS.err[t.id])}</span>`:TS.at[t.id]?`<span class="pill ok">已同步 ${hhmm(TS.at[t.id])}</span>`:`<span class="pill h-haze">等一下會同步</span>`):'';
   return `<section class="card h-lilac" id="smCard"><div class="card-head"><span class="n">${svg('users')}</span><h2>旅伴</h2>${ms.length?`<span class="pill">${ms.length} 人</span>`:''}
       </div>
-    ${setup?`<p class="emp1">${ms.length?'再加一位，就能開始記誰付了什麼。':'先把一起去的人加進來（包括你自己）。'}</p>`:''}
+    ${setup?`<p class="emp1">${ms.length?'再加一位，就能開始記誰付了什麼。':'先把一起去的人加進來（包括妳自己）。'}</p>`:''}
     ${ms.length?`<div class="smlist">${ms.map(m=>`<button type="button" class="smc" data-sm="${esc(m.id)}"><span class="av h-${smHue(t,m.id)}">${esc((m.n||'?').slice(0,1))}</span><span class="smt"><b>${esc(m.n||'（沒名字）')}${m.id===me?'<small class="metag">我</small>':''}</b>${smWTxt(m)||m.acc?`<small>${[smWTxt(m),m.acc?'有收款帳號':''].filter(Boolean).join('・')}</small>`:''}</span></button>`).join('')}</div>`:''}
     <div class="addrow smadd noprint"><input id="smNew" placeholder="名字，例如：小明" autocomplete="off" enterkeyhint="done" maxlength="20"><button type="button" class="btn pri h-lilac" data-sxa="smAdd">${svg('plus')} 加入</button></div>
     ${sug.length?`<div class="smsug noprint">${sug.slice(0,8).map(s=>`<button type="button" class="chip h-lilac" data-smsug="${esc(s)}">＋ ${esc(s)}</button>`).join('')}</div>`:''}
@@ -4513,6 +4515,7 @@ function smCard(t,setup){const ms=SM(t);const me=smMe(t);
   </section>`;}
 function vSplit(){const t=cur();const ms=SM(t);
   let h=head('分帳',`${esc(t.name||'未命名旅程')}・誰付的、誰該轉給誰`);
+  if(isShared(t)){$('#main').innerHTML=h+`<div class="card h-sage sxlinked"><div class="card-head"><span class="n">${svg('users')}</span><h2>這趟的帳記在分帳小幫手</h2></div><p class="sxlk">跟「${esc(t.evName||'分帳活動')}」連動。行程勾「大家一起分」的花費會自動記過去。</p><a class="btn pri h-sage wide" href="${esc(splitLink(t))}" target="_blank" rel="noopener">${svg('share')}打開分帳小幫手</a></div>`;return;}
   if(ms.length<2){$('#main').innerHTML=h+smCard(t,true);return;}
   const C=sxCalc(t);const X=sxPlan(t,C);const pend=X.filter(x=>!x.done),done=X.filter(x=>x.done);const me=smMe(t);
   const mr=me&&C.rows.find(r=>r.m.id===me);const myOut=pend.filter(x=>x.from===me).reduce((a,x)=>a+x.v,0),myIn=pend.filter(x=>x.to===me).reduce((a,x)=>a+x.v,0);
@@ -4527,7 +4530,7 @@ function vSplit(){const t=cur();const ms=SM(t);
     <div class="kpis sxk">
       <div class="kpi h-apricot"><span>大家一共花了</span><b>${money(t,C.tot)}</b><small class="ks">${C.n} 筆${sxTW(t,C.tot)?'・'+sxTW(t,C.tot):''}</small></div>
       ${mr?`<div class="kpi h-lilac"><span>${esc(smN(t,me))} 的份</span><b>${money(t,mr.owe)}</b><small class="ks">已付 ${money(t,mr.pay)}</small></div>
-      <div class="kpi ${myOut?'h-ochre':'h-sage'}"><span>${myOut?'你還要轉':myIn?'你還會收到':'你的帳'}</span><b>${myOut?money(t,myOut):myIn?money(t,myIn):'清了'}</b><small class="ks">${myOut?(sxTW(t,myOut)?sxTW(t,myOut)+'・':'')+'轉 1 次就好':myIn?(sxTW(t,myIn)?sxTW(t,myIn)+'・':'')+'等大家轉給你':''}</small></div>`:''}
+      <div class="kpi ${myOut?'h-ochre':'h-sage'}"><span>${myOut?'妳還要轉':myIn?'妳還會收到':'你的帳'}</span><b>${myOut?money(t,myOut):myIn?money(t,myIn):'清了'}</b><small class="ks">${myOut?(sxTW(t,myOut)?sxTW(t,myOut)+'・':'')+'轉 1 次就好':myIn?(sxTW(t,myIn)?sxTW(t,myIn)+'・':'')+'等大家轉給妳':''}</small></div>`:''}
     </div>
     <button type="button" class="btn pri h-sage wide noprint" data-sxa="add">${svg('plus')} 記一筆大家分的花費</button>
     ${C.nopN?`<div class="note h-ochre">有 ${C.nopN} 筆（${money(t,C.nop)}）還沒選誰付的，先不算。</div>`:''}
@@ -4537,7 +4540,7 @@ function vSplit(){const t=cur();const ms=SM(t);
   </section>
   <section class="card h-apricot" id="sxList"><div class="card-head"><span class="n">${svg('budget')}</span><h2>大家分的花費</h2>${exs.length?`<span class="pill">${exs.length} 筆</span>`:''}</div>
     ${exs.length?exs.map((e,k)=>(k===0||(exs[k-1].day||0)!==(e.day||0)?`<div class="exday">第 ${(e.day||0)+1} 天${dayLabel(t,e.day||0)?'・'+dayLabel(t,e.day||0):''}<span class="sp"></span><b>${money(t,exs.filter(x=>(x.day||0)===(e.day||0)).reduce((s,x)=>s+num(x.amt),0))}</b></div>`:'')+
-      `<div class="exr h-${TYPE(e.ty||'other').h}" data-sx="${esc(e.id)}" role="button" tabindex="0"><span class="pill">${TYPE(e.ty||'other').n}</span><span class="en"><b>${esc(e.n||TYPE(e.ty||'other').n)}</b><small>${e.by&&SM(t).some(m=>m.id===e.by)?esc(smN(t,e.by))+' 付':'<span class="nop">還沒選誰付</span>'}・${esc(sxWShort(t,e))}${me?'・你 '+money(t,sxMine(t,e,e.amt)):''}</small></span><span class="ea">${ocOk(e)?`${origTxt(t,e)}<small>≈ ${money(t,e.amt)}</small>`:money(t,e.amt)}</span></div>`).join('')
+      `<div class="exr h-${TYPE(e.ty||'other').h}" data-sx="${esc(e.id)}" role="button" tabindex="0"><span class="pill">${TYPE(e.ty||'other').n}</span><span class="en"><b>${esc(e.n||TYPE(e.ty||'other').n)}</b><small>${e.by&&SM(t).some(m=>m.id===e.by)?esc(smN(t,e.by))+' 付':'<span class="nop">還沒選誰付</span>'}・${esc(sxWShort(t,e))}${me?'・妳 '+money(t,sxMine(t,e,e.amt)):''}</small></span><span class="ea">${ocOk(e)?`${origTxt(t,e)}<small>≈ ${money(t,e.amt)}</small>`:money(t,e.amt)}</span></div>`).join('')
       :`<p class="emp1">還沒有。按上面「記一筆」；在行程記花費、預算記一筆時，勾「大家一起分」也會出現在這裡。</p>`}
   </section>`+smCard(t,false);
   $('#main').innerHTML=h;}
@@ -4696,7 +4699,7 @@ async function sxInvite(t){if(!CFG.FRIEND_CLOUD_URL){toast('這個版本沒有�
   copyRaw(txt,'邀請已複製，貼到 LINE 群組傳給旅伴就好');}
 async function joinTrip(o){if(!CFG.FRIEND_CLOUD_URL){toast('這個版本不能加入共用旅程');return false;}
   const have=S.trips.find(t=>t.id===o.id);
-  if(have){if(have.tk!==o.k){have.tk=o.k;delete TB[have.id];}S.cur=have.id;await tripSync(have,true);go('split');toast('這趟已經在你的手機裡了，同步好了');return true;}
+  if(have){if(have.tk!==o.k){have.tk=o.k;delete TB[have.id];}S.cur=have.id;await tripSync(have,true);go('split');toast('這趟已經在妳的手機裡了，同步好了');return true;}
   let row;try{const r=await post(CFG.FRIEND_CLOUD_URL,'sync',[0,[]],tkSrv(o.k));row=(r.rows||[]).find(x=>x.id===o.id);}catch(e){toast('加入失敗：'+(navigator.onLine===false?'沒有網路':e.message)+'\n等一下再試',3500);return false;}
   if(!row){toast('找不到這趟旅程，請旅伴重新傳一次邀請');return false;}
   let d;try{d=JSON.parse(await tOpen(o.k,row.json));}catch(e){toast('邀請不完整，請旅伴重新傳一次');return false;}
@@ -4706,7 +4709,7 @@ async function joinTrip(o){if(!CFG.FRIEND_CLOUD_URL){toast('這個版本不能�
 async function bootTrip(){if(!location.hash.startsWith('#trip='))return;const o=parseTrip(location.hash);history.replaceState(null,'',location.pathname+location.search);
   if(!o){toast('邀請連結不完整，請旅伴重新傳一次');return;}
   if(S.trips.some(t=>t.id===o.id)){joinTrip(o);return;}
-  if(!await ask(`加入「${o.n||'旅程'}」？`,'加入後，這趟的行程和分帳會跟旅伴同步，誰改了大家都看得到。你自己的預算、清單和照片不會傳出去。','加入'))return;
+  if(!await ask(`加入「${o.n||'旅程'}」？`,'加入後，這趟的行程和分帳會跟旅伴同步，誰改了大家都看得到。妳自己的預算、清單和照片不會傳出去。','加入'))return;
   joinTrip(o);}
 if(NATV){setInterval(()=>{if(!document.hidden)tripSyncAll();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(tripSyncAll,400);});
   window.addEventListener('online',()=>setTimeout(tripSyncAll,600));setTimeout(tripSyncAll,1500);if(location.hash.startsWith('#trip='))setTimeout(bootTrip,250);window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#trip='))bootTrip();});}
@@ -4995,7 +4998,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v61';let UPDAT=Date.now();
+const APP_VER='v62';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}

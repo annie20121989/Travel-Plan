@@ -253,6 +253,7 @@ tr.total td{font-weight:800;background:var(--soft);border-top:1px solid var(--li
   .it .cost .amt small{display:inline}
   .addrow{grid-template-columns:1fr 1fr}
   .addrow input{grid-column:1/-1}
+  .addrow.smadd .btn{grid-column:1/-1}
   .brand .sub{display:none}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .kpi b{font-size:18px}
@@ -542,6 +543,7 @@ button.ck{font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%}
 .chips.g3 .chip,.whogrid .chip{min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;height:calc(40px + var(--fs-bump))}
 .whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .joinrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.sxlinked .sxlk{margin:0 0 12px;color:var(--mute);font-size:calc(14px + var(--fs-bump))}.sxlinked .btn.wide{width:100%;justify-content:center;height:44px}
 .joinrow .btn.x{flex:0 1 auto;min-width:0;white-space:normal;text-align:left;line-height:1.35}.joinrow .btn.pri{flex:none}
 #setModal.joinonly #sCloudBox,#setModal.joinonly #sYes,#setModal.joinonly #sStatus{display:none}
 #setModal:not(.joinonly) #sOwn{visibility:hidden}
@@ -4513,6 +4515,7 @@ function smCard(t,setup){const ms=SM(t);const me=smMe(t);
   </section>`;}
 function vSplit(){const t=cur();const ms=SM(t);
   let h=head('分帳',`${esc(t.name||'未命名旅程')}・誰付的、誰該轉給誰`);
+  if(isShared(t)){$('#main').innerHTML=h+`<div class="card h-sage sxlinked"><div class="card-head"><span class="n">${svg('users')}</span><h2>這趟的帳記在分帳小幫手</h2></div><p class="sxlk">跟「${esc(t.evName||'分帳活動')}」連動。行程勾「大家一起分」的花費會自動記過去。</p><a class="btn pri h-sage wide" href="${esc(splitLink(t))}" target="_blank" rel="noopener">${svg('share')}打開分帳小幫手</a></div>`;return;}
   if(ms.length<2){$('#main').innerHTML=h+smCard(t,true);return;}
   const C=sxCalc(t);const X=sxPlan(t,C);const pend=X.filter(x=>!x.done),done=X.filter(x=>x.done);const me=smMe(t);
   const mr=me&&C.rows.find(r=>r.m.id===me);const myOut=pend.filter(x=>x.from===me).reduce((a,x)=>a+x.v,0),myIn=pend.filter(x=>x.to===me).reduce((a,x)=>a+x.v,0);
@@ -4995,7 +4998,7 @@ if(cloudOn())cloudSync();
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v61';let UPDAT=Date.now();
+const APP_VER='v62';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
