@@ -1638,7 +1638,7 @@ function qrCanvas(text,o){ o=o||{}; try{ var q=qrcode(0,o.level||'L'); q.addData
  * o.title 大標、o.sub 小標、o.footer 右下署名、o.empty 沒有站點時的文字
  * o.seed 字串（讓同一趟每次畫出來一樣）、o.seed0 初始值（預設 7）
  * o.stops：[{ day:第幾天(0 起), k:當天第幾站, dayLabel:'Day 1　12/20'（k===1 時畫）, pill:'10:00' 或 {text,bg,fg},
- *            name, sub:地點小字, leg:'開車 20分'（跟上一站同一天才畫）, photo:{img:Image, n:張數} }]
+ *            name, sub:地點小字, leg:'開車 20分'（到這一站的交通，跨天也畫）, photo:{img:Image, n:張數} }]
  */
 function routeMap(o){
   var SC=o.scale||2, W=o.W||600, F=FONT, bare=!!o.bare, stops=(o.stops||[]).map(function(s){ var c={}; for(var k in s) c[k]=s[k]; return c });
@@ -1683,7 +1683,7 @@ function routeMap(o){
     else { var side=a.X>W/2?1:-1; x.bezierCurveTo(a.X+side*80,a.Y,b.X+side*80,b.Y,b.X,b.Y) }
     x.stroke() }
   x.setLineDash([]);
-  for(var i3=1;i3<stops.length;i3++){ var a3=stops[i3-1],b3=stops[i3]; if(a3.day!==b3.day||!b3.leg) continue; var mx,my; if(a3.r===b3.r){ mx=(a3.X+b3.X)/2; my=(a3.Y+b3.Y)/2-14 } else { var sd=a3.X>W/2?1:-1; mx=a3.X+sd*62; my=(a3.Y+b3.Y)/2 }
+  for(var i3=1;i3<stops.length;i3++){ var a3=stops[i3-1],b3=stops[i3]; if(!b3.leg) continue; var mx,my; if(a3.r===b3.r){ mx=(a3.X+b3.X)/2; my=(a3.Y+b3.Y)/2-14 } else { var sd=a3.X>W/2?1:-1; mx=a3.X+sd*62; my=(a3.Y+b3.Y)/2 }
     var lab=b3.leg; x.font='700 12px '+F; var w=x.measureText(lab).width+16; x.fillStyle='#fff'; x.strokeStyle=HX.haze[0]; x.lineWidth=1.2; rr(mx-w/2,my-10,w,20,10); x.fill(); x.stroke(); x.fillStyle=HX.haze[1]; x.textAlign='center'; x.textBaseline='middle'; x.fillText(lab,mx,my+.5) }
   var wrap=function(s,max,font,maxL){ x.font=font; var out=[]; var c=''; for(var ch of s){ if(c&&x.measureText(c+ch).width>max){ out.push(c); c=ch; if(out.length===maxL) break } else c+=ch } if(out.length<maxL&&c) out.push(c); else if(out.join('').length<s.length) out[maxL-1]=out[maxL-1].slice(0,-1)+'…'; return out };
   // 天數標籤＋站點
