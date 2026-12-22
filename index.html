@@ -616,6 +616,15 @@ body.viewing .wrap{padding-bottom:40px}
 .pprev .pr .pill{justify-self:start}
 .inst{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .inst .tx{flex:1 1 220px;min-width:0}
+html.natv .nonatv{display:none}
+.ovmem{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
+.ovmem .ovml{flex:none;font-size:calc(13px + var(--fs-bump));font-weight:700;color:var(--mute);line-height:32px}
+.ovmem .ovmc{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mchip{font:inherit;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:calc(13.5px + var(--fs-bump));font-weight:700;cursor:pointer;max-width:100%;white-space:nowrap}
+.mchip .av{width:24px;height:24px;font-size:12px;flex:none;border-radius:50%;display:inline-grid;place-items:center;background:var(--c);color:#fff;font-weight:800}
+.mchip.add{padding:0 12px;border-style:dashed;color:var(--lilac-dk);border-color:var(--lilac-bd)}
+.mchip.add .ico{width:15px;height:15px}
+.inst .ib{display:flex;gap:8px;align-items:center;margin-left:auto}.inst .ib .btn.pri{height:38px}
 .vnow{margin-bottom:14px}
 .phgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
@@ -1154,7 +1163,7 @@ html.dark .rggrid button:disabled{color:#5A5055}
   .tool .ic{margin:0;width:32px;height:32px}
   .tool b{font-size:13.5px}
   .tool small{display:none}
-  .phd h2{font-size:15px}
+  .phd h2{font-size:14.5px;letter-spacing:-.01em}
   .ixtra summary small{display:none}
 }
 
@@ -1371,8 +1380,8 @@ details.per .pl b{font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
     <details id="tmExtra"><summary>更多資料（選填）</summary>
     <div class="fgrid">
-      <label class="f w2"><span>人數</span><input type="number" id="tmPpl" min="1" max="99" inputmode="numeric" placeholder="1" data-step></label>
-      <label class="f w4"><span>旅伴</span><input id="tmWho" placeholder="如：老公、小孩" autocomplete="off" enterkeyhint="next"></label>
+      <label class="f w2 nonatv"><span>人數</span><input type="number" id="tmPpl" min="1" max="99" inputmode="numeric" placeholder="1" data-step></label>
+      <label class="f w4 nonatv"><span>旅伴</span><input id="tmWho" placeholder="如：老公、小孩" autocomplete="off" enterkeyhint="next"></label>
       <label class="f w6"><span>旅行預算</span><input class="num" id="tmBud" inputmode="decimal" placeholder="0" enterkeyhint="next"></label>
       <div class="fsec">去程航班</div>
       <label class="f w3"><span>航班號碼</span><input id="tmFoNo" placeholder="如 BR65" autocapitalize="characters" autocomplete="off" enterkeyhint="next"></label>
@@ -1617,6 +1626,10 @@ details.per .pl b{font-variant-numeric:tabular-nums;white-space:nowrap}
     <div id="sInvQrBox" class="invqr" hidden></div>
     <details class="hint tip"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>邀請裡有雲端的同步密碼，只傳給一起規劃的人。<br>只想給家人「看」行程（不能改），請用旅程總覽的「分享給家人」。</div></details>
   </div></div>
+  <div class="sec h-lilac" id="sMvBox" hidden><div class="sec-h">搬到主畫面的 App</div><div class="sec-b">
+    <p class="hint" style="margin:0 0 10px">主畫面的 App 打開是空的？複製這段，到那邊的「設定」貼上就好。</p>
+    <button class="btn pri h-lilac wide" id="sMvCopy" type="button">複製搬家碼</button>
+  </div></div>
   <div class="sec h-haze" id="sCloudBox"><div class="sec-h" id="sCloudH">我的雲端（Google 試算表）</div><div class="sec-b">
     <label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autocomplete="off" placeholder="自己設的密碼"></label>
@@ -1642,7 +1655,7 @@ details.per .pl b{font-variant-numeric:tabular-nums;white-space:nowrap}
 const KEY='travel-helper-v1';
 const CFG=window.TRAVEL_CONFIG||{};
 // 獨立版（沒有分帳小幫手）：config.js 設 SOLO:true，就把「跟朋友」相關功能都藏起來
-const SOLO=!!CFG.SOLO||!CFG.SPLIT_API_URL;const NATV=!!CFG.SPLIT_NATIVE;if(SOLO)document.documentElement.classList.add('solo');
+if(CFG.SPLIT_NATIVE)document.documentElement.classList.add('natv');const STANDALONE=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);let MVA=0;const SOLO=!!CFG.SOLO||!CFG.SPLIT_API_URL;const NATV=!!CFG.SPLIT_NATIVE;if(SOLO)document.documentElement.classList.add('solo');
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1955,7 +1968,7 @@ let saveT;
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300);}
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('暫存失敗：手機空間可能不足');}}
 /* 旅程內容有變動：記下時間，排雲端同步 */
-function touch(t){if(t){t.u=Date.now();try{if(typeof BASE!=='undefined'&&BASE[t.id]&&cloudOn()){if(LSN[t.id])stampLocal(t,LSN[t.id],t.u,true);stampLocal(t,baseObj(t.id),t.u);LSN[t.id]=JSON.parse(JSON.stringify(t));}}catch(e){}}save();schedCloud();if(t&&t.shTok)schedSharePush(t);if(t&&t.tk&&NATV){tripStamp(t);schedTrip(t);}}   // 改的當下就記修改時間（離線改的也以實際改的時間為準）
+function touch(t){if(t&&!MVA&&!STANDALONE&&!cloudOn()&&CFG.FRIEND_CLOUD_URL)setTimeout(mvAuto,2500);if(t){t.u=Date.now();try{if(typeof BASE!=='undefined'&&BASE[t.id]&&cloudOn()){if(LSN[t.id])stampLocal(t,LSN[t.id],t.u,true);stampLocal(t,baseObj(t.id),t.u);LSN[t.id]=JSON.parse(JSON.stringify(t));}}catch(e){}}save();schedCloud();if(t&&t.shTok)schedSharePush(t);if(t&&t.tk&&NATV){tripStamp(t);schedTrip(t);}}   // 改的當下就記修改時間（離線改的也以實際改的時間為準）
 const cur=()=>S.trips.find(t=>t.id===S.cur)||null;
 function newTrip(mode,name){
   return {id:uid(),mode:mode||'private',eid:'',evName:'',name:name||'',dest:'',start:'',days:3,budget:'',cur:'$',hue:TRIP_HUES[S.trips.length%TRIP_HUES.length],items:[],todos:[],exp:[],pend:[],u:Date.now()};
@@ -2285,7 +2298,7 @@ function paintCloud(){
   $('#menuBtn').title='設定・'+cloudState();if(!$('#menuModal').hidden)paintMenu();
   const s=$('#sStatus');if(s)s.innerHTML=!cloudOn()?'<span class="pill h-haze">還沒設定雲端</span>':CL.busy?'<span class="pill h-haze">同步中…</span>':CL.err?`<span class="pill err">${esc(CL.err)}</span>`:CL.at?`<span class="pill ok">已同步 ${hhmm(CL.at)}</span>`:'';
 }
-function paintSetBoxes(){const on=cloudOn();$('#sJoinBox').hidden=on&&!NATV;$('#sInvBox').hidden=!on;$('#sInvQrBox').hidden=true;
+function paintSetBoxes(){mvSave();const on=cloudOn();$('#sMvBox').hidden=!on||STANDALONE;$('#sJoinBox').hidden=on&&!NATV;$('#sInvBox').hidden=!on;$('#sInvQrBox').hidden=true;
   const fc=on&&isFC();$('#sFcBox').hidden=on||!CFG.FRIEND_CLOUD_URL;$('#setModal').classList.toggle('fcmode',!on&&!!CFG.FRIEND_CLOUD_URL&&!S.set.fcOwn);$('#sFcOn').hidden=!fc;$('#sCloudBox').hidden=fc;
   $('#sOwn').textContent=CFG.FRIEND_CLOUD_URL?'我要用自己的 Google 試算表':'我要自己設定雲端';
   $('#sCloudH').textContent=on?'我們的雲端（Google 試算表）':'或是：自己設定雲端（Google 試算表）';}
@@ -2319,6 +2332,34 @@ $('#sInvSend').onclick=async()=>{const txt=inviteText();
 $('#sInvQr').onclick=()=>{const bx=$('#sInvQrBox');if(!bx.hidden){bx.hidden=true;return;}
   bx.innerHTML='';try{const c=AKit.qrCanvas(joinLink(),{color:'#000'});bx.appendChild(c);}catch(e){bx.textContent='QR Code 做不出來，請改用「傳邀請」';}
   bx.insertAdjacentHTML('beforeend','<small>請對方用手機相機掃這個 QR Code</small>');bx.hidden=false;};
+/* ---- v64 搬到主畫面：iPhone 主畫面 App 跟 Safari 的資料是分開的；加到主畫面時 iOS 只會把 cookie 帶過去 ---- */
+const MVC='travel-helper-mv';
+const LSg=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+function mvData(){if(!cloudOn())return null;let kn=[];try{kn=JSON.parse(LSg('split-gas-v3-known')||'[]');}catch(e){}
+  return {u:cloudUrl(),k:S.set.cloudKey,id:LSg('split-uid'),n:LSg('split-gas-v3-nick'),ok:LSg('split-gas-v3-ok'),kn:(Array.isArray(kn)?kn:[]).slice(-40)};}
+function mvSave(){if(STANDALONE||location.protocol!=='https:'&&!window.MVTEST)return;const o=mvData();const path=location.pathname.replace(/[^/]*$/,'')||'/';
+  try{document.cookie=MVC+'='+(o?b64t(JSON.stringify(o)):'')+';path='+path+';max-age='+(o?34560000:0)+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'');}catch(e){}}
+function mvRead(){const m=document.cookie.match(new RegExp('(?:^|;\\s*)'+MVC+'=([^;]+)'));if(!m)return null;
+  try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&o.u&&o.k?o:null;}catch(e){return null;}}
+async function mvBoot(){if(!STANDALONE||cloudOn()||S.trips.some(t=>!t.sample)||S.set.mvAt)return;const o=mvRead();if(!o)return;
+  S.set.mvAt=Date.now();
+  try{if(o.id&&!LSg('split-uid'))localStorage.setItem('split-uid',o.id);if(o.n&&!LSg('split-gas-v3-nick'))localStorage.setItem('split-gas-v3-nick',o.n);if(o.ok&&!LSg('split-gas-v3-ok'))localStorage.setItem('split-gas-v3-ok',o.ok);
+    if(o.kn&&o.kn.length){let k=[];try{k=JSON.parse(LSg('split-gas-v3-known')||'[]');}catch(e){}if(!Array.isArray(k))k=[];o.kn.forEach(x=>{if(!k.includes(x))k.push(x);});localStorage.setItem('split-gas-v3-known',JSON.stringify(k));}}catch(e){}
+  S.set.cloudUrl=o.u;S.set.cloudKey=o.k;S.cloudAt=0;saveNow();await cloudSync();
+  if(CL.err){toast('雲端連不上，等一下會再試：'+CL.err,3500);return;}
+  S.cur=null;go('trips');const n=S.trips.filter(t=>!t.sample).length;toast(n?`已經把 Safari 裡的 ${n} 趟旅程帶過來了`:'已經接上雲端了',3500);}
+/* 朋友版在 Safari 有旅程就自動開加密雲端，加到主畫面直接接上 */
+async function mvAuto(){if(MVA||STANDALONE||VIEW||cloudOn()||!CFG.FRIEND_CLOUD_URL||CFG.CLOUD_API_URL||S.set.fcOwn||!navigator.onLine)return;
+  if(!S.trips.some(t=>!t.sample))return;MVA=1;
+  S.set.cloudUrl=CFG.FRIEND_CLOUD_URL;S.set.cloudKey=fcNew();S.cloudAt=0;saveNow();await cloudSync();
+  if(CL.err){S.set.cloudUrl='';S.set.cloudKey='';saveNow();setTimeout(()=>{MVA=0;},60000);return;}
+  mvSave();if(S.view==='trips')render();paintCloud();}
+async function mvCloud(){if(cloudOn()){mvSave();toast('好了，現在加到主畫面，旅程會一起帶過去');return;}
+  if(!CFG.FRIEND_CLOUD_URL){openSettings();toast('先設好雲端，旅程才帶得過去');return;}
+  if(!await ask('開啟雲端，帶著旅程到主畫面？','iPhone 主畫面的 App 是另一個空間。開啟雲端（資料會加密）以後，加到主畫面打開就會自動接上，旅程都在。照片不會上雲端。','開啟雲端'))return;
+  S.set.cloudUrl=CFG.FRIEND_CLOUD_URL;S.set.cloudKey=fcNew();S.cloudAt=0;saveNow();await cloudSync();
+  if(CL.err){S.set.cloudUrl='';S.set.cloudKey='';saveNow();toast('開不起來：'+CL.err+'\n等一下再試一次',3500);return;}
+  mvSave();render();toast('好了，現在按「分享」→「加入主畫面」',3500);}
 async function bootJoin(){if(!location.hash.startsWith('#join='))return;const o=parseJoin(location.hash);
   history.replaceState(null,'',location.pathname+location.search);
   if(!o){toast('邀請連結不完整，請對方重新傳一次');return;}
@@ -2328,6 +2369,7 @@ async function bootJoin(){if(!location.hash.startsWith('#join='))return;const o=
   doJoin(o);}
 
 $('#sNo').onclick=()=>$('#setModal').hidden=true;
+$('#sMvCopy').onclick=()=>copyRaw(joinCode(),'搬家碼已複製，到主畫面的 App 按「設定」貼上');
 $('#sYes').onclick=async()=>{
   {const u=$('#sCloudUrl').value.trim(),k=$('#sCloudKey').value.trim();const bad=(m,f)=>{toast(m,3500);$(f).focus();};
    if(u&&!/^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(u))return bad(/\/(edit|dev)\b/.test(u)?'這是編輯器的網址。要用「部署」→「管理部署作業」裡、結尾是 /exec 的那個網址':'網址要是 Apps Script 部署後給的、結尾是 /exec 的那個','#sCloudUrl');
@@ -2460,11 +2502,11 @@ function vTrips(){
   const wrap=t=>`<div class="swp" data-swp="${t.id}"><button class="swdel" data-del="${t.id}" tabindex="-1">${svg('trash')}刪除</button>${card(t)}</div>`;
   const grp=(title,hue,xs,extra)=>xs.length||extra?`<h3 class="grph h-${hue}">${title}${xs.length?`<span class="pill">${xs.length}</span>`:''}</h3><div class="cards">${xs.map(wrap).join('')}${extra||''}</div>`:'';
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const inst=!standalone&&!S.set.instOff&&location.protocol.startsWith('http')?`<div class="note h-haze inst noprint" style="margin-bottom:14px"><span class="tx"><b>加到主畫面，沒網路也打得開</b><br>${/iPhone|iPad/.test(navigator.userAgent)?'用 Safari 開這頁，按下面的「分享」→「加入主畫面」。'+(cloudOn()?'<br>加好以後，從主畫面打開 App，在「設定」→「雲端同步」再貼一次邀請（主畫面的 App 是另一個空間）。':''):'Chrome 右上角選單 →「安裝應用程式」或「加到主畫面」。'}</span><button class="btn x" data-act="instOff">知道了</button></div>`:'';
+  const inst=!standalone&&!S.set.instOff&&location.protocol.startsWith('http')?`<div class="note h-haze inst noprint" style="margin-bottom:14px"><span class="tx"><b>加到主畫面，沒網路也打得開</b><br>${/iPhone|iPad/.test(navigator.userAgent)?(cloudOn()||!S.trips.some(t=>!t.sample)?'用 Safari 開這頁，按下面的「分享」→「加入主畫面」。'+(cloudOn()?'旅程會跟著雲端一起帶過去。':''):'主畫面的 App 是另一個空間，先按「帶著旅程過去」，再按「分享」→「加入主畫面」。'):'Chrome 右上角選單 →「安裝應用程式」或「加到主畫面」。'}</span><span class="ib">${/iPhone|iPad/.test(navigator.userAgent)&&!cloudOn()&&S.trips.some(t=>!t.sample)?'<button class="btn pri h-haze" data-act="mvCloud">帶著旅程過去</button>':''}<button class="btn x" data-act="instOff">知道了</button></span></div>`:'';
   $('#main').innerHTML=head('我的旅程',S.trips.length?'點一趟旅程就能看總覽和每天的行程':'排行程、記花費、準備清單，一個 App 搞定')+inst+bkNote()+
   (S.trips.length?grp('旅行中','sage',now,'')+grp('即將出發','apricot',soon,add)+grp('已結束','haze',past,'')+footCard():
    `<div class="welcome noprint"><p class="fhd">這個 App 可以幫妳</p><ul class="feat">${[['plan','apricot','排每天行程','時間、交通一次排好'],['map','moss','畫插畫地圖','自動畫成可愛的路線圖'],['budget','celadon','預算記帳','外幣自動換算台幣'],['book','lilac','做旅遊手冊','一鍵存成 PDF 帶著走']].map(f=>`<li class="h-${f[1]}">${svg(f[0])}<span><b>${f[2]}</b><small>${f[3]}</small></span></li>`).join('')}</ul></div>
-   <div class="cards wel3">${add}<button class="tcard h-lilac" data-act="joinCloud"><span class="step">${svg('users')}</span><span class="txt"><span class="ttl">加入對方的旅程</span><span class="st">對方已經在用了？貼上他傳的邀請</span></span><span class="go">›</span></button><button class="tcard h-apricot" data-act="sample"><span class="step">${svg('map')}</span><span class="txt"><span class="ttl">看範例旅程</span><span class="st">先看看排好的京都 4 天長什麼樣子</span></span><span class="go">›</span></button></div>`)+`
+   <div class="cards wel3">${add}<button class="tcard h-lilac" data-act="joinCloud"><span class="step">${svg('users')}</span><span class="txt"><span class="ttl">${STANDALONE?'貼上搬家碼或邀請':'加入對方的旅程'}</span><span class="st">${STANDALONE?'在 Safari 用過？Safari「設定」裡複製搬家碼':'對方已經在用了？貼上他傳的邀請'}</span></span><span class="go">›</span></button><button class="tcard h-apricot" data-act="sample"><span class="step">${svg('map')}</span><span class="txt"><span class="ttl">看範例旅程</span><span class="st">先看看排好的京都 4 天長什麼樣子</span></span><span class="go">›</span></button></div>`)+`
   <div style="margin-top:18px">${tip(`${cloudOn()?'':'<b>目前資料只存在這支手機（或這台電腦）。</b>按右上角「設定」→「雲端同步」設定好妳自己的 Google 試算表，換裝置也看得到。<br>'}
   ${SOLO?'旅程存在這支手機。設定雲端以後會存到妳自己的 Google 試算表，邀請一起去的人就能一起編輯。<br>':'私人旅程只有妳看得到；跟朋友的旅程會連到分帳小幫手，行程大家一起看。<br>'}
   沒網路時也能看行程和清單，連上網會自動同步。<br>
@@ -2499,7 +2541,7 @@ function paintTM(){
   $('#tmNameBox').classList.toggle('req',TM.mode!=='shared'||TM.eid==='__new');
   const used=new Set(S.trips.filter(t=>isShared(t)&&t!==TM.linkTrip).map(t=>t.eid));
   const nw=TM.linkTrip?'':`<button type="button" class="evbtn evnew ${TM.eid==='__new'?'on':''}" data-ev="__new">${svg('plus')}<span class="evn">建立新的分帳活動</span><span class="evd">用下面填的名稱和日期</span></button>`;
-  $('#tmNewMemBox').hidden=TM.eid!=='__new';$('#tmRlRow').hidden=TM.eid==='__new';
+  $('#tmNewMemBox').hidden=TM.mode==='shared'?TM.eid!=='__new':!(NATV&&!TM.linkTrip);$('#tmRlRow').hidden=TM.eid==='__new';
   $('#tmEvList').innerHTML=TM.events===null?'<div class="empty h-haze">讀取中…</div>':
     TM.events.length?nw+TM.events.map(e=>`<button type="button" class="evbtn ${e.id===TM.eid?'on':''}" data-ev="${esc(e.id)}">${svg('users')}<span class="evn">${esc(e.name||'（未命名活動）')}</span>${used.has(e.id)?'<span class="pill h-ochre" style="margin-left:auto">已經連過</span>':e.d?`<span class="evd">${esc(e.d)}</span>`:''}</button>`).join('')
     :(TM.loadErr&&!TM.noEv?`<div class="empty h-haze">${esc(TM.loadErr)}</div>`:'')+nw;
@@ -2595,7 +2637,7 @@ $('#tmYes').onclick=async()=>{
     if(TM.mode==='shared')t.ccyAuto=1;tmExtraApply(t);return t;};
   if(TM.mode==='private'){
     if(!name){$('#tmName').focus();toast('請先填旅程名稱');return;}
-    const t=more(newTrip('private',name));const tp=TPL.find(p=>p.k===$('#tmTpl').value);if(tp)applyTpl(t,tp);tmExtraItems(t);S.trips.push(t);S.cur=t.id;S.day=0;touch(t);$('#tripModal').hidden=true;go('ov');return;
+    const t=more(newTrip('private',name));if(NATV){const ns=[];$('#tmNewMem').value.split(/[、,，\s\/／;；]+/).map(v=>v.trim()).filter(Boolean).forEach(v=>{if(!ns.includes(v))ns.push(v);});ns.forEach(n=>SM(t).push({id:uid(),n,w:1,acc:''}));if(ns.length>1&&!t.ppl)t.ppl=ns.length;}const tp=TPL.find(p=>p.k===$('#tmTpl').value);if(tp)applyTpl(t,tp);tmExtraItems(t);S.trips.push(t);S.cur=t.id;S.day=0;touch(t);$('#tripModal').hidden=true;go('ov');return;
   }
   if(!TM.eid){toast('請先選一個分帳活動，或建立新的');return;}
   if(TM.eid==='__new'){if(!name){$('#tmName').focus();toast('請先填旅程名稱');return;}
@@ -2787,7 +2829,7 @@ function vPlan(){
     :`<div class="tinfo">
       <span class="n">${svg(sh?'users':'plane')}</span>
       <div class="sum"><b>${esc(t.name||'未命名旅程')}</b>
-        <span>${esc(t.dest?t.dest+'・':'')}${dateRange(t).split('・').map(x=>`<span class="nw">${x}</span>`).join('・')}${t.ccy?'・<span class="nw">'+esc(ccyName(t.ccy))+'</span>':''}${t.ppl>1||t.who?`・<span class="nw">${t.ppl>1?t.ppl+' 人':''}${t.who?(t.ppl>1?'（'+esc(t.who)+'）':'跟'+esc(t.who)):''}</span>`:''}${(t.pref||[]).length?`・<span class="nw">${esc(t.pref.join('、'))}</span>`:''}</span></div>
+        <span>${nwj([esc(t.dest||''),...dateRange(t).split('・'),t.ccy?esc(ccyName(t.ccy)):'',t.ppl>1||t.who?`${t.ppl>1?t.ppl+' 人':''}${t.who?(t.ppl>1?'（'+esc(t.who)+'）':'跟'+esc(t.who)):''}`:'',(t.pref||[]).length?esc(t.pref.join('、')):''])}</span></div>
       <button class="btn tedit noprint" data-act="infoEdit">${svg('edit')}編輯</button>
       <span class="hacts noprint">${modePill(t)}${countdown(t)?`<span class="pill dot">${countdown(t)}</span>`:''}</span>
     </div>`}
@@ -3042,7 +3084,7 @@ function vBudget(){
       <div class="kpi h-celadon"><span>實際已花</span><b>${money(t,act)}</b>${TW(twd(t,act))}<div class="bar"><i style="width:${pct(act)}%"></i></div></div>
       <div class="kpi ${left<0?'h-ochre':'h-sage'}"><span>預算剩餘</span><b>${bud?money(t,left):'－'}</b>${TW(bud?twd(t,left):'')}<div class="bar"><i style="width:${bud?Math.max(0,100-pct(act)):0}%"></i></div></div>
     </div>
-    <div class="sec h-moss"><div class="sec-h">一、隨手記帳<span class="sp"></span><span class="pill">${exs.length} 筆・${money(t,expSum(t))}</span></div><div class="sec-b">
+    <div class="sec h-moss"><div class="sec-h">一、隨手記帳<span class="sp"></span><span class="pill">${(()=>{const o=sxOth(t);return `${exs.length+(o?1:0)} 筆・${money(t,expSum(t)+o)}`;})()}</span></div><div class="sec-b">
       ${exs.length?exs.map((e,k)=>(k===0||exs[k-1].day!==e.day?`<div class="exday">第 ${e.day+1} 天${dayLabel(t,e.day)?'・'+dayLabel(t,e.day):''}<span class="sp"></span><b>${money(t,expSum(t,x=>x.day===e.day))}</b></div>`:'')+`<div class="exr h-${TYPE(e.ty).h}" data-exp="${e.id}" tabindex="0"><span class="pill">${TYPE(e.ty).n}</span><span class="en"><b>${esc(e.name)}</b>${e.sp&&isShared(t)?`<small>大家一起分${e.spWho==='__pool'?'・公費付的':((t.evMem||[]).find(m=>m.id===e.spWho)||{}).n?'・'+esc((t.evMem.find(m=>m.id===e.spWho)).n)+' 付的':''}${spN(t)>1?'・妳的份 '+money(t,myE(t,e)):''}</small>`:e.sxId&&NATV&&SX(t).some(y=>y.id===e.sxId)?(()=>{const y=SX(t).find(z=>z.id===e.sxId);return `<small>大家一起分・${y.by?esc(smN(t,y.by))+' 付的':'還沒選誰付'}・妳的份 ${money(t,myE(t,e))}</small>`;})():e.spGone&&isShared(t)?'<small class="gone">分帳小幫手那邊刪掉了，這筆只算在妳的預算</small>':''}${e.pm?`<small class="pmx">${PMN[e.pm]}付的</small>`:''}</span><span class="ea">${ocOk(e)?`${origTxt(t,e)}<small>≈ ${money(t,e.amt)}</small>`:`${money(t,e.amt)}${hasRate(t)?`<small>${twd(t,e.amt)}</small>`:''}`}</span></div>`).join('')
       :`<p class="emp1">零食、交通卡加值這種不在行程裡的花費記在這裡。</p>`}
       ${sxOthRow(t)}<div class="addmore one noprint"><button class="btn add" data-act="addExp">${svg('plus')} 記一筆花費</button></div>
@@ -3145,7 +3187,7 @@ function vOv(){
   const W=wxFor(t);loadWx(t);
   const days=Array.from({length:n},(_,i)=>{const xs=dayRows(t,i);const cnt=dayItems(t,i).length;const w=W&&W[dayISO(t,i)];return `<div class="ovday h-${TRIP_HUES[i%8]}" data-gday="${i}"><div class="dl">第 ${i+1} 天<small>${i===ti?'今天・':''}${dayLabel(t,i)||cnt+' 個行程'}</small>${w?`<span class="wx">${wxText(w)}</span>`:''}</div>
     <div class="its">${dayTitle(t,i)?`<b class="odt">${esc(dayTitle(t,i))}</b>`:''}${xs.length?xs.map(x=>x.virt?`<div class="ovr h-celadon v"><b class="ot">${x.virt==='out'?'早上':'晚上'}</b><i class="od"></i><span>${x.virt==='out'?'退房':'續住'}｜${esc(x.src.name)}</span></div>`:(()=>{const nt=x.time?'':nameTime(x.name);return `<div class="ovr h-${TYPE(x.type).h}"><b class="ot ${x.time?'':nt?'tg':'tn'}">${x.time?esc(x.time):nt?esc(nt):'－'}</b><i class="od"></i><span>${grpPill(x)}${esc(x.name)}</span></div>`;})()).join(''):'<span class="none">還沒排行程・點這裡加 ›</span>'}</div></div>`;}).join('');
-  $('#main').innerHTML=head(t.name||'未命名旅程',`${esc(t.dest?t.dest+'・':'')}${dateRange(t).split('・').map(x=>'<span class="nw">'+x+'</span>').join('・')}${modeTxt(t)?'　<span class="nw">'+modeTxt(t)+'旅程</span>':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+reviewCard(t)+ovNav(t)+`
+  $('#main').innerHTML=head(t.name||'未命名旅程',`${nwj([esc(t.dest||''),...dateRange(t).split('・')])}${modeTxt(t)?'　<span class="nw">'+modeTxt(t)+'旅程</span>':''}`)+sampleNote(t)+bkNote()+todayBanner(t,true)+flightBanner(t)+reviewCard(t)+ovNav(t)+`
   <section class="card h-haze ovsec" id="ovs-sum">
     <div class="card-head"><span class="n">${svg('ov')}</span><h2>旅程總覽</h2>${countdown(t)?`<span class="pill dot">${cdShort(t)}</span>`:''}
       <span class="hacts one noprint" ${t.items.length?'':'hidden'}>${moreBtn('ov')}</span></div>
@@ -3156,6 +3198,7 @@ function vOv(){
       <div class="kpi h-rose" data-go="budget" role="button"><span>實際已花 ›</span><b>${money(t,act)}</b>${hasRate(t)?TW(twd(t,act)):''}<div class="bar"><i style="width:${pct(act)}%"></i></div></div>
       <div class="kpi h-lilac" data-go="list" role="button"><span>清單準備 ›</span><b>${done}／${total}</b><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div></div>
     </div>
+    ${ovMem(t)}
   </section>
   ${t.sample?'':guideCard(t)}
   <section class="card h-apricot ovsec" id="ovs-day">
@@ -4528,6 +4571,13 @@ function smChips(t,attr,sel,withMe){const me=smMe(t);return SM(t).map(m=>`<butto
 function meRow(t){const me=smMe(t);
   if(!me)return `<div class="merow need h-ochre"><b>妳是哪一位？</b><small>點自己的名字，才知道你要轉給誰、預算算你的份（每支手機選一次）</small><div class="whogrid">${smChips(t,'data-sme',()=>false)}</div></div>`;
   return `<div class="merow"><span class="av h-${smHue(t,me)}">${esc((smN(t,me)||'?').slice(0,1))}</span><span class="mt">這支手機是 <b>${esc(smN(t,me))}</b></span><button type="button" class="btn x" data-sxa="meChange">換人</button></div>`;}
+/* v64 總覽的成員列：朋友版／妳的版本都一樣，點了到分帳頁加人 */
+function ovMem(t){if(VIEW||t.sample)return '';
+  if(isShared(t)){const ns=(t.evMem||[]).map(m=>m.n).filter(Boolean);if(!ns.length)return '';
+    return `<div class="ovmem"><span class="ovml">成員</span><span class="ovmc">${ns.map((n,i)=>`<span class="mchip"><span class="av h-${TRIP_HUES[i%8]}">${esc(n.slice(0,1))}</span>${esc(n)}</span>`).join('')}</span></div>`;}
+  if(!NATV)return '';const ms=SM(t);
+  return `<div class="ovmem"><span class="ovml">成員</span><span class="ovmc">${ms.map(m=>`<button type="button" class="mchip" data-sm="${esc(m.id)}"><span class="av h-${smHue(t,m.id)}">${esc((m.n||'?').slice(0,1))}</span>${esc(m.n||'（沒名字）')}</button>`).join('')}<button type="button" class="mchip add noprint" data-act="memAdd">${svg('plus')}${ms.length?'加成員':'加一起去的人'}</button></span></div>`;}
+const nwj=xs=>xs.filter(Boolean).map((x,i)=>`<span class="nw">${i?'・':''}${x}</span>`).join('\u200b');
 function smCard(t,setup){const ms=SM(t);const me=smMe(t);
   const sug=String(t.who||'').split(/[、,，;；\/\s]+/).map(s=>s.trim()).filter(s=>s&&s.length<=12&&!ms.some(m=>m.n===s));
   const st=t.tk?(TS.err[t.id]?`<span class="pill err">同步失敗：${esc(TS.err[t.id])}</span>`:TS.at[t.id]?`<span class="pill ok">已同步 ${hhmm(TS.at[t.id])}</span>`:`<span class="pill h-haze">等一下會同步</span>`):'';
@@ -4556,7 +4606,7 @@ function vSplit(){const t=cur();const ms=SM(t);
     ${meRow(t)}
     <div class="kpis sxk">
       <div class="kpi h-apricot"><span>大家一共花了</span><b>${money(t,C.tot)}</b><small class="ks">${C.n} 筆${sxTW(t,C.tot)?'・'+sxTW(t,C.tot):''}</small></div>
-      ${mr?`<div class="kpi h-lilac"><span>${esc(smN(t,me))} 的份</span><b>${money(t,mr.owe)}</b><small class="ks">已付 ${money(t,mr.pay)}</small></div>
+      ${mr?`<div class="kpi h-lilac"><span>${esc(smN(t,me))}的份</span><b>${money(t,mr.owe)}</b><small class="ks">已付 ${money(t,mr.pay)}</small></div>
       <div class="kpi ${myOut?'h-ochre':'h-sage'}"><span>${myOut?'妳還要轉':myIn?'妳還會收到':'你的帳'}</span><b>${myOut?money(t,myOut):myIn?money(t,myIn):'清了'}</b><small class="ks">${myOut?(sxTW(t,myOut)?sxTW(t,myOut)+'・':'')+'轉 1 次就好':myIn?(sxTW(t,myIn)?sxTW(t,myIn)+'・':'')+'等大家轉給妳':''}</small></div>`:''}
     </div>
     <button type="button" class="btn pri h-sage wide noprint" data-sxa="add">${svg('plus')} 記一筆大家分的花費</button>
@@ -4830,7 +4880,7 @@ const ACT={
     if(ch&&isShared(t))t.items.forEach(it=>{if(it.fz)shareItem(t,it);});touch(t);render();if(ch)schedShared(t);loadWx(t,true);});},
   infoEdit:()=>{INFO=cur().id;vPlan();},infoDone:()=>{const t=cur();if(!t.name){toast('請先填旅程名稱');return;}INFO=null;vPlan();},
   guideOff:()=>{const t=cur();t.guideOff=1;touch(t);vOv();},
-  addExp:()=>openExp(null),fixTimes:()=>fixNameTimes(cur(),S.day),instOff:()=>{S.set.instOff=1;save();vTrips();},paste:()=>openPaste(),dupTrip:()=>openDup(),shareRO:()=>openShare(),sample:()=>openSample(),joinCloud:()=>openSettings(true),bkNow:()=>backup(),bkLater:()=>{S.bkNext=Date.now()+7*864e5;save();render();toast('好，下週再提醒妳');},
+  addExp:()=>openExp(null),fixTimes:()=>fixNameTimes(cur(),S.day),instOff:()=>{S.set.instOff=1;save();vTrips();},memAdd:()=>{go('split');setTimeout(()=>{const i=$('#smNew');if(i){i.scrollIntoView({block:'center'});i.focus();}},60);},mvCloud:()=>mvCloud(),paste:()=>openPaste(),dupTrip:()=>openDup(),shareRO:()=>openShare(),sample:()=>openSample(),joinCloud:()=>openSettings(true),bkNow:()=>backup(),bkLater:()=>{S.bkNext=Date.now()+7*864e5;save();render();toast('好，下週再提醒妳');},
   smKeep:()=>{const t=cur();t.sample=0;t.name=(t.name||'').replace(/^範例｜/,'');INFO=t.id;touch(t);go('plan');toast('這趟已經是妳的了，改日期和名稱就能用');},
   smDel:()=>{const t=cur();S.trips=S.trips.filter(x=>x.id!==t.id);S.dead.push({id:t.id,u:Date.now()});S.cur=null;save();schedCloud();go('trips');toast('已刪除範例旅程');},book:()=>openBook(),
   recap:()=>showRecap(cur()),bulkPh:()=>$('#bulkIn').click(),
@@ -5020,12 +5070,12 @@ function mdhm(u){const d=new Date(u);return (d.getMonth()+1)+'/'+d.getDate()+' '
 if(!VIEW&&!location.hash&&!new URLSearchParams(location.search).get('trip'))toToday();
 render();paintCloud();if(S.view==='plan')setTimeout(()=>{const nx=document.querySelector('#main .it.next');if(nx){const r=nx.getBoundingClientRect();if(r.top>innerHeight*.7)window.scrollTo({top:Math.max(0,scrollY+r.top-innerHeight*.35)});}},80);
 phLoad().then(()=>{if(PH.size&&!VIEW)render();});
-if(cloudOn())cloudSync();
+mvSave();if(cloudOn())cloudSync();else setTimeout(()=>{mvBoot().then(()=>{if(!cloudOn())mvAuto();});},300);
 {const t=cur();if(isShared(t)&&S.view!=='trips')syncShared(t,true);}
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v63';let UPDAT=Date.now();
+const APP_VER='v64';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
