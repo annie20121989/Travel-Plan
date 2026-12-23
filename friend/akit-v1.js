@@ -1667,8 +1667,8 @@ function routeMap(o){
   x.beginPath(); x.moveTo(cx0,cy0-24); x.lineTo(cx0+5,cy0); x.lineTo(cx0,cy0+24); x.lineTo(cx0-5,cy0); x.closePath(); x.fill();
   x.font='800 10px '+F; x.textAlign='center'; x.textBaseline='middle'; x.fillText('N',cx0,cy0-32); }
   // 標題
-  if(!bare){ x.fillStyle='#3F363A'; x.fillRect(0,0,W,6); ['rose','apricot','ochre','moss','sage','celadon','haze','lilac'].forEach(function(h,i){ x.fillStyle=HX[h][0]; x.fillRect(i*W/8,6,W/8+1,3) });
-  x.textAlign='left'; x.fillStyle=HX.rose[0]; x.font='800 18px '+F; x.fillText('◆',28,48);
+  if(!bare){ x.fillStyle='#2E262A'; x.fillRect(0,0,W,6); ['rose','apricot','ochre','moss','sage','celadon','haze','lilac'].forEach(function(h,i){ x.fillStyle=HX[h][0]; x.fillRect(i*W/8,6,W/8+1,3) });
+  x.textAlign='left'; x.fillStyle=HX.rose[0]; x.font='800 18px '+F; x.fillText('★',28,48);
   var fit=function(t,max){ if(x.measureText(t).width<=max) return t; while(t&&x.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…' };
   x.fillStyle='#3A3236'; x.font='800 25px '+F; x.fillText(fit(o.title||'',W-150),54,48);
   x.fillStyle='#7D7176'; x.font='600 15px '+F; x.fillText(o.sub||'',30,76); }

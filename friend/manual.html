@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#3F363A"><title>旅遊小幫手 使用手冊</title><style>
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#2E262A"><title>旅遊小幫手 使用手冊</title><style>
 :root{--bg:#F6F3F2;--ink:#3A3236;--mute:#7D7176;--line:#E4DCDD}
 *{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);font-size:16px;line-height:1.8}
-.top{background:#3F363A;color:#fff;padding:14px 20px;position:sticky;top:0;z-index:5}
+.top{background:#2E262A;color:#fff;padding:14px 20px;position:sticky;top:0;z-index:5}
 .top::after{content:'';display:block;position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,#B0868E 0 12.5%,#D09A80 0 25%,#C9A063 0 37.5%,#9AA77E 0 50%,#86A08C 0 62.5%,#7FA5A3 0 75%,#8C9DB4 0 87.5%,#A497BC 0)}
 .top b{font-weight:800;letter-spacing:.03em}.top b i{color:#D9B9C0;font-style:normal;margin-right:8px}
 .wrap{max-width:980px;margin:0 auto;padding:28px 20px 70px}
@@ -20,7 +20,7 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:24
 .tip{border:1px solid var(--bd);background:var(--tt);border-left:4px solid var(--c);border-radius:12px;padding:9px 14px;margin:10px 0;color:var(--dk);font-size:15px}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:16px}
 figure{margin:0;text-align:center}
-figure img{width:100%;max-width:300px;border-radius:22px;border:6px solid #3F363A;box-shadow:0 6px 18px rgba(58,50,54,.18);background:#fff;display:block;margin:0 auto}
+figure img{width:100%;max-width:300px;border-radius:22px;border:6px solid #2E262A;box-shadow:0 6px 18px rgba(58,50,54,.18);background:#fff;display:block;margin:0 auto}
 figure img{cursor:zoom-in}
 #zv{position:fixed;inset:0;z-index:99;background:rgba(30,24,27,.88);display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));overflow:auto}#zv.on{display:flex}#zv img{max-width:min(100%,520px);max-height:none;border-radius:18px;margin:auto}#zv .x{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:22px}
 .zh{font-size:12.5px;color:var(--mute);text-align:center;margin:-6px 0 12px}
@@ -32,8 +32,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
 @media (max-width:420px){.toc{grid-template-columns:1fr}}
 @media print{.top,.toc,.back{display:none}section{break-inside:avoid-page;box-shadow:none}figure img{max-width:220px}}
 </style></head><body>
-<div class="top"><b><i>◆</i>旅遊小幫手 使用手冊</b></div><div class="wrap" id="top">
-<h1><i>◆</i>旅遊小幫手 使用手冊</h1><p class="lead">排每天行程、記花費、準備清單，一個 App 搞定。下面用「維也納十日遊」當例子，一步一步帶你用。</p>
+<div class="top"><b><i>★</i>旅遊小幫手 使用手冊</b></div><div class="wrap" id="top">
+<h1><i>★</i>旅遊小幫手 使用手冊</h1><p class="lead">排每天行程、記花費、準備清單，一個 App 搞定。下面用「維也納十日遊」當例子，一步一步帶你用。</p>
 <nav class="toc"><a href="#c1" style="--c:#B0868E;--dk:#8C6870;--tt:#F6ECEE;--bd:color-mix(in srgb,#B0868E 40%,#fff)"><b>1</b>開始：新增第一趟旅程</a><a href="#c2" style="--c:#D09A80;--dk:#9A6450;--tt:#FBF0EA;--bd:color-mix(in srgb,#D09A80 40%,#fff)"><b>2</b>總覽：一眼看整趟</a><a href="#c3" style="--c:#A497BC;--dk:#6A5A86;--tt:#F4F1F8;--bd:color-mix(in srgb,#A497BC 40%,#fff)"><b>3</b>排每天的行程</a><a href="#c4" style="--c:#7FA5A3;--dk:#456E6B;--tt:#ECF4F3;--bd:color-mix(in srgb,#7FA5A3 40%,#fff)"><b>4</b>預算和記花費</a><a href="#c5" style="--c:#9AA77E;--dk:#5E6B45;--tt:#F2F5EB;--bd:color-mix(in srgb,#9AA77E 40%,#fff)"><b>5</b>行李清單</a><a href="#c6" style="--c:#8C9DB4;--dk:#4D5D72;--tt:#EEF2F7;--bd:color-mix(in srgb,#8C9DB4 40%,#fff)"><b>6</b>出發後：旅行中的用法</a><a href="#c7" style="--c:#C9A063;--dk:#7A5A25;--tt:#FBF5EA;--bd:color-mix(in srgb,#C9A063 40%,#fff)"><b>7</b>照片和旅遊札記地圖</a><a href="#c8" style="--c:#86A08C;--dk:#4F6A57;--tt:#EEF4F0;--bd:color-mix(in srgb,#86A08C 40%,#fff)"><b>8</b>分享和帶著走</a><a href="#c9" style="--c:#B0868E;--dk:#8C6870;--tt:#F6ECEE;--bd:color-mix(in srgb,#B0868E 40%,#fff)"><b>9</b>跟一起去的人共用</a><a href="#c10" style="--c:#D09A80;--dk:#9A6450;--tt:#FBF0EA;--bd:color-mix(in srgb,#D09A80 40%,#fff)"><b>10</b>設定、搜尋、深色模式</a><a href="#c11" style="--c:#7FA5A3;--dk:#456E6B;--tt:#ECF4F3;--bd:color-mix(in srgb,#7FA5A3 40%,#fff)"><b>11</b>旅途小工具</a><a href="#c12" style="--c:#C9A063;--dk:#7A5A25;--tt:#FBF5EA;--bd:color-mix(in srgb,#C9A063 40%,#fff)"><b>12</b>現金、刷卡、去兩個國家</a><a href="#c13" style="--c:#9AA77E;--dk:#5E6B45;--tt:#F2F5EB;--bd:color-mix(in srgb,#9AA77E 40%,#fff)"><b>13</b>伴手禮、我的清單、旅行足跡</a><a href="#c14" style="--c:#B0868E;--dk:#8C6870;--tt:#F6ECEE;--bd:color-mix(in srgb,#B0868E 40%,#fff)"><b>14</b>總覽膠囊、整天路線、貼確認信</a><a href="#c15" style="--c:#D09A80;--dk:#9A6450;--tt:#FBF0EA;--bd:color-mix(in srgb,#D09A80 40%,#fff)"><b>15</b>跟朋友分帳</a><a href="#c16" style="--c:#7FA5A3;--dk:#456E6B;--tt:#ECF4F3;--bd:color-mix(in srgb,#7FA5A3 40%,#fff)"><b>16</b>出發前提醒、必去備案、離我最近</a><a href="#c17" style="--c:#A497BC;--dk:#6A5A86;--tt:#F4F1F8;--bd:color-mix(in srgb,#A497BC 40%,#fff)"><b>17</b>回來以後：旅程回顧</a><a href="#c18" style="--c:#8C9DB4;--dk:#4D5D72;--tt:#EEF2F7;--bd:color-mix(in srgb,#8C9DB4 40%,#fff)"><b>18</b>小技巧</a></nav><p class="zh">截圖太小的話，點一下就會放大。</p><section id="c1" style="--c:#B0868E;--dk:#8C6870;--tt:#F6ECEE;--bd:color-mix(in srgb,#B0868E 40%,#fff)"><h2><b>1</b>開始：新增第一趟旅程</h2><div class="body">
 <p>打開 App 會先看到首頁。第一次用的話有三個選擇：</p>
 <ul><li><b>新增旅程</b>：自己從頭排。</li><li><b>加入對方的旅程</b>：一起去的人已經在用了，貼上他傳的邀請就能一起編輯（見第 9 章）。</li><li><b>看範例旅程</b>：先看看排好的京都 4 天長什麼樣子，可以隨便點、隨便改。</li></ul>
