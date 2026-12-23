@@ -1,5 +1,5 @@
-const CACHE='travel-friend-v66';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./config.js','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./akit-v1.js','./lock-v1.js'];
+const CACHE='travel-friend-v67';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./config.js','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./akit-v1.js','./lock-v1.js','./split-core-v1.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('travel-friend-v')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
