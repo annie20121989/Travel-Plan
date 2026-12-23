@@ -1350,6 +1350,16 @@ div.per .pb.neg{color:var(--ochre-dk)}div.per .pb.pos{color:var(--sage-dk)}
 #iGrpQ{grid-auto-flow:row dense}
 .smc .smt small .nw,.sprow .en small .nw,.xfr .xt b .nw{display:inline-block;white-space:normal;max-width:100%;overflow-wrap:anywhere;vertical-align:top}
 .sprow>.pill{white-space:normal;max-width:92px;text-align:center;line-height:1.25;padding:2px 8px;overflow-wrap:anywhere}
+#sAllB{display:grid;gap:8px}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.arow .n{width:34px;height:34px;border-radius:10px}
+.arow .n .ico{width:18px;height:18px}
+.arow .tx{display:flex;flex-direction:column;min-width:0}
+.arow .tx b{font-weight:800;overflow-wrap:anywhere}
+.arow .tx small{color:var(--mute);font-size:calc(12.5px + var(--fs-bump));overflow-wrap:anywhere}
+details.sadv>summary{cursor:pointer;font-weight:700;color:var(--c-dk);font-size:calc(13.5px + var(--fs-bump));padding:4px 0}
+details.sadv[open]>summary{margin-bottom:8px}
+#setModal.joinonly #sAll{display:none}
 </style>
 </head>
 <body>
@@ -1649,6 +1659,7 @@ div.per .pb.neg{color:var(--ochre-dk)}div.per .pb.pos{color:var(--sage-dk)}
 </div></div>
 <div class="modal h-haze" id="setModal" hidden><div class="modal-card">
   <div class="modal-title" id="sTitle">雲端同步設定</div>
+  <div class="sec h-haze" id="sAll"><div class="sec-h">雲端一覽</div><div class="sec-b" id="sAllB"></div></div>
   <div class="sec h-sage" id="sFcBox" hidden><div class="sec-h">開啟雲端</div><div class="sec-b">
     <p class="hint" style="margin:0 0 10px">按一下就好，不用設定。旅程會加密存起來，換手機不會不見，也能邀請一起去的人。</p>
     <button class="btn pri h-sage wide" id="sFcGo" type="button">開啟雲端</button>
@@ -1673,8 +1684,8 @@ div.per .pb.neg{color:var(--ochre-dk)}div.per .pb.pos{color:var(--sage-dk)}
     <button class="btn pri h-lilac wide" id="sMvCopy" type="button">複製搬家碼</button>
   </div></div>
   <div class="sec h-haze" id="sCloudBox"><div class="sec-h" id="sCloudH">我的雲端（Google 試算表）</div><div class="sec-b">
-    <label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autocomplete="off" placeholder="自己設的密碼"></label>
+    <details class="sadv" id="sCloudAdv"><summary>網址和同步密碼</summary><label class="f"><span>Apps Script 網址（結尾是 /exec）</span><input id="sCloudUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="f"><span>同步密碼（跟 Code.gs 裡設的一樣）</span><input id="sCloudKey" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autocomplete="off" placeholder="自己設的密碼"></label></details>
     <details class="hint tip" style="margin-top:0"><summary><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>說明</summary><div>設好以後，所有旅程（含預算、清單）都會存到妳自己的試算表，換手機或用電腦也看得到。只有知道網址和密碼的人才讀得到。</div></details>
   </div></div>
   <div class="sec h-lilac nosolo"><div class="sec-h">分帳小幫手</div><div class="sec-b">
@@ -2346,7 +2357,13 @@ function paintCloud(){
 function paintSetBoxes(){mvSave();const on=cloudOn();$('#sMvBox').hidden=!on||STANDALONE;$('#sJoinBox').hidden=on&&!NATV;$('#sInvBox').hidden=!on;$('#sInvQrBox').hidden=true;
   const fc=on&&isFC();$('#sFcBox').hidden=on||!CFG.FRIEND_CLOUD_URL;$('#setModal').classList.toggle('fcmode',!on&&!!CFG.FRIEND_CLOUD_URL&&!S.set.fcOwn);$('#sFcOn').hidden=!fc;$('#sCloudBox').hidden=fc;
   $('#sOwn').textContent=CFG.FRIEND_CLOUD_URL?'我要用自己的 Google 試算表':'我要自己設定雲端';
-  $('#sCloudH').textContent=on?'我們的雲端（Google 試算表）':'或是：自己設定雲端（Google 試算表）';}
+  $('#sCloudH').textContent=on?'我們的雲端（Google 試算表）':'或是：自己設定雲端（Google 試算表）';
+  $('#sCloudAdv').open=!on;paintAll();}
+function paintAll(){const on=cloudOn(),L=[];const r=(h,ic,t,sub,ok)=>`<div class="arow h-${h}"><span class="n">${svg(ic)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="pill ${ok?'ok':'todo'}">${ok?'好了':'還沒'}</span></div>`;
+  L.push(r('haze','sync','我的旅程',on?(isFC()?'加密雲端・':'Google 試算表・')+esc(cloudState()):'只存在這台裝置',on&&!CL.err));
+  if(CFG.FRIEND_CLOUD_URL){const n=S.trips.filter(t=>t.tk).length;L.push(r('sage','split','跟旅伴共用',n?`${n} 趟・加密，自動同步`:'邀請旅伴時自動開好',true));}
+  if(!SOLO){const n=S.trips.filter(t=>t.eid).length;L.push(r('lilac','budget','分帳小幫手',(n?`${n} 趟連到分帳活動・`:'')+(S.set.splitName?'我叫「'+esc(S.set.splitName)+'」':'還沒填名字'),!!S.set.splitName));}
+  $('#sAllB').innerHTML=L.join('');}
 function openSettings(join){$('#sJoin').value='';paintSetBoxes();$('#setModal').classList.toggle('joinonly',!!join&&!cloudOn());$('#sTitle').textContent=$('#setModal').classList.contains('joinonly')?'加入對方的旅程':'雲端同步設定';
   $('#sCloudUrl').value=S.set.cloudUrl||CFG.CLOUD_API_URL||'';$('#sCloudKey').value=S.set.cloudKey||'';
   $('#sSplitName').value=S.set.splitName||'';$('#sSplitUrl').value=S.set.splitUrl||CFG.SPLIT_API_URL||'';
@@ -2482,7 +2499,7 @@ function sampleNote(t){return t.sample?`<div class="note h-apricot smnote noprin
 /* ---- 設定選單 ---- */
 function ago(ts){if(!ts)return '還沒備份過';const d=Math.floor((Date.now()-ts)/864e5);return d<1?'今天':d===1?'昨天':d+' 天前';}
 function paintMenu(){const row=(id,h,ic,t,sub)=>`<button class="mrow h-${h}" data-mn="${id}"><span class="n">${svg(ic)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="go">›</span></button>`;
-  $('#mRows').innerHTML=row('cloud','haze','sync','雲端同步・邀請一起去的人',esc(cloudState())+(cloudOn()?'・可以邀請一起去的人':'・對方傳了邀請？在這裡貼上'))+
+  $('#mRows').innerHTML=row('cloud','haze','sync','雲端・邀請・分帳設定',esc(cloudState())+(cloudOn()?'・可以邀請一起去的人':'・對方傳了邀請？在這裡貼上'))+
     (cloudOn()?row('move','lilac','share','搬到新手機・主畫面的 App','複製一段搬家碼，旅遊和分帳小幫手都能貼'):'')+
     row('backup','sage','save','備份到檔案',needBk()?`<span class="bkw">${S.lastBk?'超過一週沒備份了':'還沒備份過'}</span>・可以存進 iCloud 雲碟`:`可以存進 iCloud 雲碟・上次：${ago(S.lastBk)}`)+
     row('import','apricot','dl','從備份還原','選之前存的備份檔（.json），換手機時用')+
@@ -5262,7 +5279,7 @@ mvSave();if(cloudOn())cloudSync();else setTimeout(()=>{mvBoot().then(()=>{if(!cl
 S.trips.filter(t=>isShared(t)&&t.pend&&t.pend.length&&t!==cur()).forEach(t=>flushShared(t).catch(()=>{}));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* 新版本提示：從背景回來時檢查一次 */
-const APP_VER='v67';let UPDAT=Date.now();
+const APP_VER='v68';let UPDAT=Date.now();
 async function chkUpd(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;UPDAT=Date.now();
   try{const h=await fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const APP_VER='(v\d+)'/);
     if(m&&m[1]!==APP_VER)$('#upd').hidden=false;}catch(e){}}
